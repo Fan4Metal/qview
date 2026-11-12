@@ -487,6 +487,45 @@ pub fn dark_caption(hwnd: isize) {
     }
 }
 
+/// The window procedure `keep_dark` replaced (winit's).
+static WINIT_PROC: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
+
+/// Keep window `hwnd`'s caption dark: `WM_SETTINGCHANGE`, which Windows
+/// sends to every window when a setting changes (also, now and then, after
+/// the session is unlocked), goes straight to `DefWindowProcW`. winit
+/// answers it by giving a window without a theme chosen at creation the
+/// system's (`try_theme`), and egui's `set_theme` does not count as chosen:
+/// with the light app mode in Windows' settings the caption turned light.
+/// qview is always dark and egui's theme is set, so winit's `ThemeChanged`
+/// is not needed.
+pub fn keep_dark(hwnd: isize) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GWLP_WNDPROC, SetWindowLongPtrW};
+    if WINIT_PROC.load(std::sync::atomic::Ordering::Relaxed) != 0 {
+        return;
+    }
+    let previous = unsafe { SetWindowLongPtrW(hwnd as _, GWLP_WNDPROC, dark_proc as *const () as isize) };
+    if previous == 0 {
+        log::warn!("subclassing the window failed");
+        return;
+    }
+    WINIT_PROC.store(previous, std::sync::atomic::Ordering::Relaxed);
+}
+
+unsafe extern "system" fn dark_proc(
+    hwnd: windows_sys::Win32::Foundation::HWND,
+    msg: u32,
+    wparam: windows_sys::Win32::Foundation::WPARAM,
+    lparam: windows_sys::Win32::Foundation::LPARAM,
+) -> windows_sys::Win32::Foundation::LRESULT {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{CallWindowProcW, DefWindowProcW, WM_SETTINGCHANGE, WNDPROC};
+    if msg == WM_SETTINGCHANGE {
+        return unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) };
+    }
+    // Set before the procedure was replaced, so never 0 here.
+    let previous: WNDPROC = unsafe { std::mem::transmute(WINIT_PROC.load(std::sync::atomic::Ordering::Relaxed)) };
+    unsafe { CallWindowProcW(previous, hwnd, msg, wparam, lparam) }
+}
+
 /// Hide window `hwnd` from the screen (`DWMWA_CLOAK`) or show it again,
 /// without changing its state: a cloaked window can be shown, maximized
 /// and painted unseen.

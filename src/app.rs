@@ -920,6 +920,7 @@ impl App {
         };
         if let Some(hwnd) = hwnd {
             win::dark_caption(hwnd);
+            win::keep_dark(hwnd);
             crate::instance::listen(ctx, hwnd);
         }
         // eframe shows the window after its first frame, but Windows shows
