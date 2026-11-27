@@ -293,14 +293,12 @@ mod tests {
         // height stands for five times their mean, not for the spike.
         let mut h = Histogram::default();
         h.channels[RED][40] = 1000;
-        for level in 100..110 {
-            h.channels[RED][level] = 10;
-        }
+        h.channels[RED][100..110].fill(10);
         assert_eq!(h.scale(&[RED]), ((1000 + 100) as f64 / 11.0 * PEAK).ceil() as u32);
         // A smooth one keeps its peak.
         let mut smooth = Histogram::default();
-        for level in 1..255 {
-            smooth.channels[GREEN][level] = 100 + (level as u32).min(254 - level as u32);
+        for (level, count) in smooth.channels[GREEN].iter_mut().enumerate().take(255).skip(1) {
+            *count = 100 + (level as u32).min(254 - level as u32);
         }
         assert_eq!(smooth.scale(&[GREEN]), 100 + 127);
         // Only the ends: the largest of them.
