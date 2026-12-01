@@ -134,14 +134,9 @@ impl App {
                         if icon_button(ui, Icon::Info, tip, true, self.show_info).clicked() {
                             self.clicked.push(Cmd::Info);
                         }
-                        if let Some(tag) = self.updates.newer() {
+                        if self.updates.newer().is_some() {
                             divider(ui);
-                            if update_button(ui, tag).clicked() {
-                                let url = crate::update::release_url(tag);
-                                if !crate::win::shell_open(&url) {
-                                    log::warn!("could not open {url}");
-                                }
-                            }
+                            update_button(ui, &mut self.updates);
                         }
                     });
                 });
@@ -149,16 +144,28 @@ impl App {
     }
 }
 
-/// A newer release: its version with a download arrow in the link colour;
-/// a click opens its release page.
-fn update_button(ui: &mut Ui, tag: &str) -> egui::Response {
-    let version = crate::update::version_of(tag);
+/// A newer release: its version with a download arrow in the link colour,
+/// and the share received while its installer downloads. A click opens its
+/// menu: install it (the installed copy only; `Updates::can_install`), stop
+/// the download, open the release page.
+fn update_button(ui: &mut Ui, updates: &mut crate::update::Updates) {
+    let Some(tag) = updates.newer().map(str::to_owned) else { return };
+    let version = crate::update::version_of(&tag).to_owned();
+    let progress = updates.progress();
+    let text = match progress {
+        Some(p) => format!("{version} · {:.0}%", p * 100.0),
+        None => version.clone(),
+    };
     let icon = ui.id().with("update_icon");
-    let resp = egui::Button::new((egui::Atom::custom(icon, vec2(12.0, 14.0)), version)).atom_ui(ui);
-    let response = resp.response.clone().on_hover_text(tr!(
-        format!("Version {version} is available: open its release page"),
-        format!("Доступна версия {version}: открыть страницу выпуска")
-    ));
+    let resp = egui::Button::new((egui::Atom::custom(icon, vec2(12.0, 14.0)), text)).atom_ui(ui);
+    let tip = if progress.is_some() {
+        tr!(format!("Downloading version {version}"), format!("Загружается версия {version}"))
+    } else if updates.can_install() {
+        tr!(format!("Version {version} is available: install it or open its release page"), format!("Доступна версия {version}: установить или открыть страницу выпуска"))
+    } else {
+        tr!(format!("Version {version} is available: open its release page"), format!("Доступна версия {version}: открыть страницу выпуска"))
+    };
+    let response = resp.response.clone().on_hover_text(tip);
     if let Some(rect) = resp.rect(icon) {
         let stroke = Stroke::new(1.6, ui.visuals().hyperlink_color);
         let painter = ui.painter();
@@ -170,7 +177,15 @@ fn update_button(ui: &mut Ui, tag: &str) -> egui::Response {
         painter.line_segment([pos2(cx + 4.0, tip - 4.0), pos2(cx, tip)], stroke);
         painter.line_segment([pos2(rect.left() + 0.5, bottom), pos2(rect.right() - 0.5, bottom)], stroke);
     }
-    response
+    egui::Popup::menu(&response).show(|ui| {
+        super::update_actions(ui, updates, &version);
+        if ui.button(tr!("Open the release page", "Открыть страницу выпуска")).clicked() {
+            let url = crate::update::release_url(&tag);
+            if !crate::win::shell_open(&url) {
+                log::warn!("could not open {url}");
+            }
+        }
+    });
 }
 
 fn divider(ui: &mut Ui) {

@@ -134,3 +134,37 @@ pub fn app_icon(ctx: &egui::Context, points: f32, cache: &mut Option<TextureHand
 fn panel_frame(fill: Color32, margin: Margin) -> Frame {
     Frame::NONE.fill(fill).inner_margin(margin)
 }
+
+/// Installing the newer release `version`, for the update button's menu
+/// and About: install, the download's progress and its cancel, a failed
+/// download and its retry. Nothing unless `Updates::can_install`.
+pub fn update_actions(ui: &mut egui::Ui, updates: &mut crate::update::Updates, version: &str) {
+    if !updates.can_install() {
+        return;
+    }
+    let ctx = ui.ctx().clone();
+    if let Some(p) = updates.progress() {
+        ui.add(egui::ProgressBar::new(p).desired_width(220.0).show_percentage());
+        if ui.button(tr!("Cancel the download", "Отменить загрузку")).clicked() {
+            updates.cancel_download();
+        }
+        return;
+    }
+    let label = if updates.ready() {
+        tr!(format!("Install version {version} now"), format!("Установить версию {version} сейчас"))
+    } else if updates.download_error().is_some() {
+        tr!(format!("Try installing version {version} again"), format!("Повторить установку версии {version}"))
+    } else {
+        tr!(format!("Install version {version}"), format!("Установить версию {version}"))
+    };
+    let install = ui.button(label).on_hover_text(tr!(
+        "Downloads the installer, closes qview, installs the update and starts qview again",
+        "Скачивает установщик, закрывает qview, устанавливает обновление и снова запускает qview"
+    ));
+    if install.clicked() {
+        updates.start_download(&ctx);
+    }
+    if let Some(e) = updates.download_error() {
+        ui.colored_label(ui.visuals().error_fg_color, tr!("The download failed", "Не удалось загрузить")).on_hover_text(e);
+    }
+}

@@ -324,6 +324,9 @@ pub enum Dialog {
 }
 
 pub struct App {
+    /// The quit under way is for the update's installer, started by
+    /// `on_exit` after eframe's save.
+    installing_update: bool,
     loader: Loader,
     /// The OpenGL context, for the image textures (`texture::Texture`).
     gl: Arc<glow::Context>,
@@ -951,6 +954,7 @@ impl App {
         let mode = cc.storage.and_then(|s| s.get_string(ZOOM_KEY)).and_then(|v| Zoom::from_name(&v)).unwrap_or(Zoom::Fit);
         let number = |key: &str| cc.storage.and_then(|s| s.get_string(key)).and_then(|v| v.parse::<f32>().ok());
         let mut app = Self {
+            installing_update: false,
             loader,
             gl,
             files: Vec::new(),
@@ -5584,6 +5588,12 @@ impl eframe::App for App {
         self.poll_pdf();
         self.poll_opening();
         self.updates.poll();
+        // The installer downloaded: the window closes for it, not while an
+        // image is cropped or marked (the request waits till then).
+        if !self.installing_update && !self.editing_image() && self.updates.take_install_request() {
+            self.installing_update = true;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
         self.handle_drop(&ctx);
         self.sync_shown();
 
@@ -5691,6 +5701,18 @@ impl eframe::App for App {
         crate::texture::delete_dropped();
         for program in self.programs.drain().filter_map(|(_, p)| p) {
             program.delete(&self.gl);
+        }
+        // After eframe's save: the installer starts qview again
+        // (`/relaunch=1`, tools/setup.iss).
+        if self.installing_update
+            && let Err(e) = self.updates.launch_installer()
+        {
+            log::warn!("{e}");
+            win::error_box("qview", &tr!(format!("The update could not be installed.
+
+{e}"), format!("Не удалось установить обновление.
+
+{e}")));
         }
     }
 
