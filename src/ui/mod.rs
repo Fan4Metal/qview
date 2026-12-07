@@ -6,6 +6,7 @@ mod assoc;
 pub mod crop;
 mod dialogs;
 pub mod gallery;
+pub mod icons;
 mod info;
 pub mod licenses;
 mod menu;
@@ -128,6 +129,22 @@ pub fn app_icon(ctx: &egui::Context, points: f32, cache: &mut Option<TextureHand
         *cache = Some(ctx.load_texture(format!("app_icon_{size}"), image, options));
     }
     cache.clone().expect("set above")
+}
+
+/// A small button with the family's `icon` (`icons::SIZE` points) in the
+/// button's text colour; `selected` gives it the look of a toggle that is
+/// on.
+pub fn icon_button(ui: &mut egui::Ui, icon: icons::Icon, selected: bool, tip: &str) -> egui::Response {
+    let id = ui.id().with(("icon", icon));
+    let resp = egui::Button::new(egui::Atom::custom(id, egui::Vec2::splat(icons::SIZE)))
+        .selected(selected)
+        .atom_ui(ui);
+    let response = resp.response.clone().on_hover_text(tip);
+    if let Some(rect) = resp.rect(id) {
+        let visuals = ui.style().interact_selectable(&response, selected);
+        icons::paint(ui.painter(), icon, rect.center(), icons::SIZE, visuals.text_color(), visuals.weak_bg_fill);
+    }
+    response
 }
 
 /// Frame of a panel filled with `fill`.

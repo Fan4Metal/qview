@@ -8,6 +8,74 @@ use crate::i18n::LangChoice;
 
 /// Width of the language list in About, enough for its longest entry.
 const LANG_WIDTH: f32 = 220.0;
+/// About's width in points: the description fits on one line in both
+/// languages.
+const ABOUT_WIDTH: f32 = 380.0;
+/// The space between About's groups and the lines that part them.
+const ABOUT_GAP: f32 = 8.0;
+/// Between the links of About's row.
+const DOT: &str = "·";
+const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
+const LICENSE: &str = env!("CARGO_PKG_LICENSE");
+/// Cargo joins several authors with `:`.
+const AUTHORS: &str = env!("CARGO_PKG_AUTHORS");
+
+/// The line between two groups of About, with room on either side.
+fn about_part(ui: &mut Ui) {
+    ui.add_space(ABOUT_GAP);
+    ui.separator();
+    ui.add_space(ABOUT_GAP);
+}
+
+/// A link of About's row of links.
+enum AboutLink {
+    Homepage,
+    License,
+    ThirdParty,
+}
+
+/// The homepage, the program's licence and the others' on one line,
+/// centred, a dot between them; the one clicked. Not `hyperlink_to`:
+/// eframe opens links only with its `links` feature, which is off.
+fn about_links(ui: &mut Ui) -> Option<AboutLink> {
+    let mut items = Vec::new();
+    if !REPOSITORY.is_empty() {
+        items.push((AboutLink::Homepage, tr!("Homepage", "Сайт проекта").to_owned()));
+    }
+    if !LICENSE.is_empty() {
+        items.push((AboutLink::License, tr!(format!("{LICENSE} License"), format!("Лицензия {LICENSE}"))));
+    }
+    items.push((AboutLink::ThirdParty, tr!("Third-party licenses…", "Сторонние лицензии…").to_owned()));
+    // A row is laid out from the left: it is given its own width, which
+    // the centred column then centres.
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let width = |text: &str| ui.painter().layout_no_wrap(text.to_owned(), font.clone(), egui::Color32::WHITE).size().x;
+    let space = ui.spacing().item_spacing.x;
+    let texts: f32 = items.iter().map(|(_, text)| width(text)).sum();
+    let dots = (items.len() - 1) as f32 * (width(DOT) + 2.0 * space);
+    let size = egui::vec2(texts + dots, ui.spacing().interact_size.y);
+    let mut clicked = None;
+    ui.allocate_ui_with_layout(size, Layout::left_to_right(Align::Center), |ui| {
+        for (i, (link, text)) in items.into_iter().enumerate() {
+            if i > 0 {
+                ui.weak(DOT);
+            }
+            let response = ui.link(text);
+            let response = match link {
+                AboutLink::Homepage => response.on_hover_text(REPOSITORY),
+                AboutLink::ThirdParty => response.on_hover_text(tr!(
+                    "libheif and libde265, dav1d, UnRAR, and the libraries and fonts compiled in",
+                    "libheif и libde265, dav1d, UnRAR, встроенные библиотеки и шрифты"
+                )),
+                AboutLink::License => response,
+            };
+            if response.clicked() {
+                clicked = Some(link);
+            }
+        }
+    });
+    clicked
+}
 
 /// The key bindings as the Shortcuts dialog lists them, in sections.
 fn shortcuts(esc_closes: bool) -> Vec<(&'static str, Vec<(&'static str, &'static str)>)> {
@@ -232,24 +300,25 @@ impl App {
         }
     }
 
-    /// Icon, name, version, a short description, the author, links from
-    /// Cargo.toml when they are set, the licences, and where the settings
-    /// are kept. True when closed.
+    /// The family's About: groups parted by lines (who the program is; who
+    /// made it with one row of links; where the settings are and the
+    /// shortcuts' key; the language; the updates), one colour a role: the
+    /// text plain, the notes weak, the links as links. True when closed.
     fn about(&mut self, ctx: &egui::Context, fresh: bool) -> bool {
         if let Some(view) = &mut self.licenses {
             if view.show(ctx) {
                 self.licenses = None;
+                // The key that closed the Licenses window must not close
+                // About in the next frame.
+                self.dialog_fresh = true;
             }
             return false;
         }
         const ICON: f32 = 64.0;
-        const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
-        const LICENSE: &str = env!("CARGO_PKG_LICENSE");
-        /// Cargo joins several authors with `:`.
-        const AUTHORS: &str = env!("CARGO_PKG_AUTHORS");
         let icon = super::app_icon(ctx, ICON, &mut self.about_icon);
+        let mut show_licenses = None;
         let modal = egui::Modal::new(egui::Id::new("about")).show(ctx, |ui| {
-            ui.set_width(340.0);
+            ui.set_width(ABOUT_WIDTH);
             // The cross in the top right corner, over the centred content
             // (a child Ui takes no room in the layout).
             let corner = egui::Rect::from_min_size(
@@ -262,54 +331,40 @@ impl App {
                 ui.image((icon.id(), egui::vec2(ICON, ICON)));
                 ui.add_space(6.0);
                 ui.heading("qview");
-                ui.label(tr!(format!("Version {}", crate::VERSION), format!("Версия {}", crate::VERSION)));
-                ui.add_space(8.0);
+                ui.weak(tr!(format!("Version {}", crate::VERSION), format!("Версия {}", crate::VERSION)));
+                ui.add_space(ABOUT_GAP);
                 ui.label(tr!(
                     "A fast and simple image viewer for Windows.",
                     "Быстрый и простой просмотрщик изображений для Windows."
                 ));
-                ui.add_space(8.0);
+                about_part(ui);
                 if !AUTHORS.is_empty() {
                     let authors = AUTHORS.replace(':', ", ");
                     ui.label(tr!(format!("Author: {authors}"), format!("Автор: {authors}")));
+                    ui.add_space(2.0);
                 }
-                if !REPOSITORY.is_empty() {
-                    // Not `hyperlink_to`: eframe opens links only with its `links`
-                    // feature (the webbrowser crate), which is off.
-                    if ui.link(tr!("Homepage", "Сайт проекта")).on_hover_text(REPOSITORY).clicked()
-                        && !crate::win::shell_open(REPOSITORY)
-                    {
-                        log::warn!("could not open {REPOSITORY}");
+                match about_links(ui) {
+                    Some(AboutLink::Homepage) => {
+                        if !crate::win::shell_open(REPOSITORY) {
+                            log::warn!("could not open {REPOSITORY}");
+                        }
                     }
+                    Some(AboutLink::License) => show_licenses = Some(super::licenses::LicensesView::default()),
+                    Some(AboutLink::ThirdParty) => show_licenses = Some(super::licenses::LicensesView::third_party()),
+                    None => {}
                 }
-                if !LICENSE.is_empty() {
-                    ui.weak(tr!(format!("{LICENSE} License"), format!("Лицензия {LICENSE}")));
-                }
-                // The texts of all the licences, embedded (`licenses`).
-                if ui
-                    .link(tr!("Licenses…", "Лицензии…"))
-                    .on_hover_text(tr!(
-                        "The licences of qview, of libheif and libde265, of UnRAR and of the libraries and fonts compiled in",
-                        "Лицензии qview, libheif и libde265, UnRAR и встроенных библиотек и шрифтов"
-                    ))
-                    .clicked()
-                {
-                    self.licenses = Some(Default::default());
-                }
-                let place = if crate::portable_dir().is_some() {
-                    ui.weak(tr!("Settings: beside the program (portable)", "Настройки: рядом с программой (портативная версия)"))
+                about_part(ui);
+                let place = ui.weak(if crate::portable_dir().is_some() {
+                    tr!("Settings are kept next to the program (portable)", "Настройки хранятся рядом с программой (портативно)")
                 } else {
-                    ui.weak(tr!("Settings: in the user profile", "Настройки: в профиле пользователя"))
-                };
+                    tr!("Settings are kept in the user profile", "Настройки хранятся в профиле пользователя")
+                });
                 match crate::settings_dir() {
                     Some(dir) => place.on_hover_text(dir.join(crate::SETTINGS_FILE).display().to_string()),
                     None => place.on_hover_text(tr!("Settings are not saved", "Настройки не сохраняются")),
                 };
-                ui.add_space(4.0);
                 ui.weak(tr!("Keyboard shortcuts: K", "Сочетания клавиш: K"));
-                ui.add_space(8.0);
-                ui.separator();
-                ui.add_space(4.0);
+                about_part(ui);
                 // The label over the list, both centred; a fixed width
                 // keeps the list from jumping when the language changes.
                 ui.weak(tr!("Interface language", "Язык интерфейса"));
@@ -331,14 +386,16 @@ impl App {
                     self.lang = choice;
                     crate::i18n::set_lang(choice.resolve());
                 }
-                ui.add_space(8.0);
-                ui.separator();
-                ui.add_space(4.0);
+                about_part(ui);
                 update_section(ui, &mut self.updates);
                 ui.add_space(4.0);
             });
             closed
         });
+        if show_licenses.is_some() {
+            self.licenses = show_licenses;
+            return false;
+        }
         if modal.inner {
             return true;
         }
@@ -917,7 +974,6 @@ fn select_stem(ctx: &egui::Context, id: egui::Id, name: &str, whole: bool) {
     }
 }
 
-/// A cross button, as in a window caption; true when clicked.
 /// The update check: the start-up option, a button to check now and the
 /// outcome.
 fn update_section(ui: &mut Ui, updates: &mut crate::update::Updates) {
@@ -977,10 +1033,8 @@ pub(super) fn close_cross(ui: &mut Ui) -> bool {
     if response.hovered() {
         ui.painter().rect_filled(rect, 3.0, visuals.bg_fill);
     }
-    let (c, r) = (rect.center(), 5.0);
-    let stroke = egui::Stroke::new(1.5, visuals.fg_stroke.color);
-    ui.painter().line_segment([c + egui::vec2(-r, -r), c + egui::vec2(r, r)], stroke);
-    ui.painter().line_segment([c + egui::vec2(-r, r), c + egui::vec2(r, -r)], stroke);
+    use super::icons::{self, Icon};
+    icons::paint(ui.painter(), Icon::Close, rect.center(), icons::SIZE, visuals.fg_stroke.color, visuals.bg_fill);
     response.on_hover_text(tr!("Close", "Закрыть")).clicked()
 }
 
