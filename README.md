@@ -36,6 +36,37 @@ It is not related to [qView](https://github.com/jurplel/qView) by jurplel, a cro
 - **Russian and English**: the interface follows the language of Windows; another one is chosen in Help → About qview.
 - **Privacy**: no network access beyond the optional update check (see [Update check and privacy](#update-check-and-privacy)).
 
+## Comparison with other viewers
+
+What the programs offer according to their sites, documentation and release notes, as checked in December 2026; speed is not compared. ✓ built in; ◐ through a plugin, an extension from the Microsoft Store or in part (see the notes below); — not offered or not mentioned in the program's documentation. Corrections are welcome in the [issues](https://github.com/Fan4Metal/qview/issues).
+
+| | qview | IrfanView | XnView MP | FastStone | ImageGlass | nomacs | qimgv | Photos | qView |
+|---|---|---|---|---|---|---|---|---|---|
+| Licence | MIT | Freeware for non-commercial use | Freeware for non-commercial use | Free for personal and educational use | GPL-3.0, paid Pro editions | GPL-3.0 | GPL-3.0 | Part of Windows | GPL-3.0 |
+| Systems | Windows | Windows | Windows, macOS, Linux | Windows | Windows, macOS, Linux | Windows, macOS, Linux | Windows, Linux | Windows | Windows, macOS, Linux |
+| Portable version | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ |
+| HEIC and AVIF with nothing else installed | ✓ | ◐ | ✓ | ◐ | ✓ | ◐ | ✓ | ◐ | ✓ |
+| Camera RAW | ◐ | ◐ | ✓ | ✓ | ✓ | ✓ | ✓ | ◐ | ✓ |
+| Comic books (CBZ, CBR) without unpacking | ✓ | — | ◐ | — | — | — | — | — | — |
+| Thumbnail gallery with a folder tree | ✓ | ✓ | ✓ | ✓ | ◐ | ✓ | ✓ | ✓ | — |
+| Lossless JPEG rotation | ✓ | ✓ | ✓ | ✓ | — | — | — | — | — |
+| Marks: arrows, text, pixelation | ✓ | ◐ | ◐ | ✓ | — | ◐ | — | ◐ | — |
+| Finding duplicate images | ✓ | — | ✓ | — | — | — | — | — | — |
+| Several images as one PDF | ✓ | ◐ | ✓ | ✓ | — | — | ◐ | — | — |
+| Colour and brightness adjustments | — | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | — |
+| Batch conversion and renaming | ✓ | ✓ | ✓ | ✓ | — | ◐ | — | — | — |
+| Video playback | — | ◐ | ✓ | ✓ | — | — | ◐ | ✓ | — |
+
+- **qview**: camera RAW through the Raw Image Extension from the Microsoft Store, which Windows' codecs need.
+- **IrfanView**: HEIC through Windows' codec extensions; AVIF, camera RAW, PDF and video through plugins from its site; its Paint plugin, included in the normal installation, draws lines and arrows, and text is inserted from the Edit menu.
+- **XnView MP**: ZIP and RAR archives are browsed like folders, while CBZ and CBR may need to be added to the archive extensions in its settings; its Paint tool draws lines, circles, arrows and bubbles.
+- **FastStone Image Viewer**: HEIC through Windows' codecs (WIC).
+- **ImageGlass**: a thumbnail bar beside the image rather than a grid; finding duplicates is a separate program of its author, FewerPhotos.
+- **nomacs**: HEIC and AVIF through the KImageFormats plugin, which its Windows build includes from version 3.23 (a beta in December 2026); drawing through its Paint plugin; batch processing without renaming by a pattern.
+- **qimgv**: video in the `-video` builds through mpv; PDF export of the current image; the latest release, 1.0.2, is of September 2021.
+- **Photos** (the Microsoft Photos app of Windows 11): HEIC, AVIF and camera RAW through extensions from the Microsoft Store; markup with pens and a highlighter.
+- **qView** (by jurplel): a minimal viewer of one image at a time, without a gallery.
+
 ## Installation
 
 The installer and the portable archive are published on the [Releases](https://github.com/Fan4Metal/qview/releases) page.
