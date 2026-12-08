@@ -2,7 +2,7 @@
   <img src="images/icon.png" width="128" height="128" alt="qview icon">
 </p>
 
-<h1 align="center">qview</h1>
+<h1 align="center">Metal qview</h1>
 
 <p align="center">A fast and simple image viewer for Windows</p>
 
@@ -15,7 +15,7 @@
 
 <p align="center"><b>English</b> | <a href="README.ru.md">Русский</a></p>
 
-qview is a fast and simple image viewer for Windows. It opens an image in a fraction of a second, browses the other images of its folder without delays and has no settings dialog: the few options are in the menus.
+Metal qview (qview below) is a fast and simple image viewer for Windows. It opens an image in a fraction of a second, browses the other images of its folder without delays and has no settings dialog: the few options are in the menus.
 
 ![qview showing a photo with its context menu open, under the menu bar and the toolbar, above the status bar](images/screenshot.png)
 
