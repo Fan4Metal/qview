@@ -17,6 +17,8 @@
 
 Metal qview (qview below) is a fast and simple image viewer for Windows. It opens an image in a fraction of a second, browses the other images of its folder without delays and has no settings dialog: the few options are in the menus.
 
+It is not related to [qView](https://github.com/jurplel/qView) by jurplel, a cross-platform image viewer with a similar name.
+
 ![qview showing a photo with its context menu open, under the menu bar and the toolbar, above the status bar](images/screenshot.png)
 
 ## Features
