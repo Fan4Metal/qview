@@ -241,6 +241,12 @@ pub fn taken(path: &Path) -> Option<u64> {
     crate::win::local_to_filetime(taken)
 }
 
+/// When the photo in `path` was taken (as its metadata says, local time)
+/// and Windows' rating of it, for the gallery's filter.
+pub fn taken_and_rating(path: &Path) -> (Option<DateTime>, Option<u32>) {
+    metadata(path).0.map_or((None, None), |e| (e.taken, e.rating))
+}
+
 /// The ICC profile of `path`, from its JPEG segments or TIFF tags, or as
 /// libheif or the `image` crate find it.
 pub fn icc_profile(path: &Path) -> Option<Vec<u8>> {

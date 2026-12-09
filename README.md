@@ -25,7 +25,7 @@ It is not related to [qView](https://github.com/jurplel/qView) by jurplel, a cro
 
 - **Fast**: the first image appears about 0.2 s after start-up, and the neighbouring images are decoded in advance, so that browsing has no delays.
 - **Many formats**: JPEG, PNG, GIF, WebP, TIFF, HEIC, AVIF, JPEG XL, SVG and others are read by the program itself, camera RAW and other formats through the codecs installed in Windows; animated GIF, WebP and JPEG XL are played (see [Supported formats](#supported-formats)).
-- **Gallery**: the folder tree and the images of a folder as thumbnails, with sub-folders and comic books as cells, sorting, a filter by name and the choice of several images at once (see [Gallery](#gallery)).
+- **Gallery**: the folder tree and the images of a folder as thumbnails, with sub-folders and comic books as cells, sorting, a filter by name and properties and the choice of several images at once (see [Gallery](#gallery)).
 - **Sorting photos into folders**: favorites gathered from any folders, folders pinned to Quick Access with the keys `Alt+1`–`Alt+9`, moving and copying into a new or any other folder (see [Favorites](#favorites) and [Quick Access](#quick-access)).
 - **Comic books**: CBZ and CBR, as well as ZIP and RAR archives in general, are viewed without unpacking (see [Comic books and archives](#comic-books-and-archives)).
 - **Information panel**: the details of the file and the image, the EXIF data with the location on a map, a histogram and the colour under the pointer (see [Information panel](#information-panel)).
@@ -299,16 +299,18 @@ Sub-folders' cells are chosen the same way, with `Ctrl`+click, `Shift`+click, th
 </details>
 
 <details>
-<summary>Filter by name</summary>
+<summary>Filter by name and properties</summary>
 
-The filter by name is opened in the bar above the grid with `/`, `Ctrl+F` (also from the viewer) or the magnifier button, and filters the images of the folder as it is typed, without reading the folder again: only the images whose names hold every word given remain, ignoring case, and words with `*` or `?` are masks for the whole name (`*.png`, `IMG_20??*`); with the sub-folders listed, the words are also looked for in the path from the folder. The images filtered out are skipped when browsing in the viewer as well, and the status bar shows the filter with the number of images passing it. `Esc` in the field or the cross next to it clears the filter, and `Enter` returns the keys to the grid; the field remains in the bar while a filter is in effect and turns back into the magnifier once it is empty and left. Another folder starts without a filter.
+The filter is opened in the bar above the grid with `/`, `Ctrl+F` (also from the viewer) or the magnifier button, and filters the images of the folder as it is typed, without reading the folder again: only the images whose names hold every word given remain, ignoring case, and words with `*` or `?` are masks for the whole name (`*.png`, `IMG_20??*`); with the sub-folders listed, the words are also looked for in the path from the folder. The filter also takes the images' properties, as terms written among the words, every one of which must hold: `type:jpg,png` (a type takes all its extensions, `type:jpg` also `.jpeg`, `type:raw` the cameras' formats), the file size `>5mb`, `<200kb` or `size:1mb..5mb` (KB, MB and GB of 1024 bytes, as in Explorer), the date modified `date:2024-05`, the date taken `taken:2023` (a photo without one counts by its date modified, as in the sort by date taken) and the date created `created:2024..`, the orientation `portrait`, `landscape` or `square`, the size in pixels `width:>=1920`, `height:<1000` and `mp:>12` (megapixels) and Windows' rating `rating:>=3` (stars; 0 for none). Dates are written as `2024`, `2024-05`, `2024-05-17` or `17.05.2024`, and a year or a month stands for all its days (`date:>2024` is from 2025 on); values are compared with `>`, `>=`, `<`, `<=`, or given as a range `a..b` with either end left out for no limit; `-` before any term or word turns it round (`-type:gif`, `-copy`), and `name:` makes a word of the name of what would be a term (`name:portrait`). The keys may also be written in Russian (`тип:`, `размер:`, `дата:`, `снят:`, `создан:`, `ширина:`, `высота:`, `мп:`, `рейтинг:`). While the field has the focus, a list of the terms is shown under it, and words that are not understood are shown in red and left out. The sizes and dates of the files, the images' dimensions from their headers and the dates taken and ratings from their metadata are read in the background, only those the filter asks for and once for each file, and the images appear as they are read; the status bar and the empty grid show how far the reading has come. A filter with properties shows no sub-folders.
+
+The images filtered out are skipped when browsing in the viewer as well, and the status bar shows the filter with the number of images passing it. `Esc` in the field or the cross next to it clears the filter, and `Enter` returns the keys to the grid; the field remains in the bar while a filter is in effect and turns back into the magnifier once it is empty and left. Another folder starts without a filter.
 
 </details>
 
 <details>
 <summary>Finding duplicates</summary>
 
-View → Find Duplicates (also in the context menu of the empty space of the grid) looks for duplicates among the images listed in the gallery, with the sub-folders when they are listed and only those passing the filter by name, and shows groups of similar images in place of the listing, each under a header "Group N" with the number of its images. Within a group, each picture found more than once is marked: its "Original", the copy recommended to keep, and its "Copy" files, which hold the same picture: a copy of the file, the picture converted to another format, saved again, made smaller, turned or mirrored. When a group holds several such pictures, their marks are numbered ("Original 1" with "Copy 1", "Original 2" with "Copy 2"). Images of a group without a mark are only alike, for instance frames of the same series or edited versions, and are left to be judged.
+View → Find Duplicates (also in the context menu of the empty space of the grid) looks for duplicates among the images listed in the gallery, with the sub-folders when they are listed and only those passing the filter, and shows groups of similar images in place of the listing, each under a header "Group N" with the number of its images. Within a group, each picture found more than once is marked: its "Original", the copy recommended to keep, and its "Copy" files, which hold the same picture: a copy of the file, the picture converted to another format, saved again, made smaller, turned or mirrored. When a group holds several such pictures, their marks are numbered ("Original 1" with "Copy 1", "Original 2" with "Copy 2"). Images of a group without a mark are only alike, for instance frames of the same series or edited versions, and are left to be judged.
 
 The images are compared by their small thumbnails (those of Windows where they exist, so that no file is decoded whole), reduced to a grid of 9x9 levels of grey whose neighbouring cells are compared, together with the proportions of the images and the colours of nine zones of each, so that plain images, thin stripes and icons of one layout in other colours are not taken for each other; turned and mirrored images are compared in all eight positions. Cropped copies are not found. While the search runs and while the groups are shown, a bar tinted in blue under the bar above the grid says so, with the progress of the search or the number of groups and copies, and holds the Select Copies and Close buttons (Stop while searching); the status bar shows the same.
 
@@ -527,7 +529,7 @@ The arrow keys scroll an image that is larger than the window in that direction;
 | Show the selected image in full screen | `F` |
 | Full screen for the gallery (with the menu and the bars) | `Ctrl+Shift+F` |
 | Thumbnail size, or the number of columns | the slider above the grid, `+` / `-`, `Ctrl+wheel` |
-| Filter the images by name / clear the filter | `/`, `Ctrl+F` / `Esc` in the field |
+| Filter the images by name and properties / clear the filter | `/`, `Ctrl+F` / `Esc` in the field |
 | Show the images of the sub-folders too | "With sub-folders, by folder" or "With sub-folders, one list" in the list above the grid |
 | Find duplicates / the listing again | View → Find Duplicates / `Esc` |
 | Open a sub-folder | `Enter` or double click on its cell; with "By folder", double click on its header |
@@ -595,6 +597,7 @@ The C++ workload of the Build Tools ("Desktop development with C++", which inclu
 | `src/gallery.rs`, `src/thumbs.rs`, `src/tree.rs`, `src/folder.rs`, `src/history.rs` | Gallery grid, thumbnails, folder tree, folder listings, history |
 | `src/edit.rs`, `src/crop.rs`, `src/exif.rs`, `src/rename.rs` | Rotating, cropping, saving, renaming |
 | `src/info.rs`, `src/histogram.rs` | The information panel's data and the histogram |
+| `src/query.rs` | The gallery's filter: its terms and the properties it reads |
 | `src/ui/` | Menus, toolbar, status bar, gallery, dialogs, panels |
 | `tools/` | libheif build, release script, installer script, third-party notices |
 

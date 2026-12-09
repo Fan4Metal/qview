@@ -53,6 +53,9 @@ const HEADER_LINE: Color32 = Color32::from_rgb(0x48, 0x48, 0x48);
 pub const FILTER_ID: &str = "gallery_filter";
 /// Its width.
 const FILTER_WIDTH: f32 = 170.0;
+/// The filter's text with words it does not understand, and those words
+/// under it.
+const FILTER_UNKNOWN: Color32 = Color32::from_rgb(0xff, 0x8a, 0x80);
 /// Width of the list of what is listed.
 const LISTING_WIDTH: f32 = 190.0;
 
@@ -468,7 +471,7 @@ impl App {
         let id = egui::Id::new(FILTER_ID);
         let open = std::mem::take(&mut self.filter_open);
         if self.name_filter.is_empty() && !open && !ui.memory(|m| m.has_focus(id)) {
-            let tip = tr!("Filter the images by name ( / )", "Фильтр изображений по имени ( / )");
+            let tip = tr!("Filter the images by name and properties ( / )", "Фильтр изображений по имени и свойствам ( / )");
             if magnifier(ui).on_hover_text(tip).clicked() {
                 ui.memory_mut(|m| m.request_focus(id));
                 self.filter_open = true;
@@ -482,18 +485,81 @@ impl App {
             }
         }
         let escape = ui.input(|i| i.key_pressed(egui::Key::Escape));
-        let hint = RichText::new(tr!("Filter by name", "Фильтр по имени")).color(TEXT_WEAK);
-        let edit = egui::TextEdit::singleline(&mut self.name_filter).id(id).hint_text(hint).desired_width(FILTER_WIDTH);
-        let response = ui.add(edit).on_hover_text(tr!(
-            "Only the images whose names hold every word; *.png and other masks with * and ?. Esc clears it",
-            "Только изображения, в именах которых есть все слова; маски вида *.png с * и ?. Esc очищает"
-        ));
+        let hint = RichText::new(tr!("Filter", "Фильтр")).color(TEXT_WEAK);
+        let unknown = !self.filter_unknown().is_empty();
+        let mut edit = egui::TextEdit::singleline(&mut self.name_filter).id(id).hint_text(hint).desired_width(FILTER_WIDTH);
+        if unknown {
+            edit = edit.text_color(FILTER_UNKNOWN);
+        }
+        let response = ui.add(edit);
+        let response = if response.has_focus() {
+            response
+        } else {
+            response.on_hover_text(tr!(
+                "Words of the names, masks with * and ?, and properties: type:png, >5mb, taken:2024, portrait, rating:>=3… Esc clears it",
+                "Слова имён, маски с * и ?, свойства: type:png, >5mb, taken:2024, portrait, rating:>=3… Esc очищает"
+            ))
+        };
         // egui takes the focus away on Esc (before the frame: see
         // `App::filter_focused`).
         if response.lost_focus() && escape {
             self.name_filter.clear();
         }
         self.filter_focused = response.has_focus();
+        if response.has_focus() {
+            self.filter_help(ui, response.rect);
+        }
+    }
+
+    /// The filter's syntax, under its field while it has the focus, with
+    /// the words it does not understand first.
+    fn filter_help(&self, ui: &Ui, field: Rect) {
+        let unknown = self.filter_unknown();
+        let rows: [(&str, String); 9] = [
+            ("beach *.png", tr!("the name holds the words; a mask with * and ?", "в имени есть слова; маска с * и ?").into()),
+            ("-copy  -type:gif", tr!("not: before any term", "не: перед любым условием").into()),
+            ("type:jpg,png  type:raw", tr!("file type", "тип файла").into()),
+            (">5mb  <200kb  size:1mb..5mb", tr!("file size", "размер файла").into()),
+            ("date:2024-05  date:>=17.05.2024", tr!("date modified", "дата изменения").into()),
+            ("taken:2023  created:2024..", tr!("date taken (else modified), created", "дата съёмки (иначе изменения), создания").into()),
+            ("portrait  landscape  square", tr!("orientation", "ориентация").into()),
+            ("width:>=1920  height:<1000  mp:>12", tr!("width, height, megapixels", "ширина, высота, мегапиксели").into()),
+            ("rating:>=3", tr!("Windows' rating in stars", "оценка Windows в звёздах").into()),
+        ];
+        egui::Area::new(egui::Id::new("gallery_filter_help"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(field.right_bottom() + vec2(0.0, 4.0))
+            .pivot(Align2::RIGHT_TOP)
+            .interactable(false)
+            .show(ui.ctx(), |ui| {
+                egui::Frame::popup(ui.style()).show(ui, |ui| {
+                    ui.spacing_mut().item_spacing.y = 4.0;
+                    if !unknown.is_empty() {
+                        let words = unknown.join("  ");
+                        ui.label(
+                            RichText::new(tr!(format!("Not understood, left out: {words}"), format!("Не понято, пропущено: {words}")))
+                                .color(FILTER_UNKNOWN),
+                        );
+                        ui.separator();
+                    }
+                    egui::Grid::new("gallery_filter_help_rows").num_columns(2).spacing(vec2(14.0, 4.0)).show(ui, |ui| {
+                        for (example, meaning) in rows {
+                            ui.label(RichText::new(example).monospace().color(TEXT));
+                            ui.label(RichText::new(meaning).color(TEXT_WEAK));
+                            ui.end_row();
+                        }
+                    });
+                    ui.add_space(2.0);
+                    ui.label(
+                        RichText::new(tr!(
+                            "Every term must hold. Dates: 2024, 2024-05, 2024-05-17 or 17.05.2024; >, >=, <, <= and a..b.",
+                            "Должны выполняться все условия. Даты: 2024, 2024-05, 2024-05-17 или 17.05.2024; >, >=, <, <= и a..b. Ключи можно писать и по-русски: тип:, размер:, дата:, снят:, создан:, ширина:, высота:, мп:, рейтинг:."
+                        ))
+                        .small()
+                        .color(TEXT_WEAK),
+                    );
+                });
+            });
     }
 
     /// The cells of the visible rows, and the thumbnails to make: those of
@@ -547,10 +613,15 @@ impl App {
                 })
             } else if self.dir.is_none() {
                 Some(tr!("Choose a folder on the left", "Выберите папку слева").to_string())
-            } else if self.in_archive() {
-                Some(tr!("No images in this archive", "В этом архиве нет изображений").into())
+            } else if let Some((done, total)) = self.props_progress() {
+                Some(tr!(
+                    format!("Reading the images' properties for the filter… {done} of {total}"),
+                    format!("Чтение свойств изображений для фильтра… {done} из {total}")
+                ))
             } else if !self.name_filter.trim().is_empty() && self.listed_count() > 0 {
                 Some(tr!("No images match the filter", "Нет изображений, подходящих под фильтр").into())
+            } else if self.in_archive() {
+                Some(tr!("No images in this archive", "В этом архиве нет изображений").into())
             } else if in_favorites {
                 Some(tr!(
                     "No favorites yet: S marks the selected image",

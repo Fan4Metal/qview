@@ -28,6 +28,7 @@ use crate::gallery::{self, Cell, Gallery, Scroll};
 use crate::history::{History, Place};
 use crate::i18n::LangChoice;
 use crate::input::{Arrow, Cmd, Mode, Move, RightClick, Wheel};
+use crate::query::{self, Query};
 use crate::loader::{Decoded, Loader, Meta, Pixels};
 use crate::selection::Selection;
 use crate::texture::Texture;
@@ -90,6 +91,11 @@ const UNDO_STEPS: usize = 20;
 /// The old contents of saved files kept for Ctrl+Z, at most; the oldest
 /// are forgotten first, the latest always kept.
 const UNDO_BYTES: usize = 512 << 20;
+/// While the filter's properties are read, it is applied anew at most so
+/// often (each time the grid may change under the pointer).
+const PROPS_APPLY: Duration = Duration::from_millis(400);
+/// Past so many images' properties kept, they are forgotten.
+const PROPS_KEPT: usize = 200_000;
 
 const MENU_BAR_KEY: &str = "menu_bar";
 const ESC_CLOSES_KEY: &str = "esc_closes";
@@ -539,9 +545,19 @@ pub struct App {
     /// The cell of `folders[k]` has the gallery's cursor instead of the
     /// current image: Enter opens it, the file commands do nothing.
     pub folder_focus: Option<usize>,
-    /// The gallery's filter (Ctrl+F, `folder::matches`); empty: none. Kept
+    /// The gallery's filter (Ctrl+F, `query`); empty: none. Kept
     /// while the same folder is listed again, cleared for another.
     pub name_filter: String,
+    /// What the filter's terms of properties (`query`) have read of the
+    /// images: kept by path across listings, forgotten with a file's
+    /// contents (`forget_files`), moved with its name (`moved`).
+    props: HashMap<PathBuf, query::Props>,
+    /// Those being read for the filter, one reading at a time.
+    pub props_reading: Option<query::Reading>,
+    /// Properties have come since the filter was last applied, and when
+    /// it was: while they come, at most every `PROPS_APPLY`.
+    props_fresh: bool,
+    props_applied: Instant,
     /// Its field had the focus when last drawn. egui takes the focus away
     /// on Esc before the frame begins, so by then the field no longer has
     /// it: its Esc would close the gallery.
@@ -1083,6 +1099,10 @@ impl App {
             moving: None,
             listed: Vec::new(),
             name_filter: String::new(),
+            props: HashMap::new(),
+            props_reading: None,
+            props_fresh: false,
+            props_applied: Instant::now(),
             filter_focused: false,
             filter_open: false,
             archive: false,
@@ -1375,23 +1395,106 @@ impl App {
         }
     }
 
-    /// What of the listing passes the gallery's filter.
+    /// What of the listing passes the gallery's filter; an image whose
+    /// properties the filter needs and that are not read yet does not.
     fn filtered(&self) -> Vec<PathBuf> {
-        if self.name_filter.trim().is_empty() {
-            return self.listed.clone();
-        }
-        self.listed.iter().filter(|p| folder::matches(&self.display_name(p), &self.name_filter)).cloned().collect()
+        self.passing(&self.listed)
     }
 
-    /// The sub-folders whose names pass the gallery's filter.
+    /// What of `paths` passes the gallery's filter (`query`).
+    fn passing(&self, paths: &[PathBuf]) -> Vec<PathBuf> {
+        let query = Query::parse(&self.name_filter);
+        if query.is_empty() {
+            return paths.to_vec();
+        }
+        paths.iter().filter(|p| query.matches(&self.display_name(p), p, self.props.get(*p)) == Some(true)).cloned().collect()
+    }
+
+    /// The sub-folders whose names pass the gallery's filter; none when it
+    /// asks for more than names (a type, a size, a date…).
     fn filtered_folders(&self) -> Vec<PathBuf> {
-        let filter = self.name_filter.trim();
+        let query = Query::parse(&self.name_filter);
+        if !query.names_only() {
+            return Vec::new();
+        }
         self.listed_folders
             .iter()
             .chain(&self.listed_comics)
-            .filter(|p| filter.is_empty() || folder::matches(&file_name(p), filter))
+            .filter(|p| query.matches(&file_name(p), p, None) == Some(true))
             .cloned()
             .collect()
+    }
+
+    /// The images listed, or the groups' members while duplicates are
+    /// shown: those the filter is applied to.
+    fn to_filter(&self) -> Vec<&PathBuf> {
+        match self.dups.as_ref().filter(|_| self.dups_shown()) {
+            Some(d) => d.groups.iter().flat_map(|g| &g.members).collect(),
+            None => self.listed.iter().collect(),
+        }
+    }
+
+    /// Start reading what the filter needs of the images to filter and is
+    /// not known yet, unless a reading is under way (when it ends, this
+    /// runs again); with no such need, a reading stops.
+    fn want_props(&mut self) {
+        let need = Query::parse(&self.name_filter).needs();
+        if !need.any() {
+            self.props_reading = None;
+            return;
+        }
+        if self.props_reading.is_some() {
+            return;
+        }
+        if self.props.len() > PROPS_KEPT {
+            self.props.clear();
+        }
+        let missing: Vec<(PathBuf, query::Need)> = self
+            .to_filter()
+            .into_iter()
+            .filter_map(|p| {
+                let m = need.missing(self.props.get(p));
+                m.any().then(|| (p.clone(), m))
+            })
+            .collect();
+        if !missing.is_empty() {
+            self.props_reading = Some(query::Reading::start(missing));
+            self.props_applied = Instant::now();
+        }
+    }
+
+    /// The properties read for the filter: kept, and the filter applied
+    /// anew when the reading ends, or now and then while it goes on.
+    fn poll_props(&mut self, ctx: &egui::Context) {
+        let Some(reading) = &self.props_reading else { return };
+        let (got, finished) = reading.take();
+        self.props_fresh |= !got.is_empty();
+        for (path, props) in got {
+            self.props.entry(path).or_default().merge(props);
+        }
+        if finished {
+            self.props_reading = None;
+        } else {
+            ctx.request_repaint_after(Duration::from_millis(100));
+        }
+        if self.props_fresh && (finished || self.props_applied.elapsed() >= PROPS_APPLY) {
+            self.props_fresh = false;
+            self.props_applied = Instant::now();
+            self.apply_filter(false);
+        } else if finished {
+            self.want_props();
+        }
+    }
+
+    /// How far the reading of the filter's properties has come: images
+    /// read and to read.
+    pub fn props_progress(&self) -> Option<(usize, usize)> {
+        self.props_reading.as_ref().map(|r| (r.done(), r.total))
+    }
+
+    /// The words of the filter it does not understand (left out).
+    pub fn filter_unknown(&self) -> Vec<String> {
+        Query::parse(&self.name_filter).unknown
     }
 
     /// The folder that can be pinned to Quick Access from the menus: the
@@ -1467,21 +1570,34 @@ impl App {
     /// the first that does is current, and with none passing it stays (the
     /// filter cleared, it is there again).
     pub fn filter_changed(&mut self) {
+        self.apply_filter(true);
+    }
+
+    /// The filter applied anew: by `filter_changed` (`changed`: the folder
+    /// cell's cursor dropped, the grid scrolled to the current image), or
+    /// as the properties it needs come in (the grid left where it is).
+    fn apply_filter(&mut self, changed: bool) {
         // The groups of duplicates, or the listing; no folder cells among
         // the groups.
         let groups = self.dups_shown();
         self.files = if groups { self.dup_files() } else { self.filtered() };
-        self.folders = if groups { Vec::new() } else { self.filtered_folders() };
-        self.folder_focus = None;
+        let folders = if groups { Vec::new() } else { self.filtered_folders() };
+        if changed || folders != self.folders {
+            self.folder_focus = None;
+        }
+        self.folders = folders;
         self.update_starts();
         self.selection.retain_listed(&self.files, &self.folders);
         self.index = self.current.as_deref().and_then(|c| folder::position(&self.files, c));
         if self.index.is_none() && !self.files.is_empty() {
             self.go(0);
         }
-        if let Some(gallery) = &mut self.gallery {
+        if let Some(gallery) = &mut self.gallery
+            && changed
+        {
             gallery.scroll = Some(Scroll::Visible);
         }
+        self.want_props();
     }
 
     /// How many images the listing has, before the filter.
@@ -1497,14 +1613,9 @@ impl App {
 
     /// The groups' members that pass the name filter, group after group.
     fn dup_files(&self) -> Vec<PathBuf> {
-        let filter = self.name_filter.trim();
         let Some(d) = &self.dups else { return Vec::new() };
-        d.groups
-            .iter()
-            .flat_map(|g| &g.members)
-            .filter(|p| filter.is_empty() || folder::matches(&self.display_name(p), filter))
-            .cloned()
-            .collect()
+        let members: Vec<PathBuf> = d.groups.iter().flat_map(|g| g.members.iter().cloned()).collect();
+        self.passing(&members)
     }
 
     /// Where the gallery's sections start: the groups of duplicates when
@@ -1654,6 +1765,8 @@ impl App {
         // Listed again (F5, another folder, a save): the listing, not the
         // groups of duplicates, which may no longer hold.
         self.dups = None;
+        // Asked again for the new listing.
+        self.props_reading = None;
         if !self.dir.as_deref().is_some_and(|d| folder::same_path(d, &dir)) {
             self.name_filter.clear();
         }
@@ -1921,6 +2034,7 @@ impl App {
         for path in paths {
             self.cache.remove(path);
             self.partial.remove(path);
+            self.props.remove(path);
         }
         self.pending.retain(|d| !paths.contains(&d.path));
         self.loader.forget(paths);
@@ -2333,6 +2447,7 @@ impl App {
         }
         rekey(&mut self.cache, pairs);
         rekey(&mut self.partial, pairs);
+        rekey(&mut self.props, pairs);
         // Drawn again: a new name may be another drawing's old one.
         let both: Vec<PathBuf> = pairs.iter().flat_map(|(old, new)| [old.clone(), new.clone()]).collect();
         self.detail.forget(&both);
@@ -2489,6 +2604,7 @@ impl App {
         // leaves it on the cell that took its place.
         let focused = self.focused_folder();
         self.folders = if groups { Vec::new() } else { self.filtered_folders() };
+        self.want_props();
         self.folder_focus = focused
             .and_then(|f| self.folders.iter().position(|g| folder::same_path(g, &f)))
             .or(self.folder_focus.filter(|&k| k < self.folders.len()));
@@ -3339,6 +3455,8 @@ impl App {
                 }
             }
             Cmd::Refresh => {
+                // The filter's properties read again.
+                self.props.clear();
                 if let Some(path) = &self.current {
                     // Decoded again; the old picture stays until then.
                     self.cache.remove(path);
@@ -5630,6 +5748,7 @@ impl eframe::App for App {
         }
         self.poll_watch(&ctx);
         self.poll_scan(&ctx);
+        self.poll_props(&ctx);
         self.poll_dups(&ctx);
         self.poll_favorites_gone();
         self.poll_pinned_gone();

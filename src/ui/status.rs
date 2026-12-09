@@ -30,6 +30,9 @@ impl App {
             let (n, all) = (self.files.len(), self.listed_count());
             let f = self.name_filter.trim();
             fields.push(tr!(format!("Filter \"{f}\": {n} of {all}"), format!("Фильтр «{f}»: {n} из {all}")));
+            if let Some((done, total)) = self.props_progress() {
+                fields.push(tr!(format!("Reading properties: {done} of {total}"), format!("Чтение свойств: {done} из {total}")));
+            }
         }
         if let Some(d) = &self.dups {
             fields.push(match &d.finder {
