@@ -1,13 +1,10 @@
-//! Modal dialogs: the delete confirmation, renaming, the list of shortcuts
-//! and About (with the Licenses window, `licenses`).
+//! Modal dialogs: the delete confirmation, renaming, About (with the
+//! Licenses window, `licenses`) and the settings (`settings`).
 
 use egui::{Align, Key, Layout, RichText, Ui};
 
 use crate::app::{App, Dialog, file_name};
-use crate::i18n::LangChoice;
 
-/// Width of the language list in About, enough for its longest entry.
-const LANG_WIDTH: f32 = 220.0;
 /// About's width in points: the description fits on one line in both
 /// languages.
 const ABOUT_WIDTH: f32 = 380.0;
@@ -77,181 +74,6 @@ fn about_links(ui: &mut Ui) -> Option<AboutLink> {
     clicked
 }
 
-/// The key bindings as the Shortcuts dialog lists them, in sections.
-fn shortcuts(esc_closes: bool) -> Vec<(&'static str, Vec<(&'static str, &'static str)>)> {
-    vec![
-        (
-            tr!("Browsing", "Просмотр"),
-            vec![
-                ("→  Page Down  Space  Ctrl+→", tr!("Next image", "Следующее изображение")),
-                ("←  Page Up  Backspace  Ctrl+←", tr!("Previous image", "Предыдущее изображение")),
-                (tr!("Wheel", "Колесо мыши"), tr!("Previous / next image", "Предыдущее / следующее")),
-                ("Home  End", tr!("First / last image", "Первое / последнее")),
-                (tr!("G  Enter  Double click", "G  Enter  Двойной щелчок"), tr!("Open the gallery", "Открыть галерею")),
-            ],
-        ),
-        (
-            tr!("Zoom", "Масштаб"),
-            vec![
-                ("+  =  -", tr!("Zoom in / out", "Увеличить / уменьшить")),
-                (tr!("Ctrl+Wheel", "Ctrl+колесо"), tr!("Zoom at the pointer", "Масштаб у курсора")),
-                ("1  Num /", tr!("Actual size (100%)", "Реальный размер (100%)")),
-                ("2  Num *", tr!("Fit image to window", "Вписать в окно")),
-                ("3", tr!("Fill the window (enlarge too)", "Заполнить окно (и с увеличением)")),
-                ("4", tr!("Fill the entire window (crops)", "Заполнить окно целиком (с обрезкой)")),
-                ("L", tr!("Keep zoom and position for the next images", "Сохранять масштаб и положение для следующих")),
-                (
-                    "N",
-                    tr!(
-                        "The navigator over a zoomed image: where the window is on it; a click or a drag moves there",
-                        "Навигатор над увеличенным изображением: где на нём окно; щелчок или перетаскивание переходит туда"
-                    ),
-                ),
-                (
-                    tr!("←  →  ↑  ↓  Drag", "←  →  ↑  ↓  Перетаскивание"),
-                    tr!("Scroll a zoomed image", "Прокрутка увеличенного изображения"),
-                ),
-            ],
-        ),
-        (
-            tr!("Rotating and cropping", "Поворот и обрезка"),
-            vec![
-                (
-                    "[  ]  Ctrl+Alt+←  Ctrl+Alt+→",
-                    tr!("Rotate left / right (the file changes on saving)", "Повернуть влево / вправо (файл меняется при сохранении)"),
-                ),
-                ("H  V", tr!("Flip horizontally / vertically", "Отразить по горизонтали / по вертикали")),
-                ("C", tr!("Crop: drag the frame, its edges or corners", "Обрезка: перетаскивайте рамку, её края или углы")),
-                ("Enter  Esc", tr!("While cropping: save / cancel", "При обрезке: сохранить / отменить")),
-                ("Ctrl+S", tr!("Save the turned, flipped or cropped image", "Сохранить повёрнутое, отражённое или обрезанное")),
-                ("Ctrl+Shift+S", tr!("Save as another file or format", "Сохранить в другой файл или формат")),
-                ("Ctrl+Alt+S", tr!("Save as another file, smaller or at another JPEG quality", "Сохранить в другой файл, уменьшив или с другим качеством JPEG")),
-                ("Ctrl+E", tr!("Open in the editor chosen last", "Открыть в последнем выбранном редакторе")),
-            ],
-        ),
-        (
-            tr!("Marks", "Пометки"),
-            vec![
-                ("A", tr!("Mark up the image: frames, lines, arrows, drawing, pixelation, text", "Пометки на изображении: рамки, линии, стрелки, рисование, пикселизация, текст")),
-                (
-                    "D  L  A  R  E  P  T",
-                    tr!("Pen / line / arrow / frame / ellipse / pixelate / text", "Карандаш / линия / стрелка / рамка / овал / пикселизация / текст"),
-                ),
-                ("1 – 6", tr!("Colour (any one from the picker in the bar)", "Цвет (любой — пикером на панели)")),
-                ("[  ]", tr!("Smaller / larger: line, text or blocks (or the slider in the bar)", "Меньше / больше: линия, текст или блоки (или ползунок на панели)")),
-                ("Shift", tr!("While drawing: a square, a circle, a line at 45°", "При рисовании: квадрат, круг, линия под 45°")),
-                ("Delete  Ctrl+Z", tr!("Delete the chosen mark / undo the last change", "Удалить выбранную пометку / отменить последнее изменение")),
-                ("O", tr!("The list of the marks beside the image", "Список пометок рядом с изображением")),
-                ("Enter  Esc", tr!("Save / cancel (twice when there are marks)", "Сохранить / отменить (дважды, если есть пометки)")),
-            ],
-        ),
-        (
-            tr!("Animation", "Анимация"),
-            vec![
-                ("P", tr!("Pause / play", "Приостановить / продолжить")),
-                (",  .", tr!("Previous / next frame", "Предыдущий / следующий кадр")),
-            ],
-        ),
-        (
-            tr!("Gallery", "Галерея"),
-            vec![
-                (
-                    tr!("Click  arrows  Page Up/Down  Home  End", "Щелчок  стрелки  Page Up/Down  Home  End"),
-                    tr!("Select an image", "Выбрать изображение"),
-                ),
-                (
-                    tr!("G  Enter  Double click", "G  Enter  Двойной щелчок"),
-                    tr!("Show the selected image", "Показать выбранное изображение"),
-                ),
-                ("F", tr!("Show the selected image in full screen", "Показать выбранное на полном экране")),
-                (
-                    tr!("Ctrl+click  Shift+click  Drag", "Ctrl+щелчок  Shift+щелчок  Перетаскивание"),
-                    tr!("Choose several images", "Выбрать несколько изображений"),
-                ),
-                (
-                    tr!("Shift+arrows/Page Up/Page Down/Home/End  Ctrl+A  Esc", "Shift+стрелки/Page Up/Page Down/Home/End  Ctrl+A  Esc"),
-                    tr!("Choose on the way / all / none", "Выбрать по пути / все / снять выбор"),
-                ),
-                (tr!("+  -  Ctrl+Wheel", "+  -  Ctrl+колесо"), tr!("Thumbnail size", "Размер миниатюр")),
-                (
-                    tr!("Alt+←  Backspace  Alt+→  Mouse side buttons", "Alt+←  Backspace  Alt+→  Боковые кнопки мыши"),
-                    tr!("Previous / next folder", "Предыдущая / следующая папка"),
-                ),
-                ("Alt+↑", tr!("Folder above", "Папка уровнем выше")),
-                (
-                    tr!("Enter  Double click", "Enter  Двойной щелчок"),
-                    tr!("On a folder's cell: open the folder", "На ячейке папки: открыть папку"),
-                ),
-                (
-                    "/  Ctrl+F  Esc",
-                    tr!("Filter the images by name (*.png and the like too) / clear", "Фильтр изображений по имени (и маски вида *.png) / очистить"),
-                ),
-                ("Ctrl+Shift+F", tr!("Full screen for the gallery (with the bars)", "Галерея на полном экране (с панелями)")),
-            ],
-        ),
-        (
-            tr!("Files", "Файлы"),
-            vec![
-                ("S", tr!("Add to / remove from the favorites", "Добавить в избранное / убрать из него")),
-                ("Delete", tr!("Move to the Recycle Bin", "Переместить в корзину")),
-                ("F2", tr!("Rename the file", "Переименовать файл")),
-                (
-                    "Alt+1 … Alt+9",
-                    tr!("Move the file into the pinned folder with that key", "Переместить файл в закреплённую папку с этой клавишей"),
-                ),
-                ("Shift+Alt+1 … 9", tr!("Copy it into that folder", "Копировать файл в эту папку")),
-                ("Alt+N", tr!("Move the file into a new folder", "Переместить файл в новую папку")),
-                ("Shift+Alt+N", tr!("Copy it into a new folder", "Копировать файл в новую папку")),
-                ("Ctrl+Shift+N", tr!("Make a folder in the folder shown (gallery)", "Создать папку в показанной папке (галерея)")),
-                ("Ctrl+Z", tr!("Undo the last rename, move, copy or save", "Отменить последнее переименование, перемещение, копирование или сохранение")),
-                ("Ctrl+C", tr!("Copy the file", "Копировать файл")),
-                ("Ctrl+Shift+C", tr!("Copy the image as shown", "Копировать картинку, как она показана")),
-                (
-                    tr!("Ctrl+V  Shift+Insert", "Ctrl+V  Shift+Insert"),
-                    tr!("Open the clipboard's image, file or path", "Открыть изображение, файл или путь из буфера обмена"),
-                ),
-                ("Ctrl+P", tr!("Print the image as shown, or those chosen", "Печать изображения, как оно показано, или выбранных")),
-                (
-                    "Ctrl+Shift+P",
-                    tr!("Save the images listed, or those chosen, as one PDF", "Сохранить показанные или выбранные изображения в один PDF"),
-                ),
-                ("Ctrl+O", tr!("Open a file", "Открыть файл")),
-                (
-                    "F5",
-                    tr!(
-                        "Reload the image and the folder; in the gallery, the folder tree too",
-                        "Перечитать изображение и папку; в галерее и дерево папок"
-                    ),
-                ),
-            ],
-        ),
-        (
-            tr!("Window", "Окно"),
-            vec![
-                (tr!("F  Ctrl+Shift+F  Middle click", "F  Ctrl+Shift+F  Средняя кнопка"), tr!("Full screen", "Полный экран")),
-                ("Shift+F", tr!("Slideshow in full screen: start / stop", "Слайд-шоу на полном экране: начать / остановить")),
-                (tr!("Space  Esc", "Space  Esc"), tr!("In a slideshow: pause / stop", "В слайд-шоу: пауза / стоп")),
-                ("M  T  B", tr!("Show or hide the menu bar / toolbar / status bar", "Строка меню / панель инструментов / строка состояния")),
-                ("I", tr!("Show or hide the information panel (EXIF)", "Панель сведений (EXIF)")),
-                ("K", tr!("This list", "Этот список")),
-                ("F1", tr!("About the program", "О программе")),
-                (
-                    "Esc",
-                    if esc_closes {
-                        tr!("Leave full screen; then close", "Выйти из полного экрана; затем закрыть")
-                    } else {
-                        tr!(
-                            "Leave full screen; then the gallery, from it close",
-                            "Выйти из полного экрана; затем галерея, из неё закрыть"
-                        )
-                    },
-                ),
-                ("Ctrl+W  Alt+F4", tr!("Close", "Закрыть")),
-            ],
-        ),
-    ]
-}
-
 impl App {
     pub(crate) fn dialogs(&mut self, ctx: &egui::Context, frame: &eframe::Frame) {
         self.save_options_dialog(ctx, frame);
@@ -265,34 +87,8 @@ impl App {
         // The key that opened a dialog this frame must not close it.
         let fresh = std::mem::take(&mut self.dialog_fresh);
         let closed = match self.dialog {
-            Some(Dialog::Shortcuts) => info_modal(ctx, "shortcuts", tr!("Keyboard Shortcuts", "Сочетания клавиш"), fresh, |ui| {
-                // Longer than a small window: scrolled within all of it but
-                // the title and the modal's margins.
-                let height = (ctx.content_rect().height() - 120.0).max(200.0);
-                // A modal's content gets the height of its previous frame,
-                // so the list would never grow past its first size: when it
-                // scrolls, it takes `height` all the same.
-                egui::ScrollArea::vertical().max_height(height).min_scrolled_height(height).show(ui, |ui| {
-                    // One grid, so that the columns line up across sections.
-                    egui::Grid::new("shortcut_grid").num_columns(2).spacing([24.0, 5.0]).show(ui, |ui| {
-                        for (i, (title, keys)) in shortcuts(self.esc_closes).into_iter().enumerate() {
-                            if i > 0 {
-                                ui.add_space(6.0);
-                                ui.end_row();
-                            }
-                            ui.label(RichText::new(title).strong());
-                            ui.end_row();
-                            for (keys, action) in keys {
-                                ui.label(RichText::new(keys).monospace());
-                                ui.label(action);
-                                ui.end_row();
-                            }
-                        }
-                    });
-                });
-            }),
             Some(Dialog::About) => self.about(ctx, fresh),
-            Some(Dialog::Associations) => self.associations(ctx, fresh),
+            Some(Dialog::Settings) => self.settings_window(ctx, fresh),
             None => false,
         };
         if closed {
@@ -301,9 +97,10 @@ impl App {
     }
 
     /// The family's About: groups parted by lines (who the program is; who
-    /// made it with one row of links; where the settings are and the
-    /// shortcuts' key; the language; the updates), one colour a role: the
-    /// text plain, the notes weak, the links as links. True when closed.
+    /// made it with one row of links; where the settings are, with their
+    /// key, and the shortcuts' key), one colour a role: the text plain, the
+    /// notes weak, the links as links. The language and the update check
+    /// are in the settings. True when closed.
     fn about(&mut self, ctx: &egui::Context, fresh: bool) -> bool {
         if let Some(view) = &mut self.licenses {
             if view.show(ctx) {
@@ -355,39 +152,15 @@ impl App {
                 }
                 about_part(ui);
                 let place = ui.weak(if crate::portable_dir().is_some() {
-                    tr!("Settings are kept next to the program (portable)", "Настройки хранятся рядом с программой (портативно)")
+                    tr!("Settings (Ctrl+,) are kept next to the program (portable)", "Настройки (Ctrl+,) хранятся рядом с программой (портативно)")
                 } else {
-                    tr!("Settings are kept in the user profile", "Настройки хранятся в профиле пользователя")
+                    tr!("Settings (Ctrl+,) are kept in the user profile", "Настройки (Ctrl+,) хранятся в профиле пользователя")
                 });
                 match crate::settings_dir() {
                     Some(dir) => place.on_hover_text(dir.join(crate::SETTINGS_FILE).display().to_string()),
                     None => place.on_hover_text(tr!("Settings are not saved", "Настройки не сохраняются")),
                 };
                 ui.weak(tr!("Keyboard shortcuts: K", "Сочетания клавиш: K"));
-                about_part(ui);
-                // The label over the list, both centred; a fixed width
-                // keeps the list from jumping when the language changes.
-                ui.weak(tr!("Interface language", "Язык интерфейса"));
-                let mut choice = self.lang;
-                // A combo box lays itself out left to right, ignoring the
-                // centring: indented by hand (`width` is its outer width).
-                ui.horizontal(|ui| {
-                    ui.add_space(((ui.available_width() - LANG_WIDTH) / 2.0).max(0.0));
-                    egui::ComboBox::from_id_salt("language")
-                        .selected_text(choice.label())
-                        .width(LANG_WIDTH)
-                        .show_ui(ui, |ui| {
-                            for c in LangChoice::ALL {
-                                ui.selectable_value(&mut choice, c, c.label());
-                            }
-                        });
-                });
-                if choice != self.lang {
-                    self.lang = choice;
-                    crate::i18n::set_lang(choice.resolve());
-                }
-                about_part(ui);
-                update_section(ui, &mut self.updates);
                 ui.add_space(4.0);
             });
             closed
@@ -974,58 +747,6 @@ fn select_stem(ctx: &egui::Context, id: egui::Id, name: &str, whole: bool) {
     }
 }
 
-/// The update check: the start-up option, a button to check now and the
-/// outcome.
-fn update_section(ui: &mut Ui, updates: &mut crate::update::Updates) {
-    use crate::update::{Status, release_url, version_of};
-    let before = updates.enabled;
-    ui.checkbox(
-        &mut updates.enabled,
-        tr!("Check for updates at start-up (once a day)", "Проверять обновления при запуске (раз в сутки)"),
-    )
-    .on_hover_text(tr!(
-        "Asks api.github.com for the latest release; nothing else is sent, and nothing is downloaded until an update is installed",
-        "Запрашивает у api.github.com последний выпуск; больше ничего не отправляется, и ничего не скачивается, пока не выбрана установка обновления"
-    ));
-    if updates.enabled && !before {
-        updates.start_if_due(ui.ctx());
-    }
-    let checking = updates.status == Status::Checking;
-    if ui.add_enabled(!checking, egui::Button::new(tr!("Check now", "Проверить сейчас"))).clicked() {
-        updates.start(ui.ctx());
-    }
-    match &updates.status {
-        Status::Unknown => {}
-        Status::Checking => {
-            ui.horizontal(|ui| {
-                // Centred by hand, as the language list above.
-                ui.add_space(((ui.available_width() - 110.0) / 2.0).max(0.0));
-                ui.add(egui::Spinner::new());
-                ui.weak(tr!("Checking…", "Проверка…"));
-            });
-        }
-        Status::UpToDate => {
-            ui.weak(tr!("This is the latest version", "Установлена последняя версия"));
-        }
-        Status::Newer(release) => {
-            let version = version_of(&release.tag).to_owned();
-            let url = release_url(&release.tag);
-            if ui
-                .link(tr!(format!("Version {version} is available"), format!("Доступна версия {version}")))
-                .on_hover_text(url.as_str())
-                .clicked()
-                && !crate::win::shell_open(&url)
-            {
-                log::warn!("could not open {url}");
-            }
-            super::update_actions(ui, updates, &version);
-        }
-        Status::Failed(e) => {
-            ui.weak(tr!("Could not check for updates", "Не удалось проверить обновления")).on_hover_text(e);
-        }
-    }
-}
-
 /// A cross that closes a dialog; true when clicked.
 pub(super) fn close_cross(ui: &mut Ui) -> bool {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(24.0, 24.0), egui::Sense::click());
@@ -1036,36 +757,6 @@ pub(super) fn close_cross(ui: &mut Ui) -> bool {
     use super::icons::{self, Icon};
     icons::paint(ui.painter(), Icon::Close, rect.center(), icons::SIZE, visuals.fg_stroke.color, visuals.bg_fill);
     response.on_hover_text(tr!("Close", "Закрыть")).clicked()
-}
-
-/// A modal with `title`, a cross that closes it (as in About) and `content`; true when it is closed (the cross, Esc, Enter,
-/// K, which opens the only one, the Shortcuts list, or a click outside).
-/// Keys are ignored in the frame the modal opens (`fresh`).
-fn info_modal(ctx: &egui::Context, id: &str, title: &str, fresh: bool, content: impl FnOnce(&mut Ui)) -> bool {
-    // As wide as the content, measured in the previous frame (egui does not
-    // show a new window's first frame), so that the cross sits at the right
-    // edge of the content.
-    let width_id = egui::Id::new(id).with("width");
-    let width = ctx.data(|d| d.get_temp::<f32>(width_id)).unwrap_or(400.0);
-    let modal = egui::Modal::new(egui::Id::new(id)).show(ctx, |ui| {
-        ui.set_width(width);
-        let close = ui
-            .horizontal(|ui| {
-                ui.heading(title);
-                ui.with_layout(Layout::right_to_left(Align::Center), close_cross).inner
-            })
-            .inner;
-        ui.add_space(6.0);
-        let used = ui.scope(|ui| content(ui)).response.rect.width();
-        ctx.data_mut(|d| d.insert_temp(width_id, used));
-        close
-    });
-    let close = modal.inner;
-    if fresh {
-        return close;
-    }
-    let key = key_closes(ctx, &[Key::Enter, Key::K]);
-    close || key || modal.should_close()
 }
 
 /// A press of one of `keys` without modifiers, taken out of the frame's

@@ -73,18 +73,10 @@ pub enum Cmd {
     WindowFullScreen,
     /// Start a slideshow in full screen, or stop it (Shift+F).
     Slideshow,
-    /// Seconds each image of a slideshow stays (View → Slideshow).
+    /// Seconds each image of a slideshow stays (the settings).
     SlideshowInterval(u32),
-    /// A slideshow starts over after the last image, or stops.
-    SlideshowLoop,
     /// Leaves full screen, or closes the viewer.
     Escape,
-    /// Esc in the viewer closes the program instead of opening the
-    /// gallery, or no longer does (View menu, the gallery button's menu).
-    EscCloses,
-    /// Deleting files asks first, or no longer does (File → Confirm
-    /// Deletion; the dialog's "Don't ask again" turns it off too).
-    ConfirmDelete,
     Close,
     Delete,
     /// Rename the current file (F2).
@@ -129,6 +121,8 @@ pub enum Cmd {
     EditWith(usize),
     /// Pick a program to open them in, kept as the editor.
     EditWithOther,
+    /// Pick a program as the editor, opening nothing (the settings).
+    ChooseEditor,
     /// Move in the gallery choosing the images on the way (Shift with the
     /// arrows, Page Up/Down, Home and End).
     SelectTo(Move),
@@ -145,7 +139,7 @@ pub enum Cmd {
     /// Show every badge over the thumbnails, or none.
     ThumbBadgesAll(bool),
     /// Keep the thumbnails qview decodes itself on disk, or no longer
-    /// (View → Thumbnail Cache).
+    /// (the settings).
     ThumbCache,
     /// Remove every thumbnail from that cache.
     ClearThumbCache,
@@ -170,16 +164,18 @@ pub enum Cmd {
     NavigatorHides,
     /// The navigator goes into this corner of the image area.
     NavigatorCorner(crate::view::Corner),
-    /// Average the mip levels in linear light, or as stored (View →
-    /// Filtering); the decoded images are decoded again.
+    /// Average the mip levels in linear light, or as stored (the
+    /// settings); the decoded images are decoded again.
     LinearMips,
     /// Sort the folder by this (View → Sort), in the same direction.
     SortBy(crate::folder::SortKey),
     /// Reverse the order of the folder.
     SortDescending,
+    /// The settings window on its Keyboard shortcuts page (K).
     Shortcuts,
+    /// The settings window (Ctrl+,).
+    Settings,
     About,
-    Associations,
     /// Opens the gallery, or leaves it for the selected image.
     Gallery,
     /// Open the sub-folder whose cell has the gallery's cursor (Enter and
@@ -293,6 +289,7 @@ pub fn command(key: Key, m: Modifiers, repeat: bool) -> Option<Cmd> {
         Key::P if letter => Pause,
         Key::P if m.ctrl && !m.alt && !m.shift => Print,
         Key::P if m.ctrl && m.shift && !m.alt => SavePdf,
+        Key::Comma if m.ctrl && !m.alt && !m.shift => Settings,
         Key::Period if letter => NextFrame,
         Key::Comma if letter => PrevFrame,
         Key::F if m.ctrl && !m.shift && !m.alt => Find,

@@ -126,6 +126,8 @@ const HISTOGRAM_CHANNELS_KEY: &str = "info_histogram_channels";
 const COLOUR_KEY: &str = "info_colour";
 const SLIDESHOW_SECONDS_KEY: &str = "slideshow_seconds";
 const SLIDESHOW_LOOP_KEY: &str = "slideshow_loop";
+/// Seconds an image of a slideshow stays by default.
+pub const SLIDESHOW_SECONDS: u32 = 5;
 const THUMB_FILL_KEY: &str = "thumb_fill";
 const THUMB_BADGES_KEY: &str = "thumb_badges";
 const THUMB_CACHE_KEY: &str = "thumb_cache";
@@ -318,9 +320,9 @@ impl BatchRename {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dialog {
-    Shortcuts,
     About,
-    Associations,
+    /// The settings window, on `App::settings_page`.
+    Settings,
 }
 
 pub struct App {
@@ -617,8 +619,10 @@ pub struct App {
     pub thumb_aspect: Option<f32>,
     /// Interface language, chosen in About.
     pub lang: LangChoice,
-    /// The update check (off unless enabled in About).
+    /// The update check (off unless enabled in the settings).
     pub updates: crate::update::Updates,
+    /// The page the settings window shows; kept while the program runs.
+    pub settings_page: crate::ui::settings::Page,
     deleting: Option<mpsc::Receiver<Deleted>>,
     /// The folders among the paths being deleted (known before they go).
     deleting_folders: Vec<PathBuf>,
@@ -1092,7 +1096,7 @@ impl App {
             info_width: number(INFO_WIDTH_KEY).unwrap_or(280.0).clamp(200.0, 600.0),
             slideshow: None,
             display_kept: false,
-            slideshow_seconds: number(SLIDESHOW_SECONDS_KEY).map_or(5, |s| (s as u32).clamp(1, 3600)),
+            slideshow_seconds: number(SLIDESHOW_SECONDS_KEY).map_or(SLIDESHOW_SECONDS, |s| (s as u32).clamp(1, 3600)),
             slideshow_loop: cc.storage.and_then(|s| s.get_string(SLIDESHOW_LOOP_KEY)).as_deref() != Some("false"),
             info: None,
             show_histogram: cc.storage.and_then(|s| s.get_string(HISTOGRAM_KEY)).as_deref() == Some("true"),
@@ -1139,6 +1143,7 @@ impl App {
             licenses: None,
             type_icons: None,
             assoc_message: None,
+            settings_page: Default::default(),
             clicked: Vec::new(),
             first_image_logged: false,
             hwnd,
@@ -3209,7 +3214,6 @@ impl App {
                     show.armed_for = None;
                 }
             }
-            Cmd::SlideshowLoop => self.slideshow_loop = !self.slideshow_loop,
             Cmd::NextFrame | Cmd::PrevFrame => {
                 if let Some(player) = &mut self.player {
                     player.step(cmd == Cmd::NextFrame);
@@ -3226,8 +3230,6 @@ impl App {
             // G, where Esc closes.
             Cmd::Escape if self.esc_closes => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
             Cmd::Escape => self.enter_gallery(ctx),
-            Cmd::EscCloses => self.esc_closes = !self.esc_closes,
-            Cmd::ConfirmDelete => self.confirm_deletion = !self.confirm_deletion,
             Cmd::Close => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
             Cmd::Delete => {
                 let files: Vec<PathBuf> = self.targets().into_iter().filter(|p| p.is_file()).collect();
@@ -3259,14 +3261,19 @@ impl App {
                     self.open_in_editor(ctx, Some(editor));
                 }
             }
-            Cmd::EditWithOther => {
+            Cmd::EditWithOther | Cmd::ChooseEditor => {
                 let picked = rfd::FileDialog::new()
                     .set_title(tr!("Choose an editor", "Выбор редактора"))
                     .add_filter(tr!("Programs", "Программы"), &["exe"])
                     .set_parent(frame)
                     .pick_file();
                 if let Some(program) = picked {
-                    self.open_in_editor(ctx, Some(Editor::program(&program)));
+                    let editor = Editor::program(&program);
+                    if cmd == Cmd::ChooseEditor {
+                        self.editor = Some(editor);
+                    } else {
+                        self.open_in_editor(ctx, Some(editor));
+                    }
                 }
             }
             Cmd::Rename => {
@@ -3397,12 +3404,15 @@ impl App {
             Cmd::ClearFavorites => self.confirm_clear_favorites = self.favorites.len() > 0,
             Cmd::UnpinAll => self.confirm_unpin_all = self.pinned.len() > 0,
             Cmd::GoToFolder => self.go_to_folder(ctx),
-            Cmd::Shortcuts | Cmd::About | Cmd::Associations => {
-                self.dialog = Some(match cmd {
-                    Cmd::About => Dialog::About,
-                    Cmd::Associations => Dialog::Associations,
-                    _ => Dialog::Shortcuts,
-                });
+            Cmd::About => {
+                self.dialog = Some(Dialog::About);
+                self.dialog_fresh = true;
+            }
+            Cmd::Settings | Cmd::Shortcuts => {
+                if cmd == Cmd::Shortcuts {
+                    self.settings_page = crate::ui::settings::Page::Keys;
+                }
+                self.dialog = Some(Dialog::Settings);
                 self.dialog_fresh = true;
                 self.assoc_message = None;
             }
@@ -4483,8 +4493,6 @@ impl App {
             | Cmd::FullScreen
             | Cmd::WindowFullScreen
             | Cmd::ToggleMenuBar
-            | Cmd::EscCloses
-            | Cmd::ConfirmDelete
             | Cmd::ToggleToolbar
             | Cmd::ToggleStatusBar
             | Cmd::Navigator
@@ -4492,6 +4500,8 @@ impl App {
             | Cmd::NavigatorCorner(_)
             | Cmd::Info
             | Cmd::Shortcuts
+            | Cmd::Settings
+            | Cmd::ChooseEditor
             | Cmd::About
             | Cmd::CopyImage
             | Cmd::Wallpaper
@@ -4543,10 +4553,7 @@ impl App {
             | Cmd::WindowFullScreen
             | Cmd::Slideshow
             | Cmd::SlideshowInterval(_)
-            | Cmd::SlideshowLoop
             | Cmd::ToggleMenuBar
-            | Cmd::EscCloses
-            | Cmd::ConfirmDelete
             | Cmd::ToggleToolbar
             | Cmd::ToggleStatusBar
             | Cmd::Navigator
@@ -4554,6 +4561,8 @@ impl App {
             | Cmd::NavigatorCorner(_)
             | Cmd::Info
             | Cmd::Shortcuts
+            | Cmd::Settings
+            | Cmd::ChooseEditor
             | Cmd::About
             | Cmd::CopyImage
             | Cmd::Wallpaper
@@ -4924,13 +4933,18 @@ impl App {
             .and_then(|f| f.extension())
             .map(|e| format!(".{}", e.to_string_lossy().to_lowercase()))
             .unwrap_or_default();
-        let mut choices = self.editors.entry(ext.clone()).or_insert_with(|| crate::editors::for_extension(&ext)).clone();
+        let mut choices = self.editors_for(&ext);
         if let Some(editor) = &self.editor
             && !choices.iter().any(|e| e.id.eq_ignore_ascii_case(&editor.id))
         {
             choices.insert(0, editor.clone());
         }
         choices
+    }
+
+    /// The editors Windows offers for `ext` (".jpg"), read once.
+    pub fn editors_for(&mut self, ext: &str) -> Vec<Editor> {
+        self.editors.entry(ext.to_owned()).or_insert_with(|| crate::editors::for_extension(ext)).clone()
     }
 
     /// Open the current image, or those chosen in the gallery, in `editor`,

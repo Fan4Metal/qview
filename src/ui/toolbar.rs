@@ -116,13 +116,8 @@ impl App {
                             let on = (matches!(icon, Icon::Gallery) && gallery)
                                 || (matches!(icon, Icon::Crop) && cropping_only)
                                 || (matches!(icon, Icon::Annotate) && marking);
-                            let response = icon_button(ui, *icon, tip, *enabled, on);
-                            if response.clicked() {
+                            if icon_button(ui, *icon, tip, *enabled, on).clicked() {
                                 self.clicked.push(*cmd);
-                            }
-                            // What Esc does in the viewer: the gallery, or closing.
-                            if matches!(icon, Icon::Gallery) {
-                                crate::ui::context_menu(&response, |ui| self.esc_closes_item(ui));
                             }
                         }
                     }

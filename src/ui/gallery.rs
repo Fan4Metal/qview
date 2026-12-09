@@ -5,7 +5,7 @@
 use egui::text::{LayoutJob, TextWrapping};
 use egui::{Align, Align2, Color32, FontId, Layout, Margin, Painter, PointerButton, Pos2, Rect, Response, RichText, Sense, Ui, pos2, vec2};
 
-use super::{TEXT, TEXT_WEAK, panel_frame};
+use super::{ACCENT, TEXT, TEXT_WEAK, panel_frame};
 use crate::app::{App, file_name};
 use crate::gallery::{self, ASPECTS, Badge, Cell, HEADER, HOVER_DELAY, LABEL, MAX_COLUMNS_SIZE, MAX_SIZE, MIN_COLUMNS, MIN_SIZE, PAD, Scroll};
 use crate::input::Cmd;
@@ -18,9 +18,6 @@ const CELL_HOVER: Color32 = Color32::from_rgb(0x33, 0x33, 0x33);
 const CELL_SELECTED: Color32 = Color32::from_rgb(0x50, 0x50, 0x50);
 /// The outline of the current image while images are chosen.
 const CELL_FOCUS: Color32 = Color32::WHITE;
-/// The colour of choosing: the outline and the tick of a chosen image, the
-/// frame dragged over the grid.
-const ACCENT: Color32 = Color32::from_rgb(0x4a, 0x90, 0xe2);
 /// A chosen cell: the accent at 30% over the grid.
 const CELL_CHOSEN: Color32 = Color32::from_rgb(0x2e, 0x42, 0x5d);
 /// How fast the grid scrolls while the frame is dragged past its edge: a
@@ -1094,7 +1091,6 @@ impl App {
             ui.menu_button(tr!("Sort", "Сортировка"), |ui| self.sort_menu(ui));
             self.duplicates_items(ui);
             self.badges_menu(ui);
-            self.thumb_cache_menu(ui);
             if sections {
                 self.follow_item(ui);
             }

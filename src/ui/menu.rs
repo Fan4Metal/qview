@@ -102,10 +102,11 @@ impl App {
         };
         self.item(ui, label.into(), "Ctrl+Z", Cmd::Undo, undo);
         self.delete_item(ui, file);
-        self.check_item(ui, tr!("Confirm Deletion", "Подтверждать удаление").into(), "", Cmd::ConfirmDelete, self.confirm_deletion);
         ui.separator();
         self.transfer_menu(ui, false, file);
         self.transfer_menu(ui, true, file);
+        ui.separator();
+        self.item(ui, tr!("Settings…", "Настройки…").into(), "Ctrl+,", Cmd::Settings, true);
         ui.separator();
         self.item(ui, tr!("Exit", "Выход").into(), "Ctrl+W", Cmd::Close, true);
     }
@@ -127,44 +128,6 @@ impl App {
             let text = if all { tr!("Hide All", "Скрыть все") } else { tr!("Show All", "Показать все") };
             if ui.button(text).clicked() {
                 self.clicked.push(Cmd::ThumbBadgesAll(!all));
-            }
-        });
-    }
-
-    /// qview's own cache of the thumbnails it decodes itself (`thumbcache`):
-    /// on or off, how much of it is used, its limit, Clear. Like the badges'
-    /// submenu it stays open after a click.
-    pub(super) fn thumb_cache_menu(&mut self, ui: &mut Ui) {
-        use crate::thumbcache;
-        let config = egui::containers::menu::MenuConfig::find(ui).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
-        let menu = egui::containers::menu::SubMenuButton::new(tr!("Thumbnail Cache", "Кэш миниатюр")).config(config);
-        menu.ui(ui, |ui| {
-            if ui.add(Button::new(tr!("Enabled", "Включён")).selected(self.thumb_cache)).clicked() {
-                self.clicked.push(Cmd::ThumbCache);
-            }
-            ui.separator();
-            thumbcache::measure();
-            let used = thumbcache::total();
-            let limit = (self.thumb_cache_mb as u64) << 20;
-            let text = match used {
-                Some(u) => tr!(format!("{} of {} MB", thumbcache::megabytes(u), self.thumb_cache_mb), format!("{} из {} МБ", thumbcache::megabytes(u), self.thumb_cache_mb)),
-                None => tr!("Counting…", "Подсчёт…").into(),
-            };
-            let bar = egui::ProgressBar::new(used.map_or(0.0, |u| u as f32 / limit as f32)).text(text).desired_width(220.0);
-            let bar = ui.add(bar);
-            if let Some(dir) = thumbcache::dir() {
-                bar.on_hover_text(dir.display().to_string());
-            }
-            ui.horizontal(|ui| {
-                ui.label(tr!("Limit:", "Предел:"));
-                let slider = egui::Slider::new(&mut self.thumb_cache_mb, thumbcache::LIMIT_RANGE_MB).logarithmic(true).suffix(tr!(" MB", " МБ"));
-                if ui.add(slider).changed() {
-                    thumbcache::set_limit(self.thumb_cache_mb);
-                }
-            });
-            ui.separator();
-            if ui.add_enabled(used != Some(0), Button::new(tr!("Clear", "Очистить"))).clicked() {
-                self.clicked.push(Cmd::ClearThumbCache);
             }
         });
     }
@@ -208,7 +171,6 @@ impl App {
         ui.separator();
         if gallery {
             self.badges_menu(ui);
-            self.thumb_cache_menu(ui);
             self.item(ui, tr!("Larger Thumbnails", "Крупнее миниатюры").into(), "+", Cmd::ZoomIn, true);
             self.item(ui, tr!("Smaller Thumbnails", "Мельче миниатюры").into(), "-", Cmd::ZoomOut, true);
         } else {
@@ -220,7 +182,7 @@ impl App {
         }
         ui.separator();
         self.item(ui, tr!("Full Screen", "Полный экран").into(), "F", Cmd::FullScreen, true);
-        ui.menu_button(tr!("Slideshow", "Слайд-шоу"), |ui| self.slideshow_menu(ui));
+        self.slideshow_item(ui);
         ui.separator();
         ui.menu_button(tr!("Panels", "Панели"), |ui| {
             self.check_item(ui, tr!("Menu Bar", "Строка меню").into(), "M", Cmd::ToggleMenuBar, self.show_menu_bar);
@@ -232,7 +194,6 @@ impl App {
             ui.menu_button(tr!("Background", "Фон"), |ui| self.background_menu(ui));
             self.filtering_menu(ui);
         }
-        self.esc_closes_item(ui);
         ui.separator();
         self.item(ui, tr!("Refresh", "Обновить").into(), "F5", Cmd::Refresh, e.file);
     }
@@ -285,8 +246,8 @@ impl App {
         .on_hover_text(tip);
     }
 
-    /// The image's filtering, and the mip levels' light (View → Filtering;
-    /// in the context menu under Zoom).
+    /// The image's filtering (View → Filtering; in the context menu under
+    /// Zoom); how reduced images are averaged is in the settings.
     fn filtering_menu(&mut self, ui: &mut Ui) {
         ui.menu_button(tr!("Filtering", "Фильтрация"), |ui| {
             for filter in crate::view::Filter::ALL {
@@ -294,16 +255,6 @@ impl App {
                     self.filter = filter;
                     ui.close();
                 }
-            }
-            ui.separator();
-            let text = tr!("Reduce in Linear Light", "Уменьшать в линейном свете");
-            let tip = tr!(
-                "Reduced images keep their light: fine bright detail, such as leaves against a dark crown, does not darken. Off, the stored values are averaged, as most viewers do, and the open images are decoded again.",
-                "Уменьшенные изображения сохраняют свет: мелкие светлые детали, например листья на фоне тёмной кроны, не темнеют. Выключено: усредняются хранимые значения, как в большинстве просмотрщиков; открытые изображения декодируются заново."
-            );
-            if ui.add(Button::new(text).selected(self.linear_mips)).on_hover_text(tip).clicked() {
-                self.clicked.push(Cmd::LinearMips);
-                ui.close();
             }
         });
     }
@@ -329,21 +280,12 @@ impl App {
         self.item(ui, tr!("Previous Frame", "Предыдущий кадр").into(), ",", Cmd::PrevFrame, playing);
     }
 
-    /// Start or stop the slideshow, its interval and whether it loops.
-    fn slideshow_menu(&mut self, ui: &mut Ui) {
+    /// Start or stop the slideshow; its interval and whether it loops are
+    /// in the settings.
+    fn slideshow_item(&mut self, ui: &mut Ui) {
         let running = self.slideshow.is_some();
-        let text = if running { tr!("Stop", "Остановить") } else { tr!("Start", "Начать") };
+        let text = if running { tr!("Stop Slideshow", "Остановить слайд-шоу") } else { tr!("Slideshow", "Слайд-шоу") };
         self.item(ui, text.into(), "Shift+F", Cmd::Slideshow, running || self.current.is_some());
-        ui.separator();
-        for seconds in [1u32, 2, 3, 5, 10, 15, 30, 60] {
-            let text = tr!(format!("{seconds} s"), format!("{seconds} с"));
-            if ui.add(Button::new(text).selected(self.slideshow_seconds == seconds)).clicked() {
-                self.clicked.push(Cmd::SlideshowInterval(seconds));
-                ui.close();
-            }
-        }
-        ui.separator();
-        self.check_item(ui, tr!("Loop", "По кругу").into(), "", Cmd::SlideshowLoop, self.slideshow_loop);
     }
 
     /// The turns and the mirrors, as one submenu.
@@ -758,7 +700,6 @@ impl App {
     fn help_menu(&mut self, ui: &mut Ui) {
         self.item(ui, tr!("Keyboard Shortcuts", "Сочетания клавиш").into(), "K", Cmd::Shortcuts, true);
         ui.separator();
-        self.item(ui, tr!("File Associations…", "Сопоставление файлов…").into(), "", Cmd::Associations, true);
         self.item(ui, tr!("About qview", "О программе").into(), "F1", Cmd::About, true);
     }
 
@@ -807,20 +748,6 @@ impl App {
         self.file_items(ui, e.file);
         ui.separator();
         self.delete_item(ui, file);
-    }
-
-    /// Esc in the viewer closes the program instead of opening the gallery
-    /// (View menu, and the gallery button's context menu).
-    pub(super) fn esc_closes_item(&mut self, ui: &mut Ui) {
-        let text = tr!("Esc Closes qview", "Закрывать программу по Esc");
-        let tip = tr!(
-            "In the viewer, instead of opening the gallery; Esc still stops a slideshow, leaves full screen and cancels cropping first, and in the gallery always closes",
-            "В режиме просмотра, вместо перехода в галерею; Esc по-прежнему сначала останавливает слайд-шоу, выходит из полного экрана и отменяет обрезку, а в галерее всегда закрывает программу"
-        );
-        if ui.add(Button::new(text).shortcut_text("Esc").selected(self.esc_closes)).on_hover_text(tip).clicked() {
-            self.clicked.push(Cmd::EscCloses);
-            ui.close();
-        }
     }
 
     /// Show Menu Bar, at the top of the context menus while it is hidden:
