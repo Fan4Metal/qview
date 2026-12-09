@@ -558,10 +558,16 @@ pub struct App {
     /// it was: while they come, at most every `PROPS_APPLY`.
     props_fresh: bool,
     props_applied: Instant,
-    /// Where the filter's help with its ready-made terms was drawn: it stays
-    /// while the pointer is over it, the field having lost the focus to a
-    /// press on one of them; and the frame it was drawn in.
-    pub filter_help_rect: Option<(Rect, u64)>,
+    /// Where the filter's bar of menus was drawn, and in which frame: the
+    /// field stays while the pointer is over it or a menu is open, the
+    /// field having lost the focus to a press there.
+    pub filter_bar_rect: Option<(Rect, u64)>,
+    /// The field is shown in this frame: its bar is drawn under the
+    /// gallery's.
+    pub filter_bar_wanted: bool,
+    /// The filter bar's date menu puts in the date taken, not modified
+    /// (when the filter has neither; not persisted).
+    pub filter_date_taken: bool,
     /// Its field had the focus when last drawn. egui takes the focus away
     /// on Esc before the frame begins, so by then the field no longer has
     /// it: its Esc would close the gallery.
@@ -1107,7 +1113,9 @@ impl App {
             props_reading: None,
             props_fresh: false,
             props_applied: Instant::now(),
-            filter_help_rect: None,
+            filter_bar_rect: None,
+            filter_bar_wanted: false,
+            filter_date_taken: true,
             filter_focused: false,
             filter_open: false,
             archive: false,
