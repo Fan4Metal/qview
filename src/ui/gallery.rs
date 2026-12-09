@@ -470,7 +470,14 @@ impl App {
     fn filter_field(&mut self, ui: &mut Ui) {
         let id = egui::Id::new(FILTER_ID);
         let open = std::mem::take(&mut self.filter_open);
-        if self.name_filter.is_empty() && !open && !ui.memory(|m| m.has_focus(id)) {
+        // The help stays while the pointer is over it: a press on one of
+        // its terms takes the focus from the field before the click.
+        let frame = ui.ctx().cumulative_frame_nr();
+        let over_help = self
+            .filter_help_rect
+            .is_some_and(|(r, drawn)| drawn + 1 >= frame && ui.input(|i| i.pointer.latest_pos().is_some_and(|p| r.contains(p))));
+        if self.name_filter.is_empty() && !open && !over_help && !ui.memory(|m| m.has_focus(id)) {
+            self.filter_help_rect = None;
             let tip = tr!("Filter the images by name and properties ( / )", "Фильтр изображений по имени и свойствам ( / )");
             if magnifier(ui).on_hover_text(tip).clicked() {
                 ui.memory_mut(|m| m.request_focus(id));
@@ -506,16 +513,88 @@ impl App {
             self.name_filter.clear();
         }
         self.filter_focused = response.has_focus();
-        if response.has_focus() {
-            self.filter_help(ui, response.rect);
+        if response.has_focus() || over_help {
+            if let Some(text) = self.filter_help(ui, response.rect) {
+                self.name_filter = text;
+                // Back to the field, the cursor at the end.
+                let ctx = ui.ctx();
+                let mut state = egui::TextEdit::load_state(ctx, id).unwrap_or_default();
+                let end = egui::text::CCursor::new(self.name_filter.chars().count());
+                state.cursor.set_char_range(Some(egui::text::CCursorRange::one(end)));
+                state.store(ctx, id);
+                ui.memory_mut(|m| m.request_focus(id));
+            }
+        } else {
+            self.filter_help_rect = None;
         }
     }
 
-    /// The filter's syntax, under its field while it has the focus, with
-    /// the words it does not understand first.
-    fn filter_help(&self, ui: &Ui, field: Rect) {
+    /// Under the filter's field while it has the focus: ready-made terms,
+    /// a click putting one in or taking it out (`query::toggle`), then the
+    /// syntax, with the words not understood first. Returns the filter
+    /// with a term toggled.
+    fn filter_help(&mut self, ui: &Ui, field: Rect) -> Option<String> {
         let unknown = self.filter_unknown();
-        let rows: [(&str, String); 9] = [
+        let days = |n| crate::query::day_ago(n).unwrap_or_default();
+        let (today, week, month) = (days(0), days(6), days(29));
+        let (year, this_month) = (today.get(..4).unwrap_or_default().to_string(), today.get(..7).unwrap_or_default().to_string());
+        let last_year = year.parse::<u32>().map_or(String::new(), |y| (y - 1).to_string());
+        let ready: [(String, Vec<(String, String)>); 7] = [
+            (
+                tr!("Type", "Тип").into(),
+                ["JPG", "PNG", "HEIC", "WebP", "GIF", "RAW"].iter().map(|t| (t.to_string(), format!("type:{}", t.to_lowercase()))).collect(),
+            ),
+            (
+                tr!("Size", "Размер").into(),
+                vec![
+                    (tr!("< 500 KB", "< 500 КБ").into(), "<500kb".into()),
+                    (tr!("> 1 MB", "> 1 МБ").into(), ">1mb".into()),
+                    (tr!("> 5 MB", "> 5 МБ").into(), ">5mb".into()),
+                    (tr!("> 20 MB", "> 20 МБ").into(), ">20mb".into()),
+                ],
+            ),
+            (
+                tr!("Shape", "Ориентация").into(),
+                vec![
+                    (tr!("Portrait", "Книжная").into(), "portrait".into()),
+                    (tr!("Landscape", "Альбомная").into(), "landscape".into()),
+                    (tr!("Square", "Квадрат").into(), "square".into()),
+                ],
+            ),
+            (
+                tr!("Pixels", "Пиксели").into(),
+                vec![
+                    (tr!("< 1 MP", "< 1 Мп").into(), "mp:<1".into()),
+                    (tr!("≥ 2 MP", "≥ 2 Мп").into(), "mp:>=2".into()),
+                    (tr!("≥ 12 MP", "≥ 12 Мп").into(), "mp:>=12".into()),
+                    (tr!("≥ 24 MP", "≥ 24 Мп").into(), "mp:>=24".into()),
+                ],
+            ),
+            (
+                tr!("Taken", "Снято").into(),
+                vec![
+                    (tr!("This month", "В этом месяце").into(), format!("taken:{this_month}")),
+                    (tr!("This year", "В этом году").into(), format!("taken:{year}")),
+                    (tr!("Last year", "В прошлом году").into(), format!("taken:{last_year}")),
+                ],
+            ),
+            (
+                tr!("Modified", "Изменено").into(),
+                vec![
+                    (tr!("Today", "Сегодня").into(), format!("date:{today}")),
+                    (tr!("Last 7 days", "За 7 дней").into(), format!("date:>={week}")),
+                    (tr!("Last 30 days", "За 30 дней").into(), format!("date:>={month}")),
+                ],
+            ),
+            (
+                tr!("Rating", "Оценка").into(),
+                (1..=5u32)
+                    .map(|n| ("★".repeat(n as usize), if n == 5 { "rating:5".to_string() } else { format!("rating:>={n}") }))
+                    .chain([(tr!("None", "Нет").into(), "rating:0".into())])
+                    .collect(),
+            ),
+        ];
+        let syntax: [(&str, String); 9] = [
             ("beach *.png", tr!("the name holds the words; a mask with * and ?", "в имени есть слова; маска с * и ?").into()),
             ("-copy  -type:gif", tr!("not: before any term", "не: перед любым условием").into()),
             ("type:jpg,png  type:raw", tr!("file type", "тип файла").into()),
@@ -526,11 +605,11 @@ impl App {
             ("width:>=1920  height:<1000  mp:>12", tr!("width, height, megapixels", "ширина, высота, мегапиксели").into()),
             ("rating:>=3", tr!("Windows' rating in stars", "оценка Windows в звёздах").into()),
         ];
-        egui::Area::new(egui::Id::new("gallery_filter_help"))
+        let mut toggled = None;
+        let shown = egui::Area::new(egui::Id::new("gallery_filter_help"))
             .order(egui::Order::Foreground)
             .fixed_pos(field.right_bottom() + vec2(0.0, 4.0))
             .pivot(Align2::RIGHT_TOP)
-            .interactable(false)
             .show(ui.ctx(), |ui| {
                 egui::Frame::popup(ui.style()).show(ui, |ui| {
                     ui.spacing_mut().item_spacing.y = 4.0;
@@ -542,24 +621,48 @@ impl App {
                         );
                         ui.separator();
                     }
-                    egui::Grid::new("gallery_filter_help_rows").num_columns(2).spacing(vec2(14.0, 4.0)).show(ui, |ui| {
-                        for (example, meaning) in rows {
-                            ui.label(RichText::new(example).monospace().color(TEXT));
+                    egui::Grid::new("gallery_filter_ready").num_columns(2).spacing(vec2(12.0, 5.0)).show(ui, |ui| {
+                        for (group, terms) in &ready {
+                            ui.label(RichText::new(group).color(TEXT_WEAK));
+                            ui.horizontal(|ui| {
+                                ui.spacing_mut().item_spacing.x = 4.0;
+                                for (label, term) in terms {
+                                    let on = crate::query::has(&self.name_filter, term);
+                                    let chip = egui::Button::selectable(on, RichText::new(label).size(12.5)).corner_radius(9.0).min_size(vec2(0.0, 20.0));
+                                    if ui.add(chip).on_hover_text(term.as_str()).clicked() {
+                                        toggled = Some(crate::query::toggle(&self.name_filter, term));
+                                    }
+                                }
+                            });
+                            ui.end_row();
+                        }
+                    });
+                    ui.separator();
+                    let grid = egui::Grid::new("gallery_filter_help_rows").num_columns(2).spacing(vec2(14.0, 4.0)).show(ui, |ui| {
+                        for (example, meaning) in &syntax {
+                            ui.label(RichText::new(*example).monospace().color(TEXT));
                             ui.label(RichText::new(meaning).color(TEXT_WEAK));
                             ui.end_row();
                         }
                     });
                     ui.add_space(2.0);
-                    ui.label(
-                        RichText::new(tr!(
-                            "Every term must hold. Dates: 2024, 2024-05, 2024-05-17 or 17.05.2024; >, >=, <, <= and a..b.",
-                            "Должны выполняться все условия. Даты: 2024, 2024-05, 2024-05-17 или 17.05.2024; >, >=, <, <= и a..b. Ключи можно писать и по-русски: тип:, размер:, дата:, снят:, создан:, ширина:, высота:, мп:, рейтинг:."
-                        ))
-                        .small()
-                        .color(TEXT_WEAK),
+                    // As wide as the rows above, the note wrapped.
+                    ui.set_max_width(grid.response.rect.width().max(ui.min_rect().width()));
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(tr!(
+                                "Every term must hold. Dates: 2024, 2024-05, 2024-05-17 or 17.05.2024; >, >=, <, <= and a..b.",
+                                "Должны выполняться все условия. Даты: 2024, 2024-05, 2024-05-17 или 17.05.2024; >, >=, <, <= и a..b. Ключи можно писать и по-русски: тип:, размер:, дата:, снят:, создан:, ширина:, высота:, мп:, рейтинг:."
+                            ))
+                            .small()
+                            .color(TEXT_WEAK),
+                        )
+                        .wrap(),
                     );
                 });
             });
+        self.filter_help_rect = Some((shown.response.rect, ui.ctx().cumulative_frame_nr()));
+        toggled
     }
 
     /// The cells of the visible rows, and the thumbnails to make: those of

@@ -400,6 +400,105 @@ fn day(text: &str) -> Option<Span> {
     Some(Span { lo, hi })
 }
 
+/// What a term is about, for the gallery's ready-made terms: one of a
+/// kind takes the place of another.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Slot {
+    Type,
+    Size,
+    Modified,
+    Created,
+    Taken,
+    Width,
+    Height,
+    Pixels,
+    Shape,
+    Rating,
+}
+
+/// The kind of the word `word` when it is a term of properties, not
+/// turned round.
+fn slot_of(word: &str) -> Option<Slot> {
+    let t = term(word).filter(|t| !t.not)?;
+    Some(match t.test {
+        Test::Type(_) => Slot::Type,
+        Test::Size(_) => Slot::Size,
+        Test::Date(When::Modified, _) => Slot::Modified,
+        Test::Date(When::Created, _) => Slot::Created,
+        Test::Date(When::Taken, _) => Slot::Taken,
+        Test::Width(_) => Slot::Width,
+        Test::Height(_) => Slot::Height,
+        Test::Pixels(_) => Slot::Pixels,
+        Test::Shape(_) => Slot::Shape,
+        Test::Rating(_) => Slot::Rating,
+        Test::Name(_) | Test::Mask(_) => return None,
+    })
+}
+
+/// The values of a `type:` word, as written.
+fn type_values(word: &str) -> Vec<&str> {
+    word.split_once(':').map_or(Vec::new(), |(_, v)| v.split(',').filter(|v| !v.is_empty()).collect())
+}
+
+/// Whether the filter `text` holds the ready-made term `term`: a
+/// `type:png` among the values of its type term, any other as one of its
+/// words.
+pub fn has(text: &str, term: &str) -> bool {
+    let term = term.to_lowercase();
+    if let Some(ext) = term.strip_prefix("type:") {
+        return text
+            .split_whitespace()
+            .filter(|w| slot_of(w) == Some(Slot::Type))
+            .any(|w| type_values(w).iter().any(|v| v.trim_start_matches('.').eq_ignore_ascii_case(ext)));
+    }
+    text.split_whitespace().any(|w| w.to_lowercase() == term)
+}
+
+/// The filter `text` with the ready-made term `term` taken out when it
+/// holds it (`has`), else put in: a type among the values of its type
+/// term, any other in place of the terms of its kind (`>5mb` replaces
+/// `size:1mb..2mb`). A space follows, for more to be typed.
+pub fn toggle(text: &str, term: &str) -> String {
+    let mut words: Vec<String> = text.split_whitespace().map(String::from).collect();
+    let lower = term.to_lowercase();
+    if let Some(ext) = lower.strip_prefix("type:") {
+        match words.iter().position(|w| slot_of(w) == Some(Slot::Type)) {
+            Some(i) => {
+                let key = words[i].split_once(':').map_or("type", |(k, _)| k).to_string();
+                let mut values: Vec<String> = type_values(&words[i]).into_iter().map(String::from).collect();
+                match values.iter().position(|v| v.trim_start_matches('.').eq_ignore_ascii_case(ext)) {
+                    Some(k) => {
+                        values.remove(k);
+                    }
+                    None => values.push(ext.to_string()),
+                }
+                if values.is_empty() {
+                    words.remove(i);
+                } else {
+                    words[i] = format!("{key}:{}", values.join(","));
+                }
+            }
+            None => words.push(lower),
+        }
+    } else if let Some(i) = words.iter().position(|w| w.to_lowercase() == lower) {
+        words.remove(i);
+    } else {
+        let slot = slot_of(term);
+        words.retain(|w| slot.is_none() || slot_of(w) != slot);
+        words.push(term.to_string());
+    }
+    if words.is_empty() { String::new() } else { words.join(" ") + " " }
+}
+
+/// The local day `days` before today, as a filter writes it: `2024-05-17`.
+pub fn day_ago(days: u64) -> Option<String> {
+    // FILETIME counts 100 ns from 1601, Unix time seconds from 1970.
+    let unix = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?;
+    let now = (unix.as_secs() + 11_644_473_600) * 10_000_000;
+    let d = crate::win::local_parts(now.checked_sub(days * 86_400 * 10_000_000)?)?;
+    Some(format!("{:04}-{:02}-{:02}", d.year, d.month, d.day))
+}
+
 /// A FILETIME as its local day, `yyyymmdd`.
 fn local_day(filetime: u64) -> Option<u32> {
     let d = (filetime != 0).then(|| crate::win::local_parts(filetime)).flatten()?;
@@ -665,6 +764,29 @@ mod tests {
         assert!(q.matches("img.png", Path::new("img.png"), None) == Some(true));
         // A drive among the favourites' paths is a name.
         assert!(Query::parse("d:").unknown.is_empty());
+    }
+
+    #[test]
+    fn ready_made_terms() {
+        // A type joins the type term's values, and leaves them again.
+        assert_eq!(toggle("", "type:jpg"), "type:jpg ");
+        assert_eq!(toggle("beach type:jpg", "type:png"), "beach type:jpg,png ");
+        assert_eq!(toggle("тип:jpg,png beach", "type:jpg"), "тип:png beach ");
+        assert_eq!(toggle("type:jpg ", "type:jpg"), "");
+        assert!(has("a type:jpg,png", "type:png") && !has("type:jpeg", "type:jpg"));
+        // A turned round type is left alone.
+        assert_eq!(toggle("-type:gif", "type:png"), "-type:gif type:png ");
+        // Others take the place of their kind.
+        assert_eq!(toggle("beach size:1mb..2mb", ">5mb"), "beach >5mb ");
+        assert_eq!(toggle("beach >5mb", ">5mb"), "beach ");
+        assert_eq!(toggle("portrait", "landscape"), "landscape ");
+        assert_eq!(toggle("книжная x", "square"), "x square ");
+        assert_eq!(toggle("taken:2024 date:2023", "taken:2025"), "date:2023 taken:2025 ");
+        assert_eq!(toggle("rating:>=3", "RATING:5"), "RATING:5 ");
+        assert!(has("a Portrait", "portrait") && !has("a", "portrait"));
+        let today = day_ago(0).unwrap();
+        assert!(Query::parse(&format!("date:{today}")).unknown.is_empty(), "{today}");
+        assert!(day_ago(0) > day_ago(1));
     }
 
     #[test]
