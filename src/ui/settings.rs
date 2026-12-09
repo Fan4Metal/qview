@@ -321,28 +321,46 @@ impl App {
             });
             if self.colour_mode == Mode::Monitor {
                 divider(ui);
-                // What was found, not a choice: the window's monitor now.
-                let state = match crate::colour::monitor_profile() {
-                    (Some(name), true) => tr!(
-                        format!("Its profile in Windows is {name}: every image is converted to it."),
-                        format!("Его профиль в Windows — {name}: все изображения преобразуются в него.")
-                    ),
-                    (Some(name), false) => tr!(
-                        format!("Its profile in Windows is {name}, which is sRGB: only photos with another profile are converted."),
-                        format!("Его профиль в Windows — {name}, это sRGB: преобразуются только фотографии с другим профилем.")
+                // What was found, not a choice: the profile of the window's
+                // monitor as a value, what follows from it as the hint.
+                let (name, used) = crate::colour::monitor_profile();
+                let hint = match (&name, used) {
+                    (Some(_), true) => tr!("Every image is converted to it.", "Все изображения преобразуются в него."),
+                    (Some(_), false) => tr!(
+                        "It is sRGB: only photos with another profile are converted.",
+                        "Это sRGB: преобразуются только фотографии с другим профилем."
                     ),
                     (None, _) => tr!(
-                        "Windows gives it no profile, so it is taken as sRGB: only photos with another profile are converted.".to_owned(),
-                        "Windows не назначила ему профиль, поэтому он считается sRGB: преобразуются только фотографии с другим профилем.".to_owned()
+                        "Windows gives the monitor none, so it is taken as sRGB: only photos with another profile are converted.",
+                        "Windows не назначила монитору профиль, поэтому он считается sRGB: преобразуются только фотографии с другим профилем."
                     ),
                 };
-                let again = row(ui, tr!("The window's monitor", "Монитор окна"), Some(&state), CHOICE_WIDTH, |ui| {
-                    ui.button(tr!("Read again", "Прочитать снова"))
+                let again = row(ui, tr!("Profile of the window's monitor", "Профиль монитора окна"), Some(hint), CHOICE_WIDTH + 140.0, |ui| {
+                    let again = ui
+                        .button(tr!("Read again", "Прочитать снова"))
                         .on_hover_text(tr!(
                             "After another profile was chosen for the monitor in Windows",
                             "После того как монитору назначили другой профиль в Windows"
                         ))
-                        .clicked()
+                        .clicked();
+                    // The file's name without .icm or .icc, in a field of
+                    // its own.
+                    let shown = match &name {
+                        Some(n) => std::path::Path::new(n).file_stem().map_or_else(|| n.clone(), |s| s.to_string_lossy().into_owned()),
+                        None => tr!("None", "Нет").to_owned(),
+                    };
+                    let field = egui::Frame::new()
+                        .fill(ui.visuals().extreme_bg_color)
+                        .corner_radius(4.0)
+                        .inner_margin(vec2(8.0, 4.0))
+                        .show(ui, |ui| {
+                            ui.set_max_width(CHOICE_WIDTH - 16.0);
+                            ui.add(egui::Label::new(RichText::new(shown).size(14.0).color(super::TEXT)).truncate());
+                        });
+                    if let Some(n) = &name {
+                        field.response.on_hover_text(n);
+                    }
+                    again
                 });
                 if again {
                     self.clicked.push(Cmd::ColourMode(Mode::Monitor));
