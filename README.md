@@ -26,7 +26,7 @@ It is not related to [qView](https://github.com/jurplel/qView) by jurplel, a cro
 - **Fast**: the first image appears about 0.2 s after start-up, and the neighbouring images are decoded in advance, so that browsing has no delays.
 - **Many formats**: JPEG, PNG, GIF, WebP, TIFF, HEIC, AVIF, JPEG XL, SVG and others are read by the program itself, camera RAW and other formats through the codecs installed in Windows; animated GIF, WebP and JPEG XL are played (see [Supported formats](#supported-formats)).
 - **Gallery**: the folder tree and the images of a folder as thumbnails, with sub-folders and comic books as cells, sorting, a filter by name and properties and the choice of several images at once (see [Gallery](#gallery)).
-- **Sorting photos into folders**: favorites gathered from any folders, folders pinned to Quick Access with the keys `Alt+1`–`Alt+9`, moving and copying into a new or any other folder (see [Favorites](#favorites) and [Quick Access](#quick-access)).
+- **Sorting photos into folders**: favorites gathered from any folders, Windows' rating in stars written with `Ctrl+1`–`Ctrl+5`, folders pinned to Quick Access with the keys `Alt+1`–`Alt+9`, moving and copying into a new or any other folder (see [Favorites](#favorites), [Rating](#rating) and [Quick Access](#quick-access)).
 - **Comic books**: CBZ and CBR, as well as ZIP and RAR archives in general, are viewed without unpacking (see [Comic books and archives](#comic-books-and-archives)).
 - **Information panel**: the details of the file and the image, the EXIF data with the location on a map, a histogram and the colour under the pointer (see [Information panel](#information-panel)).
 - **Editing**: rotating, flipping and cropping, saved over the file or as another file, without recompression for a JPEG that is only rotated or flipped; marks over the image (frames, ellipses, lines, arrows, freehand drawing, pixelation and text); conversion to other formats (see [Rotating, cropping and marks](#rotating-cropping-and-marks)).
@@ -136,7 +136,7 @@ The File and View menus follow the mode: in the gallery they leave out what only
 <details>
 <summary>Sorting</summary>
 
-View → Sort orders the images by date modified, date taken, size or type instead of the name, ascending or descending. The date taken is read from the EXIF data of each image when this order is chosen; an image without it is placed by its date modified. The type is the extension, its case ignored, so `.JPG` and `.jpg` files go together, in name order within a type. The sub-folders and comic books shown as cells follow the same order: folders by name or by date modified (also when the date taken is chosen, since a folder has none) and by name when the size or the type is chosen, comic books by any of them; the folder tree always lists folders by name.
+View → Sort orders the images by date modified, date taken, size, rating or type instead of the name, ascending or descending. The date taken and the rating are read from the EXIF data of each image when either order is chosen; an image without a date taken is placed by its date modified, one without a rating counts as having none. The type is the extension, its case ignored, so `.JPG` and `.jpg` files go together, in name order within a type. The sub-folders and comic books shown as cells follow the same order: folders by name or by date modified (also when the date taken is chosen, since a folder has none) and by name when the size, the rating or the type is chosen, comic books by any of them; the folder tree always lists folders by name.
 
 </details>
 
@@ -172,7 +172,7 @@ The information panel (`I`, View → Panels → Information, or the button at th
 <details>
 <summary>The file, the image and the EXIF data</summary>
 
-The panel shows the current file (name, folder, exact size, dates of modification and creation), its image (dimensions with megapixels, proportions, the print size at 300 dpi, the resolution written in the file, format and colour depth, whether it has an alpha channel, a JPEG's compression (baseline or progressive, chroma subsampling such as 4:2:0), an animation's frames, duration and number of plays, the size it is shown at when the graphics card cannot hold it whole, the EXIF orientation when the stored pixels are turned or mirrored, the name of the colour profile). From the EXIF data it shows the camera, lens, date taken, exposure, aperture, ISO, focal length with its 35 mm equivalent, exposure compensation, flash, exposure program, metering mode, white balance, subject distance, digital zoom, software, the rating, title, authors, comment and tags written by Windows Explorer, copyright, and the location with altitude and the direction the camera faced, which Show on Map opens on OpenStreetMap in the browser. EXIF is read from JPEG, PNG, WebP, TIFF, HEIC, AVIF and JPEG XL files and from camera RAW files built on TIFF (CR2, NEF, ARW, DNG, ORF, RW2, PEF). The values can be selected and copied. Text fields written in the code page of Windows rather than in Unicode (for instance by ACDSee on a Russian system) are read in the code page of this computer.
+The panel shows the current file (name, folder, exact size, dates of modification and creation), its image (dimensions with megapixels, proportions, the print size at 300 dpi, the resolution written in the file, format and colour depth, whether it has an alpha channel, a JPEG's compression (baseline or progressive, chroma subsampling such as 4:2:0), an animation's frames, duration and number of plays, the size it is shown at when the graphics card cannot hold it whole, the EXIF orientation when the stored pixels are turned or mirrored, the name of the colour profile). From the EXIF data it shows the camera, lens, date taken, exposure, aperture, ISO, focal length with its 35 mm equivalent, exposure compensation, flash, exposure program, metering mode, white balance, subject distance, digital zoom, software, the rating (as five stars, which also set it, see [Rating](#rating)), title, authors, comment and tags written by Windows Explorer, copyright, and the location with altitude and the direction the camera faced, which Show on Map opens on OpenStreetMap in the browser. EXIF is read from JPEG, PNG, WebP, TIFF, HEIC, AVIF and JPEG XL files and from camera RAW files built on TIFF (CR2, NEF, ARW, DNG, ORF, RW2, PEF). The values can be selected and copied. Text fields written in the code page of Windows rather than in Unicode (for instance by ACDSee on a Russian system) are read in the code page of this computer.
 
 </details>
 
@@ -245,7 +245,7 @@ File → Edit With lists the programs Windows offers for the type of the file, a
 
 ![The gallery: the folder tree on the left, the thumbnails of the folder on the right](images/gallery.png)
 
-The gallery is opened with `G`, `Enter`, `Esc`, a double click on the image or the toolbar button, and shows the folder of the current image: the folder tree on the left and the images as a grid of thumbnails on the right, with the sub-folders and comic books as cells before them. The selected thumbnail is the current image: deletion, renaming, copying and Show in Explorer apply to it, also from the context menu of a thumbnail, which, like the one of the empty space of the grid, also offers the sort order. Its keys are listed under [Keyboard shortcuts](#keyboard-shortcuts). View → Thumbnail Badges (also in the context menu of the empty space of the grid) shows over each thumbnail its file type, in the colours of its icon, its dimensions, its file size and the dates it was modified and created, each turned on separately, or all at once with Show All and Hide All, and kept between runs; they are left out on thumbnails too small for them. Among duplicates, what made an original the original rather than its copy (more pixels, an earlier date, a larger file) is shown on both even when its badge is off, in green on the original and in red on the copy.
+The gallery is opened with `G`, `Enter`, `Esc`, a double click on the image or the toolbar button, and shows the folder of the current image: the folder tree on the left and the images as a grid of thumbnails on the right, with the sub-folders and comic books as cells before them. The selected thumbnail is the current image: deletion, renaming, copying and Show in Explorer apply to it, also from the context menu of a thumbnail, which, like the one of the empty space of the grid, also offers the sort order. Its keys are listed under [Keyboard shortcuts](#keyboard-shortcuts). View → Thumbnail Badges (also in the context menu of the empty space of the grid) shows over each thumbnail its file type, in the colours of its icon, its dimensions, its file size, the dates it was modified and created and its rating in stars (read in the background, as the filter reads it), each turned on separately, or all at once with Show All and Hide All, and kept between runs; they are left out on thumbnails too small for them. Among duplicates, what made an original the original rather than its copy (more pixels, an earlier date, a larger file) is shown on both even when its badge is off, in green on the original and in red on the copy.
 
 <details>
 <summary>The folder tree, the list above the grid and the path</summary>
@@ -337,6 +337,12 @@ The Favorites menu, and in the favorites the context menus of the grid, copy all
 The favorites are kept in `favorites.txt` next to the settings (`%APPDATA%\qview\data`), saved after every change: a UTF-8 text file with one full path per line, in the order the images were marked, which other programs and scripts can read as well. Renaming or deleting a file in qview updates the list. A favorite whose folder no longer contains it (deleted, renamed or moved in another program) is removed from the list when the favorites are shown, with a notice in the status bar; the favorites of a folder that cannot be reached, such as one on a disconnected drive, are kept.
 
 </details>
+
+### Rating
+
+`Ctrl+1`–`Ctrl+5` give the current image, or the images chosen in the gallery, Windows' rating of one to five stars, and `Ctrl+0` takes it away; the same is in the Rating submenu of the File menu and of the context menus of the image and of a thumbnail, and in the information panel, where a click on a star gives that many (a click on the rating the image has takes it away). The rating is written into the file as Explorer writes it on the Details tab of the file's properties, by Windows' property handler of the file type: in a JPEG or a TIFF into its EXIF and XMP data, without recompressing the image, and in other types whose handler can write it. PNG, GIF, BMP and WebP files cannot keep a rating, which a notice says. The file keeps its date modified, so that rating does not move an image in a folder sorted by date. `Ctrl+Z` gives the images their ratings before.
+
+The rating is shown in the information panel and, with Rating turned on in View → Thumbnail Badges, as stars over the thumbnails; View → Sort → By Rating orders the images by it, and the gallery's filter picks them by it (`rating:>=3`, the `3★` button, see [Gallery](#gallery)). Images in an archive cannot be rated.
 
 ### Quick Access
 
@@ -507,13 +513,14 @@ The arrow keys scroll an image that is larger than the window in that direction;
 | Rename the file | `F2` (`Enter` renames, `Esc` cancels) |
 | Move the file, or the chosen files, into the pinned folder with that key / copy them there | `Alt+1`–`Alt+9` / `Shift+Alt+1`–`9` |
 | Move the file, or the chosen files, into a new folder / copy them there | `Alt+N` / `Shift+Alt+N` (`Enter` confirms, `Esc` cancels) |
-| Undo the last rename, move, copy or save (up to 20 in a session) | `Ctrl+Z` |
+| Undo the last rename, move, copy, save or rating (up to 20 in a session) | `Ctrl+Z` |
 | Copy the file to the clipboard | `Ctrl+C` |
 | Copy the image as shown to the clipboard | `Ctrl+Shift+C` |
 | Print the image as shown, or the chosen images | `Ctrl+P` |
 | Save the images listed, or the chosen images, as one PDF | `Ctrl+Shift+P` |
 | Open an image, file or path from the clipboard | `Ctrl+V`, `Shift+Insert` |
 | Add to / remove from the favorites | `S` |
+| Rating of 1 to 5 stars / none | `Ctrl+1`–`Ctrl+5` / `Ctrl+0` |
 | Open a file | `Ctrl+O`, or dropping a file onto the window |
 
 </details>
@@ -598,6 +605,7 @@ The C++ workload of the Build Tools ("Desktop development with C++", which inclu
 | `src/edit.rs`, `src/crop.rs`, `src/exif.rs`, `src/rename.rs` | Rotating, cropping, saving, renaming |
 | `src/info.rs`, `src/histogram.rs` | The information panel's data and the histogram |
 | `src/query.rs` | The gallery's filter: its terms and the properties it reads |
+| `src/rating.rs` | Windows' rating of a file, written through the shell's property system |
 | `src/ui/` | Menus, toolbar, status bar, gallery, dialogs, panels |
 | `tools/` | libheif build, release script, installer script, third-party notices |
 

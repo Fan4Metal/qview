@@ -109,6 +109,7 @@ impl App {
         self.item(ui, label.into(), Cmd::Undo, undo);
         self.delete_item(ui, file);
         ui.separator();
+        self.rating_menu(ui, file);
         self.transfer_menu(ui, false, file);
         self.transfer_menu(ui, true, file);
         ui.separator();
@@ -349,6 +350,7 @@ impl App {
                 SortKey::Modified => tr!("By Date Modified", "По дате изменения"),
                 SortKey::Taken => tr!("By Date Taken", "По дате съёмки"),
                 SortKey::Size => tr!("By Size", "По размеру"),
+                SortKey::Rating => tr!("By Rating", "По рейтингу"),
                 SortKey::Type => tr!("By Type", "По типу"),
                 SortKey::Added if favorites => tr!("By Date Added", "По дате добавления"),
                 SortKey::Added => continue,
@@ -523,6 +525,24 @@ impl App {
             tr!("Add to Favorites", "Добавить в избранное")
         };
         self.item(ui, text.into(), Cmd::Favorite, enabled);
+    }
+
+    /// Rating: five stars down to none (Ctrl+5 to Ctrl+0), the rating of
+    /// the current image, or the one all those chosen share, ticked.
+    pub(super) fn rating_menu(&mut self, ui: &mut Ui, enabled: bool) {
+        let enabled = enabled && !self.in_archive();
+        let now = self.shared_rating();
+        ui.add_enabled_ui(enabled, |ui| {
+            ui.menu_button(tr!("Rating", "Рейтинг"), |ui| {
+                for n in (0..=crate::rating::MAX).rev() {
+                    let text = match n {
+                        0 => tr!("No Rating", "Без рейтинга").to_string(),
+                        n => crate::format::stars(n as u32),
+                    };
+                    self.check_item(ui, text, Cmd::Rate(n), now == Some(n));
+                }
+            })
+        });
     }
 
     /// Open in the editor chosen last (Ctrl+E), and Edit With: the programs
@@ -747,6 +767,7 @@ impl App {
         // The file waits while its image is cropped.
         let file = e.file && !self.editing_image();
         self.favorite_item(ui, file);
+        self.rating_menu(ui, file);
         if self.can_go_to_folder() {
             self.go_to_folder_item(ui);
         }

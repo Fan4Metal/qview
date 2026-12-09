@@ -197,6 +197,9 @@ pub enum Cmd {
     Up,
     /// Mark the current image as a favourite, or unmark it (S).
     Favorite,
+    /// Give the current image, or those chosen, a rating of so many stars
+    /// (Ctrl+0 to Ctrl+5; 0 takes it away).
+    Rate(u8),
     /// List the favourites in the gallery.
     Favorites,
     /// The favourites to the clipboard, as files.
@@ -519,7 +522,10 @@ mod tests {
         assert_eq!(command(Key::Num2, NONE, false), Some(Cmd::Fit));
         assert_eq!(command(Key::Num3, NONE, false), Some(Cmd::Fill));
         assert_eq!(command(Key::Num4, NONE, false), Some(Cmd::Cover));
-        assert_eq!(command(Key::Num1, CTRL, false), None);
+        // Ctrl with a digit rates, 0 taking the rating away.
+        assert_eq!(command(Key::Num1, CTRL, false), Some(Cmd::Rate(1)));
+        assert_eq!(command(Key::Num0, CTRL, false), Some(Cmd::Rate(0)));
+        assert_eq!(command(Key::Num6, CTRL, false), None);
         // Into the pinned folders, in the gallery too; not when held.
         assert_eq!(command(Key::Num1, ALT, false), Some(Cmd::MoveTo(1)));
         assert_eq!(command(Key::Num9, ALT | SHIFT, false), Some(Cmd::CopyTo(9)));

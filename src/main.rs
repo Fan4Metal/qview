@@ -35,6 +35,7 @@ mod loader;
 mod pdf;
 mod print;
 mod query;
+mod rating;
 mod rename;
 mod selection;
 mod svg;

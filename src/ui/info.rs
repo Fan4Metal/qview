@@ -47,6 +47,11 @@ impl App {
         let mut colour_open = self.show_colour;
         let colour = self.colour_state();
         let marks = self.picked.map(|p| p.rgba);
+        // The current image's rating, under its file's rows once read;
+        // fixed in an archive.
+        let rating = self.current.as_deref().filter(|_| image).and_then(|p| self.known_rating(p));
+        let can_rate = !self.in_archive() && !self.editing_image();
+        let mut rate = None;
         let panel = egui::Panel::right("info")
             .resizable(true)
             .default_size(self.info_width)
@@ -60,8 +65,8 @@ impl App {
                         histogram_section(ui, &mut open, &mut channels, histogram.as_ref().map(|h| h.as_deref()), marks);
                         colour_section(ui, &mut colour_open, colour);
                     }
-                    for section in &sections {
-                        draw_section(ui, section);
+                    for (k, section) in sections.iter().enumerate() {
+                        draw_section(ui, section, rating.filter(|_| k == 0).map(|r| (r, can_rate)), &mut rate);
                     }
                     if reading {
                         ui.label(RichText::new(tr!("Reading…", "Чтение…")).color(TEXT_WEAK));
@@ -77,6 +82,9 @@ impl App {
                 });
             });
         self.info_width = panel.response.rect.width().round();
+        if let Some(stars) = rate {
+            self.clicked.push(crate::input::Cmd::Rate(stars));
+        }
         self.histogram_channels = channels;
         if colour_open != self.show_colour {
             // Reading starts (or what was read goes) in the next frame.
@@ -320,9 +328,6 @@ impl App {
         sections.push(shot);
 
         let mut about = Section { title: tr!("Description", "Описание"), rows: Vec::new() };
-        if let Some(r) = x.rating.filter(|&r| r > 0) {
-            about.rows.push((tr!("Rating", "Оценка"), format::stars(r)));
-        }
         for (label, value) in [
             (tr!("Title", "Название"), &x.title),
             (tr!("Authors", "Авторы"), &x.artist),
@@ -414,12 +419,66 @@ fn metering(m: u32) -> &'static str {
 }
 
 /// The section's title, then its rows.
-fn draw_section(ui: &mut Ui, section: &Section) {
+/// A section, and under its rows the rating as stars, `(stars, can
+/// change)`, when given: a click on one puts its rating in `rate`.
+fn draw_section(ui: &mut Ui, section: &Section, rating: Option<(u8, bool)>, rate: &mut Option<u8>) {
     ui.add_space(4.0);
     ui.label(RichText::new(section.title).strong().color(HEADING));
     ui.add_space(2.0);
     draw_rows(ui, &section.rows);
+    if let Some((stars, enabled)) = rating {
+        *rate = rating_row(ui, stars, enabled).or(*rate);
+    }
     ui.add_space(6.0);
+}
+
+/// The rating as five stars beside its label, as a row of the section: the
+/// one under the pointer lights the stars up to it, and a click gives that
+/// many (a click on the rating the image has takes it away).
+fn rating_row(ui: &mut Ui, rating: u8, enabled: bool) -> Option<u8> {
+    const SIDE: f32 = 18.0;
+    let label_width = (ui.available_width() * 0.4).clamp(70.0, 150.0);
+    let mut clicked = None;
+    ui.horizontal(|ui| {
+        ui.allocate_ui_with_layout(vec2(label_width, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+            ui.set_width(label_width);
+            ui.label(RichText::new(tr!("Rating", "Рейтинг")).color(TEXT_WEAK));
+        });
+        ui.spacing_mut().item_spacing.x = 1.0;
+        let sense = if enabled { Sense::click() } else { Sense::hover() };
+        let mut hovered = None;
+        let mut places = Vec::new();
+        for n in 1..=crate::rating::MAX {
+            let (rect, response) = ui.allocate_exact_size(vec2(SIDE, SIDE), sense);
+            let response = if !enabled {
+                response
+            } else if n == rating {
+                response.on_hover_text(crate::keymap::with_key(tr!("Remove the rating", "Снять рейтинг"), crate::input::Cmd::Rate(0)))
+            } else {
+                let stars = crate::format::stars(n as u32);
+                response.on_hover_text(crate::keymap::with_key(&stars, crate::input::Cmd::Rate(n)))
+            };
+            if enabled && response.hovered() {
+                hovered = Some(n);
+                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+            }
+            if response.clicked() {
+                clicked = Some(if n == rating { 0 } else { n });
+            }
+            places.push(rect.center());
+        }
+        let lit = hovered.unwrap_or(rating);
+        let painter = ui.painter();
+        for (k, centre) in places.into_iter().enumerate() {
+            if (k as u8) < lit {
+                let colour = if hovered.is_some() { super::STAR.gamma_multiply(0.75) } else { super::STAR };
+                super::paint_star(painter, centre, 7.0, Some(colour), colour);
+            } else {
+                super::paint_star(painter, centre, 7.0, None, TEXT_WEAK.gamma_multiply(0.7));
+            }
+        }
+    });
+    clicked
 }
 
 /// What the Colour section has to show.

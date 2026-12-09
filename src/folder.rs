@@ -71,6 +71,9 @@ pub enum SortKey {
     /// modified for an image that does not say.
     Taken,
     Size,
+    /// Windows' rating in stars, read from the metadata with the date
+    /// taken (`read_taken`); 0 for an image that has none.
+    Rating,
     /// The file type: the extension, case ignored (`.JPG` with `.jpg`),
     /// as Explorer's Type column groups files; equal ones by name.
     Type,
@@ -80,8 +83,15 @@ pub enum SortKey {
 }
 
 impl SortKey {
-    pub const ALL: [SortKey; 6] =
-        [SortKey::Name, SortKey::Modified, SortKey::Taken, SortKey::Size, SortKey::Type, SortKey::Added];
+    pub const ALL: [SortKey; 7] = [
+        SortKey::Name,
+        SortKey::Modified,
+        SortKey::Taken,
+        SortKey::Size,
+        SortKey::Rating,
+        SortKey::Type,
+        SortKey::Added,
+    ];
 
     /// Name in the settings.
     pub fn name(self) -> &'static str {
@@ -90,6 +100,7 @@ impl SortKey {
             SortKey::Modified => "modified",
             SortKey::Taken => "taken",
             SortKey::Size => "size",
+            SortKey::Rating => "rating",
             SortKey::Type => "type",
             SortKey::Added => "added",
         }
@@ -120,6 +131,8 @@ struct Entry {
     taken: u64,
     /// `taken` is the date the file says it was taken (`read_taken`).
     dated: bool,
+    /// Windows' rating in stars, read with `taken`.
+    rating: u8,
     size: u64,
     /// The extension in lower case, for [`SortKey::Type`].
     ext: String,
@@ -138,27 +151,39 @@ impl Entry {
         let name = crate::win::wide(path.file_name().unwrap_or_default());
         let modified = meta.map_or(0, |m| m.last_write_time());
         let (size, ext) = (meta.map_or(0, |m| m.len()), extension(&path));
-        Self { name, modified, taken: modified, dated: false, size, ext, added: 0, path }
+        Self { name, modified, taken: modified, dated: false, rating: 0, size, ext, added: 0, path }
     }
 }
 
-/// The dates taken read so far, by path (lowercase), with the file's
-/// date modified and size they were read for: a folder listed again (a
-/// save, a rename, F5) does not read every file again. None: the file
-/// does not say.
+/// The dates taken and ratings read so far, by path (lowercase), with the
+/// file's date modified and size they were read for: a folder listed
+/// again (a save, a rename, F5) does not read every file again. qview's
+/// own rating keeps the date and may keep the size, so it forgets its
+/// files here (`forget_taken`).
 static TAKEN: Mutex<Option<HashMap<String, Taken>>> = Mutex::new(None);
 /// A cached date taken: the file's date modified and size it was read
-/// for, and the date (None: the file has none).
-type Taken = (u64, u64, Option<u64>);
+/// for, the date (None: the file has none) and the rating in stars.
+type Taken = (u64, u64, Option<u64>, u8);
 /// Entries kept in it at most; it starts over past that.
 const TAKEN_CACHE: usize = 200_000;
 
-/// The dates `files` were taken (`info::taken`), read when they are sorted
-/// by them, on several threads (a file's header each); those that do not
-/// say keep their date modified. Stops when `cancel` is set.
+/// Forget the dates taken and ratings read of `paths` (rated by qview).
+pub fn forget_taken(paths: &[PathBuf]) {
+    let mut cache = TAKEN.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(cache) = cache.as_mut() {
+        for path in paths {
+            cache.remove(&path.to_string_lossy().to_lowercase());
+        }
+    }
+}
+
+/// The dates `files` were taken and their ratings
+/// (`info::taken_with_rating`), read when they are sorted by either, on
+/// several threads (a file's header each); those that do not say keep
+/// their date modified. Stops when `cancel` is set.
 fn read_taken(files: &mut [Entry], order: Order, cancel: &AtomicBool) {
-    use std::sync::atomic::AtomicU64;
-    if order.key != SortKey::Taken {
+    use std::sync::atomic::{AtomicU8, AtomicU64};
+    if !matches!(order.key, SortKey::Taken | SortKey::Rating) {
         return;
     }
     let key = |e: &Entry| e.path.to_string_lossy().to_lowercase();
@@ -167,14 +192,15 @@ fn read_taken(files: &mut [Entry], order: Order, cancel: &AtomicBool) {
     if cache.len() > TAKEN_CACHE {
         cache.clear();
     }
-    let known: Vec<Option<Option<u64>>> = files
+    let known: Vec<Option<(Option<u64>, u8)>> = files
         .iter()
-        .map(|e| cache.get(&key(e)).filter(|(m, s, _)| *m == e.modified && *s == e.size).map(|(_, _, t)| *t))
+        .map(|e| cache.get(&key(e)).filter(|(m, s, ..)| *m == e.modified && *s == e.size).map(|(_, _, t, r)| (*t, *r)))
         .collect();
     let next = AtomicUsize::new(0);
     let taken: Vec<AtomicU64> = files.iter().map(|e| AtomicU64::new(e.taken)).collect();
     // Read: the file's date, or 0 when it has none.
     let read: Vec<AtomicU64> = files.iter().map(|_| AtomicU64::new(u64::MAX)).collect();
+    let ratings: Vec<AtomicU8> = files.iter().map(|_| AtomicU8::new(0)).collect();
     let unknown: Vec<usize> = (0..files.len()).filter(|&i| known[i].is_none()).collect();
     let threads = std::thread::available_parallelism().map_or(4, |n| n.get().min(8)).min(unknown.len());
     std::thread::scope(|s| {
@@ -188,7 +214,8 @@ fn read_taken(files: &mut [Entry], order: Order, cancel: &AtomicBool) {
                         break;
                     }
                     let i = unknown[k];
-                    let t = crate::info::taken(&files[i].path);
+                    let (t, r) = crate::info::taken_with_rating(&files[i].path);
+                    ratings[i].store(r, Relaxed);
                     read[i].store(t.unwrap_or(0), Relaxed);
                     if let Some(t) = t {
                         taken[i].store(t, Relaxed);
@@ -199,17 +226,20 @@ fn read_taken(files: &mut [Entry], order: Order, cancel: &AtomicBool) {
     });
     for (i, e) in files.iter_mut().enumerate() {
         match (known[i], read[i].load(Relaxed)) {
-            (Some(Some(t)), _) => {
-                e.taken = t;
-                e.dated = true;
+            (Some((t, r)), _) => {
+                e.rating = r;
+                if let Some(t) = t {
+                    e.taken = t;
+                    e.dated = true;
+                }
             }
-            (Some(None), _) => {}
             // Not read (cancelled): not remembered.
             (None, u64::MAX) => {}
             (None, t) => {
                 e.taken = taken[i].load(Relaxed);
                 e.dated = t != 0;
-                cache.insert(key(e), (e.modified, e.size, (t != 0).then_some(t)));
+                e.rating = ratings[i].load(Relaxed);
+                cache.insert(key(e), (e.modified, e.size, (t != 0).then_some(t), e.rating));
             }
         }
     }
@@ -325,6 +355,7 @@ fn compare(a: &Entry, b: &Entry, order: Order) -> Ordering {
         SortKey::Modified => a.modified.cmp(&b.modified),
         SortKey::Taken => a.taken.cmp(&b.taken),
         SortKey::Size => a.size.cmp(&b.size),
+        SortKey::Rating => a.rating.cmp(&b.rating),
         SortKey::Type => a.ext.cmp(&b.ext),
         SortKey::Added => a.added.cmp(&b.added),
     };
@@ -351,14 +382,14 @@ fn in_order(mut files: Vec<Entry>, order: Order) -> Vec<PathBuf> {
 }
 
 /// Sub-folders in `order`: by name, or by their date modified for either
-/// date (a folder has no date taken); a folder has no size or type here
-/// (nor a place among the favourites), so those orders leave them in
+/// date (a folder has no date taken); a folder has no size, rating or type
+/// here (nor a place among the favourites), so those orders leave them in
 /// Explorer's name order.
 fn folders_in(folders: Vec<Entry>, order: Order) -> Vec<PathBuf> {
     let order = match order.key {
         SortKey::Name | SortKey::Modified => order,
         SortKey::Taken => Order { key: SortKey::Modified, ..order },
-        SortKey::Size | SortKey::Type | SortKey::Added => Order::default(),
+        SortKey::Size | SortKey::Rating | SortKey::Type | SortKey::Added => Order::default(),
     };
     in_order(folders, order)
 }
@@ -566,6 +597,7 @@ pub fn list_archive(archive: &Path, order: Order, by_folder: bool) -> std::io::R
             modified: i.modified,
             taken: i.modified,
             dated: false,
+            rating: 0,
             size: i.size,
             ext: extension(&i.path),
             added: 0,
@@ -804,6 +836,17 @@ fn spawn(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sorts_by_rating() {
+        let entry = |name: &str, rating| Entry { rating, ..Entry::new(PathBuf::from(name), None) };
+        let files = [entry("b", 3), entry("a", 0), entry("c", 3), entry("d", 5)];
+        let names = |order| in_order(files.iter().map(|e| entry(&e.path.to_string_lossy(), e.rating)).collect(), order);
+        // Equal ratings in name order either way.
+        assert_eq!(names(Order { key: SortKey::Rating, descending: true }), ["d", "b", "c", "a"].map(PathBuf::from));
+        assert_eq!(names(Order { key: SortKey::Rating, descending: false }), ["a", "b", "c", "d"].map(PathBuf::from));
+        assert_eq!(SortKey::from_name("rating"), Some(SortKey::Rating));
+    }
 
     #[test]
     fn counts_a_folder_and_files() {

@@ -333,6 +333,12 @@ actions! {
     CopyImage "copy_image" Image Cmd::CopyImage, [Chord::ctrl_shift(Key::C)];
     Edit "edit" Image Cmd::Edit, [Chord::ctrl(Key::E)];
     Favorite "favorite" Files Cmd::Favorite, [Chord::key(Key::S)];
+    Rate0 "rating_0" Files Cmd::Rate(0), [Chord::ctrl(Key::Num0)];
+    Rate1 "rating_1" Files Cmd::Rate(1), [Chord::ctrl(Key::Num1)];
+    Rate2 "rating_2" Files Cmd::Rate(2), [Chord::ctrl(Key::Num2)];
+    Rate3 "rating_3" Files Cmd::Rate(3), [Chord::ctrl(Key::Num3)];
+    Rate4 "rating_4" Files Cmd::Rate(4), [Chord::ctrl(Key::Num4)];
+    Rate5 "rating_5" Files Cmd::Rate(5), [Chord::ctrl(Key::Num5)];
     Delete "delete" Files Cmd::Delete, [Chord::key(Key::Delete)];
     Rename "rename" Files Cmd::Rename, [Chord::key(Key::F2)];
     Undo "undo" Files Cmd::Undo, [Chord::ctrl(Key::Z)];
@@ -418,6 +424,12 @@ impl Action {
             Action::CopyImage => tr!("Copy the image as shown", "Копировать картинку, как она показана"),
             Action::Edit => tr!("Open in the editor", "Открыть в редакторе"),
             Action::Favorite => tr!("Add to or remove from the favorites", "Добавить в избранное или убрать из него"),
+            Action::Rate0 => tr!("Remove the rating", "Снять рейтинг"),
+            Action::Rate1 => tr!("Rating: 1 star", "Рейтинг: 1 звезда"),
+            Action::Rate2 => tr!("Rating: 2 stars", "Рейтинг: 2 звезды"),
+            Action::Rate3 => tr!("Rating: 3 stars", "Рейтинг: 3 звезды"),
+            Action::Rate4 => tr!("Rating: 4 stars", "Рейтинг: 4 звезды"),
+            Action::Rate5 => tr!("Rating: 5 stars", "Рейтинг: 5 звёзд"),
             Action::Delete => tr!("Move to the Recycle Bin", "Переместить в корзину"),
             Action::Rename => tr!("Rename", "Переименовать"),
             Action::Undo => tr!("Undo the last rename, move, copy or save", "Отменить переименование, перемещение, копирование или сохранение"),

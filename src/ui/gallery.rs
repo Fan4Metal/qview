@@ -850,6 +850,7 @@ impl App {
         let pinned = &self.pinned;
         let selection = &self.selection;
         let badges = self.thumb_badges;
+        let ratings = &self.props;
         // The duplicates' marks: the original of each set of the same
         // picture and its copies; the images only alike have none.
         // With what told an original from its copies.
@@ -1126,6 +1127,11 @@ impl App {
                     {
                         lines.push(vec![(d, tone(Criterion::Created))]);
                     }
+                    if badges.has(Badge::Rating)
+                        && let Some(stars) = ratings.get(path).and_then(|p| p.exif).map(|e| e.rating.min(5)).filter(|&r| r > 0)
+                    {
+                        lines.push(vec![("★".repeat(stars as usize), super::STAR)]);
+                    }
                     let info = info_lines(&painter, rect, &lines, kind.x);
                     // The mark goes above the badges.
                     let row = info.max(kind.y);
@@ -1374,6 +1380,7 @@ impl App {
         self.item(ui, tr!("Open", "Открыть").into(), Cmd::Gallery, true);
         ui.separator();
         self.favorite_item(ui, true);
+        self.rating_menu(ui, true);
         if self.can_go_to_folder() {
             self.go_to_folder_item(ui);
         }

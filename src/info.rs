@@ -237,8 +237,14 @@ pub fn print_metadata(bytes: &[u8]) -> (Option<(f64, f64)>, Option<Vec<u8>>) {
 /// When the photo in `path` was taken, as a FILETIME (its local time on
 /// this computer's clock); None when its metadata does not say.
 pub fn taken(path: &Path) -> Option<u64> {
-    let taken = metadata(path).0?.taken?;
-    crate::win::local_to_filetime(taken)
+    taken_with_rating(path).0
+}
+
+/// When the photo in `path` was taken, as `taken` gives it, and
+/// Windows' rating of it in stars (0: none), for the orders by either.
+pub fn taken_with_rating(path: &Path) -> (Option<u64>, u8) {
+    let Some(exif) = metadata(path).0 else { return (None, 0) };
+    (exif.taken.and_then(crate::win::local_to_filetime), exif.rating.unwrap_or(0).min(5) as u8)
 }
 
 /// When the photo in `path` was taken (as its metadata says, local time)

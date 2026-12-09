@@ -119,10 +119,14 @@ pub enum Badge {
     FileSize,
     DateModified,
     DateCreated,
+    /// Windows' rating, as stars (read in the background, as the filter
+    /// reads it).
+    Rating,
 }
 
 impl Badge {
-    pub const ALL: [Badge; 5] = [Badge::Type, Badge::Dimensions, Badge::FileSize, Badge::DateModified, Badge::DateCreated];
+    pub const ALL: [Badge; 6] =
+        [Badge::Type, Badge::Dimensions, Badge::FileSize, Badge::DateModified, Badge::DateCreated, Badge::Rating];
 
     /// As persisted (`thumb_badges`).
     fn name(self) -> &'static str {
@@ -132,6 +136,7 @@ impl Badge {
             Badge::FileSize => "size",
             Badge::DateModified => "modified",
             Badge::DateCreated => "created",
+            Badge::Rating => "rating",
         }
     }
 
@@ -142,6 +147,7 @@ impl Badge {
             Badge::FileSize => tr!("File Size", "Размер файла"),
             Badge::DateModified => tr!("Date Modified", "Дата изменения"),
             Badge::DateCreated => tr!("Date Created", "Дата создания"),
+            Badge::Rating => tr!("Rating", "Рейтинг"),
         }
     }
 }
@@ -289,8 +295,8 @@ impl Gallery {
     }
 
     /// List the folders of `dirs` not listed yet for their cells, one
-    /// after another on a thread, in `order` (by name for the date taken,
-    /// which would read every file).
+    /// after another on a thread, in `order` (by name for the date taken
+    /// and the rating, which would read every file).
     pub fn want_previews(&mut self, dirs: Vec<PathBuf>, order: crate::folder::Order) {
         let dirs: Vec<PathBuf> = dirs.into_iter().filter(|d| !self.previews.contains_key(d) && !self.previewing.contains(d)).collect();
         if dirs.is_empty() {
@@ -298,7 +304,9 @@ impl Gallery {
         }
         self.previewing.extend(dirs.iter().cloned());
         let order = match order.key {
-            crate::folder::SortKey::Taken | crate::folder::SortKey::Added => crate::folder::Order::default(),
+            crate::folder::SortKey::Taken | crate::folder::SortKey::Rating | crate::folder::SortKey::Added => {
+                crate::folder::Order::default()
+            }
             _ => order,
         };
         let (tx, ctx, generation) = (self.preview_tx.clone(), self.ctx.clone(), self.preview_generation);
@@ -958,7 +966,7 @@ mod tests {
         assert_eq!(b.to_names(), "size");
         b.set_all(true);
         assert!(b.all() && b.any());
-        assert_eq!(b.to_names(), "type,dimensions,size,modified,created");
+        assert_eq!(b.to_names(), "type,dimensions,size,modified,created,rating");
         assert_eq!(Badges::from_names(&b.to_names()), b);
         b.set_all(false);
         assert!(!b.any() && b == Badges::default());

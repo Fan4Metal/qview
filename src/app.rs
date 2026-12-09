@@ -220,6 +220,19 @@ pub enum Undo {
     /// Files saved (turned, cropped, converted): each one's contents
     /// before, None if saving made it.
     Save(Vec<(PathBuf, Option<edit::Before>)>),
+    /// Files rated (Ctrl+0 to Ctrl+5): each one's rating before, in stars.
+    Rating(Vec<(PathBuf, u8)>),
+}
+
+/// A file rated: the stars asked for, and the rating it had or why not.
+type Rated = (PathBuf, u8, Result<u8, crate::rating::Error>);
+
+/// Ratings being written on a thread (`App::rate`), and how each went.
+struct Rating {
+    rx: mpsc::Receiver<Vec<Rated>>,
+    /// Ctrl+Z giving the old ratings back: no step to undo, a notice of
+    /// its own.
+    undo: bool,
 }
 
 /// Files to open in an editor once the user agrees (more than
@@ -518,6 +531,8 @@ pub struct App {
     pinned_gone: Option<mpsc::Receiver<Vec<PathBuf>>>,
     /// Files being copied to a folder by the shell.
     copying: Option<Copying>,
+    /// Ratings being written (Ctrl+0 to Ctrl+5).
+    rating: Option<Rating>,
     /// Files being moved to a folder on another drive by the shell.
     moving: Option<Moving>,
     /// The listing as it came, before the gallery's filter: `files` is what
@@ -551,7 +566,7 @@ pub struct App {
     /// What the filter's terms of properties (`query`) have read of the
     /// images: kept by path across listings, forgotten with a file's
     /// contents (`forget_files`), moved with its name (`moved`).
-    props: HashMap<PathBuf, query::Props>,
+    pub props: HashMap<PathBuf, query::Props>,
     /// Those being read for the filter, one reading at a time.
     pub props_reading: Option<query::Reading>,
     /// Properties have come since the filter was last applied, and when
@@ -740,6 +755,7 @@ fn changes_files(cmd: Cmd) -> bool {
             | Cmd::EditWith(_)
             | Cmd::EditWithOther
             | Cmd::Favorite
+            | Cmd::Rate(_)
             | Cmd::MoveTo(_)
             | Cmd::CopyTo(_)
             | Cmd::MoveToListed(_)
@@ -765,6 +781,7 @@ fn acts_on_files(cmd: Cmd) -> bool {
             | Cmd::EditWith(_)
             | Cmd::EditWithOther
             | Cmd::Favorite
+            | Cmd::Rate(_)
             | Cmd::Print
             | Cmd::Wallpaper
             | Cmd::MoveTo(_)
@@ -1100,6 +1117,7 @@ impl App {
             favorites_gone: None,
             pinned_gone: None,
             copying: None,
+            rating: None,
             moving: None,
             listed: Vec::new(),
             name_filter: String::new(),
@@ -1439,11 +1457,13 @@ impl App {
         }
     }
 
-    /// Start reading what the filter needs of the images to filter and is
-    /// not known yet, unless a reading is under way (when it ends, this
+    /// Start reading what the filter needs of the images to filter (and
+    /// the ratings for the thumbnails' badge) and is not known yet, unless a reading is under way (when it ends, this
     /// runs again); with no such need, a reading stops.
     fn want_props(&mut self) {
-        let need = Query::parse(&self.name_filter).needs();
+        let mut need = Query::parse(&self.name_filter).needs();
+        // The ratings of the thumbnails' badge.
+        need.exif |= self.gallery_open && self.thumb_badges.has(gallery::Badge::Rating);
         if !need.any() {
             self.props_reading = None;
             return;
@@ -1485,8 +1505,13 @@ impl App {
         if self.props_fresh && (finished || self.props_applied.elapsed() >= PROPS_APPLY) {
             self.props_fresh = false;
             self.props_applied = Instant::now();
-            self.apply_filter(false);
-        } else if finished {
+            // Read for the badges alone, they need no filtering.
+            if Query::parse(&self.name_filter).needs().any() {
+                self.apply_filter(false);
+                return;
+            }
+        }
+        if finished {
             self.want_props();
         }
     }
@@ -1743,6 +1768,7 @@ impl App {
         }
         gallery.scroll = Some(Scroll::Centre);
         self.gallery_open = true;
+        self.want_props();
     }
 
     /// Back to the image, the current one.
@@ -1918,7 +1944,7 @@ impl App {
         self.undo.push(undo);
         let bytes = |u: &Undo| match u {
             Undo::Save(files) => files.iter().filter_map(|(_, b)| b.as_ref()).map(|b| b.bytes.len()).sum(),
-            Undo::Rename(_) | Undo::Move { .. } | Undo::Copy { .. } => 0,
+            Undo::Rename(_) | Undo::Move { .. } | Undo::Copy { .. } | Undo::Rating(_) => 0,
         };
         while self.undo.len() > UNDO_STEPS
             || (self.undo.len() > 1 && self.undo.iter().map(bytes).sum::<usize>() > UNDO_BYTES)
@@ -1927,11 +1953,11 @@ impl App {
         }
     }
 
-    /// Undo the last rename, move, copy or save (Ctrl+Z): the old name or
-    /// place back, the copies deleted, or the old contents (a file made by
-    /// saving is deleted).
+    /// Undo the last rename, move, copy, save or rating (Ctrl+Z): the old
+    /// name or place back, the copies deleted, the old contents (a file
+    /// made by saving is deleted), or the old ratings.
     fn undo(&mut self, ctx: &egui::Context) {
-        if self.saving.is_some() {
+        if self.saving.is_some() || self.rating.is_some() {
             self.notice(tr!("Saving…".into(), "Сохранение…".into()));
             return;
         }
@@ -1941,6 +1967,7 @@ impl App {
         }
         match self.undo.pop() {
             None => {}
+            Some(Undo::Rating(files)) => self.write_ratings(ctx, files, true),
             Some(Undo::Move { pairs, created }) => {
                 let back: Vec<(PathBuf, PathBuf)> = pairs.iter().map(|(old, new)| (new.clone(), old.clone())).collect();
                 self.move_pairs(ctx, back, false, None);
@@ -2026,6 +2053,7 @@ impl App {
             Some(Undo::Save(_)) => tr!("Undo Save", "Отменить сохранение"),
             Some(Undo::Move { .. }) => tr!("Undo Move", "Отменить перемещение"),
             Some(Undo::Copy { .. }) => tr!("Undo Copy", "Отменить копирование"),
+            Some(Undo::Rating(_)) => tr!("Undo Rating", "Отменить оценку"),
             _ => tr!("Undo Rename", "Отменить переименование"),
         }
     }
@@ -3323,8 +3351,14 @@ impl App {
             Cmd::Paste => self.paste(ctx),
             Cmd::Duplicates => self.toggle_duplicates(ctx),
             Cmd::SelectCopies => self.select_copies(),
-            Cmd::ThumbBadge(b) => self.thumb_badges.toggle(b),
-            Cmd::ThumbBadgesAll(on) => self.thumb_badges.set_all(on),
+            Cmd::ThumbBadge(b) => {
+                self.thumb_badges.toggle(b);
+                self.want_props();
+            }
+            Cmd::ThumbBadgesAll(on) => {
+                self.thumb_badges.set_all(on);
+                self.want_props();
+            }
             Cmd::ThumbCache => {
                 self.thumb_cache = !self.thumb_cache;
                 crate::thumbcache::set_enabled(self.thumb_cache);
@@ -3525,6 +3559,7 @@ impl App {
             // The gallery's folders and choice.
             Cmd::Back | Cmd::Forward | Cmd::Up | Cmd::SelectTo(_) | Cmd::SelectAll => {}
             Cmd::Favorite => self.toggle_favorite(ctx),
+            Cmd::Rate(stars) => self.rate(ctx, stars),
             Cmd::Favorites => {
                 self.open_folder(ctx, PathBuf::from(favorites::DIR), self.deep);
                 if !self.gallery_open {
@@ -3792,6 +3827,137 @@ impl App {
                 tr!("Removed from the favorites".into(), "Убрано из избранного".into())
             }
             Err(e) => e,
+        };
+        self.notice(text);
+    }
+
+    /// Give the current image, or those chosen, a rating of `stars` (0:
+    /// none), written on a thread (`rating::write`).
+    fn rate(&mut self, ctx: &egui::Context, stars: u8) {
+        let jobs: Vec<(PathBuf, u8)> = self.targets().into_iter().filter(|p| p.is_file()).map(|p| (p, stars)).collect();
+        self.write_ratings(ctx, jobs, false);
+    }
+
+    /// Write each file's rating of `jobs` on a thread, one after another;
+    /// `undo`: they are the ratings before, given back by Ctrl+Z.
+    fn write_ratings(&mut self, ctx: &egui::Context, jobs: Vec<(PathBuf, u8)>, undo: bool) {
+        if jobs.is_empty() {
+            return;
+        }
+        if self.rating.is_some() || self.saving.is_some() {
+            self.notice(tr!("Still writing…".into(), "Запись ещё идёт…".into()));
+            return;
+        }
+        // The watcher would take the writes for another program's.
+        self.changed_here(jobs.iter().map(|(p, _)| p.clone()));
+        let (tx, rx) = mpsc::channel();
+        let ctx = ctx.clone();
+        let spawned = std::thread::Builder::new().name("rating".into()).spawn(move || {
+            let _com = win::com_init();
+            let done = jobs
+                .into_iter()
+                .map(|(path, stars)| {
+                    let result = crate::rating::write(&path, stars);
+                    (path, stars, result)
+                })
+                .collect();
+            let _ = tx.send(done);
+            ctx.request_repaint();
+        });
+        if spawned.is_ok() {
+            self.rating = Some(Rating { rx, undo });
+        }
+    }
+
+    /// The rating of `path` in stars, if it has been read: for the
+    /// thumbnails' badge, the filter, or the information panel.
+    pub fn known_rating(&self, path: &Path) -> Option<u8> {
+        if let Some(exif) = self.props.get(path).and_then(|p| p.exif) {
+            return Some(exif.rating.min(5) as u8);
+        }
+        let info = self.info.as_ref().filter(|i| i.path == path)?.info.as_ref()?;
+        Some(info.exif.rating.unwrap_or(0).min(5) as u8)
+    }
+
+    /// The rating the current image has, or all those chosen share, for
+    /// the menus to tick.
+    pub fn shared_rating(&self) -> Option<u8> {
+        let ratings: Option<Vec<u8>> = self.targets().iter().map(|p| self.known_rating(p)).collect();
+        let ratings = ratings?;
+        let first = *ratings.first()?;
+        ratings.iter().all(|&r| r == first).then_some(first)
+    }
+
+    /// The ratings written: what is known of them brought up to date, a
+    /// step for Ctrl+Z, and a notice.
+    fn poll_rating(&mut self) {
+        let Some(rating) = &self.rating else { return };
+        let done = match rating.rx.try_recv() {
+            Ok(done) => done,
+            Err(mpsc::TryRecvError::Empty) => return,
+            Err(mpsc::TryRecvError::Disconnected) => Vec::new(),
+        };
+        let undo = rating.undo;
+        self.rating = None;
+        if done.is_empty() {
+            return;
+        }
+        let rated: Vec<PathBuf> = done.iter().filter(|(_, _, r)| r.is_ok()).map(|(p, ..)| p.clone()).collect();
+        self.changed_here(rated.iter().cloned());
+        folder::forget_taken(&rated);
+        for (path, stars, _) in done.iter().filter(|(_, _, r)| r.is_ok()) {
+            if let Some(props) = self.props.get_mut(path) {
+                if let Some(exif) = &mut props.exif {
+                    exif.rating = *stars as u32;
+                }
+                // The file's size may have changed.
+                props.stat = None;
+            }
+            if let Some(slot) = self.info.as_mut().filter(|i| i.path == *path)
+                && let Some(info) = &mut slot.info
+            {
+                Arc::make_mut(info).exif.rating = Some(*stars as u32);
+            }
+        }
+        if !rated.is_empty() && Query::parse(&self.name_filter).needs().exif {
+            self.apply_filter(false);
+        } else {
+            self.want_props();
+        }
+        if !undo {
+            let before: Vec<(PathBuf, u8)> =
+                done.iter().filter_map(|(p, _, r)| r.as_ref().ok().map(|&old| (p.clone(), old))).collect();
+            if !before.is_empty() {
+                self.push_undo(Undo::Rating(before));
+            }
+        }
+        let n = rated.len();
+        let stars = done.first().map_or(0, |(_, s, _)| *s);
+        let failed = done.iter().find_map(|(p, _, r)| r.as_ref().err().map(|e| (p, e)));
+        let text = if let Some((path, error)) = failed {
+            let why = match error {
+                crate::rating::Error::Refused => {
+                    let ext = path.extension().map(|e| e.to_string_lossy().to_uppercase()).unwrap_or_default();
+                    tr!(format!("{ext} files cannot keep a rating"), format!("Файлы {ext} не хранят рейтинг"))
+                }
+                crate::rating::Error::Failed(e) => {
+                    let name = file_name(path);
+                    tr!(format!("Cannot rate {name}: {e}"), format!("Не удалось оценить {name}: {e}"))
+                }
+            };
+            if n > 0 { tr!(format!("Rated: {n}. {why}"), format!("Оценено: {n}. {why}")) } else { why }
+        } else if undo {
+            tr!("Rating undone".into(), "Оценка отменена".into())
+        } else if n == 1 && stars == 0 {
+            tr!(format!("Rating removed: {}", file_name(&rated[0])), format!("Рейтинг снят: {}", file_name(&rated[0])))
+        } else if n == 1 {
+            let s = crate::format::stars(stars as u32);
+            tr!(format!("Rating {s}: {}", file_name(&rated[0])), format!("Рейтинг {s}: {}", file_name(&rated[0])))
+        } else if stars == 0 {
+            tr!(format!("Ratings removed: {n}"), format!("Рейтинг снят у файлов: {n}"))
+        } else {
+            let s = crate::format::stars(stars as u32);
+            tr!(format!("Rated {s}: {n}"), format!("Рейтинг {s} у файлов: {n}"))
         };
         self.notice(text);
     }
@@ -5765,6 +5931,7 @@ impl eframe::App for App {
         self.poll_delete(&ctx);
         self.poll_copy(&ctx);
         self.poll_move(&ctx);
+        self.poll_rating();
         self.poll_clipboard(&ctx);
         self.poll_handed();
         self.poll_save(&ctx);
