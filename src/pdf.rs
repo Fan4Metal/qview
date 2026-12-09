@@ -668,7 +668,7 @@ mod tests {
         // Stopped: neither the PDF nor its temporary file.
         let other = Job { dst: dir.join("other.pdf"), ..job };
         assert_eq!(make(&other, &AtomicBool::new(true), |_| {}), Err(String::new()));
-        let left: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name()).collect();
+        let left = crate::edit::tests::names_settled(&dir, 5);
         assert_eq!(left.len(), 5, "{left:?}");
         // A page that cannot be read names its file.
         let broken = dir.join("e.png");

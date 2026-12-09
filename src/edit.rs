@@ -693,13 +693,33 @@ pub(crate) fn eight_bit(img: &DynamicImage) -> std::borrow::Cow<'_, DynamicImage
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     fn temp_dir(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("qview_edit_{name}_{}", std::process::id()));
+        // Left by a run that failed, whose process had the same number.
+        let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    /// The names in `dir`, sorted, once there are `count` of them, or what
+    /// is there after 2 s. A file deleted while another program has it
+    /// open (an antivirus scanning the file just written) stays listed
+    /// until that program lets it go: a test saw one more file now and
+    /// then, gone by the time the folder was looked at.
+    pub(crate) fn names_settled(dir: &Path, count: usize) -> Vec<String> {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        loop {
+            let mut names: Vec<String> =
+                std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+            names.sort();
+            if names.len() == count || std::time::Instant::now() > deadline {
+                return names;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
     }
 
     /// A 3x2 image whose every pixel differs, so that any turn or flip
@@ -852,7 +872,7 @@ mod tests {
         let expected = asymmetric().rotate90().crop_imm(0, 1, 2, 1);
         assert_eq!(image::open(&src).unwrap().to_rgb8(), expected.to_rgb8());
         // No temporary file is left behind.
-        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+        assert_eq!(names_settled(&dir, 1), ["a.png"]);
         let before = saved.before.unwrap();
         assert_eq!(before.bytes, original);
         restore(&src, &before).unwrap();
