@@ -127,7 +127,7 @@ impl App {
                 ui.add_space(4.0);
                 ui.image((icon.id(), egui::vec2(ICON, ICON)));
                 ui.add_space(6.0);
-                ui.heading("qview");
+                ui.heading("Metal qview");
                 ui.weak(tr!(format!("Version {}", crate::VERSION), format!("Версия {}", crate::VERSION)));
                 ui.add_space(ABOUT_GAP);
                 ui.label(tr!(
