@@ -21,6 +21,19 @@ use image::{DynamicImage, ImageEncoder, ImageFormat, ImageReader, metadata::Orie
 /// of a camera's.
 pub const JPEG_QUALITY: u8 = 92;
 
+/// The quality a job without its own encodes a JPEG with: the one chosen in
+/// the settings, `JPEG_QUALITY` until then.
+static QUALITY: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(JPEG_QUALITY);
+
+/// Make `quality` the one of the jobs that name none.
+pub fn set_quality(quality: u8) {
+    QUALITY.store(quality.clamp(1, 100), std::sync::atomic::Ordering::Relaxed);
+}
+
+fn quality() -> u8 {
+    QUALITY.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// The formats an image can be saved in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Format {
@@ -139,7 +152,7 @@ pub struct Job {
     pub marks: Vec<crate::annotate::Mark>,
     /// The size it is shrunk to after all that (Save With Options).
     pub resize: Option<[u32; 2]>,
-    /// The quality of a JPEG, `JPEG_QUALITY` when None; a JPEG given one
+    /// The quality of a JPEG, the settings' (`set_quality`) when None; a JPEG given one
     /// is encoded anew even when only turned.
     pub quality: Option<u8>,
     /// Without its metadata: no EXIF, XMP, IPTC or comment (the ICC
@@ -448,7 +461,7 @@ fn encode_anew(job: &Job, bytes: &[u8], format: Format) -> Result<Vec<u8>, Strin
     let Decoded { img, icc, exif } = decode(&job.src, bytes)?;
     let img = transform(job, img)?;
     let exif = exif.filter(|_| !job.strip).and_then(|e| crate::exif::for_new_pixels(&e, img.width(), img.height()));
-    encode(&img, format, icc, exif, job.quality.unwrap_or(JPEG_QUALITY)).map_err(|e| e.to_string())
+    encode(&img, format, icc, exif, job.quality.unwrap_or_else(quality)).map_err(|e| e.to_string())
 }
 
 /// `job.src` decoded, mirrored, turned and cropped: what would be saved,

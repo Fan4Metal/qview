@@ -473,8 +473,8 @@ pub struct App {
     pub mark_list: bool,
     /// Save With Options' dialog, while it is open.
     pub save_options: Option<crate::ui::save_options::SaveOptions>,
-    /// The JPEG quality Save With Options chose last, kept as
-    /// `save_quality`.
+    /// The quality of JPEGs encoded anew, chosen in the settings or last in
+    /// Save With Options, kept as `save_quality`.
     pub save_quality: u8,
     saving: Option<Saving>,
     /// Save as PDF under way.
@@ -4795,6 +4795,7 @@ impl App {
         if jobs.is_empty() {
             return;
         }
+        edit::set_quality(self.save_quality);
         let (tx, done) = mpsc::channel();
         let (ctx, work) = (ctx.clone(), jobs.clone());
         std::thread::spawn(move || {
