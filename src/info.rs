@@ -146,7 +146,7 @@ pub struct Info {
     /// JPEG's JFIF density, else a PNG's pHYs.
     pub dpi: Option<(f64, f64)>,
     pub jpeg: Option<JpegCoding>,
-    /// Of an animated GIF or WebP.
+    /// Of an animated GIF, WebP or JPEG XL.
     pub animation: Option<crate::anim::Summary>,
 }
 

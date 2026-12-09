@@ -455,7 +455,7 @@ fn set_xmp_orientation(jpeg: &mut [u8], value: u8) {
 /// Decode `bytes` (from `job.src`), mirror, turn and crop it, and encode
 /// it as `format`.
 fn encode_anew(job: &Job, bytes: &[u8], format: Format) -> Result<Vec<u8>, String> {
-    if image::guess_format(bytes).is_ok_and(|f| crate::anim::is_animated(bytes, f)) {
+    if image::guess_format(bytes).is_ok_and(|f| crate::anim::is_animated(bytes, f)) || (crate::jxl::is_jxl(bytes) && crate::jxl::is_animated(bytes)) {
         return Err(tr!("Animated images cannot be edited", "Анимированные изображения не редактируются").into());
     }
     let Decoded { img, icc, exif } = decode(&job.src, bytes)?;

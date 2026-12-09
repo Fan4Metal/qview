@@ -9,8 +9,10 @@
 //! ([`Threads`]), and gives the colour profile as ICC, which `colour`
 //! takes as it is.
 //!
-//! Only the first frame of an animation is shown; boxes compressed with
-//! Brotli (`brob`) are not read, so EXIF kept in one is not found.
+//! An animation's frames come one after another from [`Frames`], which
+//! `anim` plays; [`frame_times`] counts them from their headers alone.
+//! Boxes compressed with Brotli (`brob`) are not read, so EXIF kept in one
+//! is not found.
 
 use std::io::{BufReader, Cursor, Read, Seek, SeekFrom};
 use std::path::Path;
@@ -45,7 +47,7 @@ pub fn takes(path: &Path) -> bool {
     path.extension().is_some_and(|e| e.eq_ignore_ascii_case("jxl"))
 }
 
-/// A frame decoded.
+/// The first frame decoded.
 pub struct Image {
     /// Upright: the orientation of the header is applied.
     pub width: u32,
@@ -55,74 +57,177 @@ pub struct Image {
     /// Bits per pixel in the file: 24 for colour without alpha at 8 bits.
     pub bits: u16,
     pub alpha: bool,
-    /// The profile of the pixels given: the file's own, or sRGB (or the
-    /// file's described colour space) for an image coded in XYB, which
-    /// the decoder converts.
+    /// The profile of the pixels given (see [`Frames::icc`]).
     pub icc: Option<Vec<u8>>,
+    /// An animation of more than one frame (`anim` plays it).
+    pub animated: bool,
 }
 
 /// Decode the first frame of `bytes`, upright: premultiplied BGRA with
 /// `bgra`, else straight RGBA.
 pub fn decode(bytes: &[u8], bgra: bool) -> Result<Image, String> {
-    let mut options = JxlDecoderOptions::default();
-    options.alpha_mode = if bgra { AlphaMode::Premultiplied } else { AlphaMode::Unpremultiplied };
-    options.sample_limit = Some(MAX_SAMPLES);
-    let mut decoder = JxlDecoder::new(options);
-    let mut input = bytes;
-    let mut threads = Threads(std::thread::available_parallelism().map_or(1, |n| n.get()).min(MAX_THREADS));
-    loop {
-        match decoder.process(&mut input, None, Some(&mut threads)).map_err(|e| e.to_string())? {
-            Event::BasicInfo => break,
-            Event::NeedMoreInput { .. } => return Err("the file ends before its header".into()),
-            _ => {}
-        }
-    }
-    let info = decoder.basic_info().ok_or("no header")?.clone();
-    let (width, height) = info.size;
-    let alpha = info.extra_channels.iter().any(|c| c.ec_type == ExtraChannel::Alpha);
-    let grey = decoder.embedded_color_profile().is_some_and(|p| p.channels() == 1);
-    let color_type = match (grey, alpha, bgra) {
-        (true, false, _) => JxlColorType::Grayscale,
-        (true, true, _) => JxlColorType::GrayscaleAlpha,
-        (false, _, true) => JxlColorType::Bgra,
-        (false, _, false) => JxlColorType::Rgba,
-    };
-    decoder
-        .set_pixel_format(JxlPixelFormat {
-            color_type,
-            color_data_format: Some(JxlDataFormat::U8 { bit_depth: 8 }),
-            extra_channel_format: vec![None; info.extra_channels.len()],
-        })
-        .map_err(|e| e.to_string())?;
-    let icc = decoder.output_color_profile().and_then(|p| p.try_as_icc()).map(|icc| icc.into_owned());
-    let channels = color_type.samples_per_pixel();
-    let row = width.checked_mul(channels).ok_or("the image is too large")?;
-    let mut pixels = vec![0u8; row.checked_mul(height).ok_or("the image is too large")?];
-    {
-        let mut output = JxlOutputBuffer::new(&mut pixels, height, row);
+    let mut frames = Frames::new(bytes, bgra)?;
+    let (pixels, _) = frames.next(true).ok_or("the file has no frame")??;
+    Ok(Image {
+        width: frames.width,
+        height: frames.height,
+        pixels: pixels.ok_or("no pixels")?,
+        bits: frames.bits,
+        alpha: frames.alpha,
+        animated: frames.animation && frames.more,
+        icc: frames.icc.take(),
+    })
+}
+
+/// A frame from [`Frames::next`]: its pixels, if drawn, and how many
+/// milliseconds it is shown.
+pub type Frame = (Option<Vec<u8>>, f64);
+
+/// The frames of a JPEG XL, decoded one after another (each composited
+/// on the whole canvas, upright).
+pub struct Frames<'a> {
+    decoder: JxlDecoder,
+    input: &'a [u8],
+    threads: Threads,
+    /// Samples a pixel the decoder gives: 1 or 2 for grey, widened here.
+    channels: usize,
+    pub width: u32,
+    pub height: u32,
+    pub bits: u16,
+    pub alpha: bool,
+    /// The profile of the pixels given: the file's own, or sRGB (or the
+    /// file's described colour space) for an image coded in XYB, which
+    /// the decoder converts.
+    pub icc: Option<Vec<u8>>,
+    /// The header describes an animation.
+    pub animation: bool,
+    /// How many times the animation plays; None: endlessly.
+    pub loops: Option<u32>,
+    /// Another frame follows the one decoded last.
+    more: bool,
+}
+
+impl<'a> Frames<'a> {
+    /// The header of `bytes` read, for frames in premultiplied BGRA with
+    /// `bgra`, else in straight RGBA.
+    pub fn new(bytes: &'a [u8], bgra: bool) -> Result<Self, String> {
+        let mut options = JxlDecoderOptions::default();
+        options.alpha_mode = if bgra { AlphaMode::Premultiplied } else { AlphaMode::Unpremultiplied };
+        options.sample_limit = Some(MAX_SAMPLES);
+        let mut decoder = JxlDecoder::new(options);
+        let mut input = bytes;
+        let mut threads = Threads(std::thread::available_parallelism().map_or(1, |n| n.get()).min(MAX_THREADS));
         loop {
-            match decoder.process(&mut input, Some(std::slice::from_mut(&mut output)), Some(&mut threads)).map_err(|e| e.to_string())? {
-                Event::FrameComplete { .. } | Event::Complete => break,
-                Event::NeedMoreInput { .. } => return Err("the file ends before its first frame".into()),
+            match decoder.process(&mut input, None, Some(&mut threads)).map_err(|e| e.to_string())? {
+                Event::BasicInfo => break,
+                Event::NeedMoreInput { .. } => return Err("the file ends before its header".into()),
                 _ => {}
             }
         }
+        let info = decoder.basic_info().ok_or("no header")?.clone();
+        let (width, height) = info.size;
+        let alpha = info.extra_channels.iter().any(|c| c.ec_type == ExtraChannel::Alpha);
+        let grey = decoder.embedded_color_profile().is_some_and(|p| p.channels() == 1);
+        let color_type = match (grey, alpha, bgra) {
+            (true, false, _) => JxlColorType::Grayscale,
+            (true, true, _) => JxlColorType::GrayscaleAlpha,
+            (false, _, true) => JxlColorType::Bgra,
+            (false, _, false) => JxlColorType::Rgba,
+        };
+        decoder
+            .set_pixel_format(JxlPixelFormat {
+                color_type,
+                color_data_format: Some(JxlDataFormat::U8 { bit_depth: 8 }),
+                extra_channel_format: vec![None; info.extra_channels.len()],
+            })
+            .map_err(|e| e.to_string())?;
+        let channels = color_type.samples_per_pixel();
+        width.checked_mul(height).and_then(|n| n.checked_mul(channels)).ok_or("the image is too large")?;
+        let colours = if grey { 1 } else { 3 } + alpha as u32;
+        Ok(Self {
+            icc: decoder.output_color_profile().and_then(|p| p.try_as_icc()).map(|icc| icc.into_owned()),
+            decoder,
+            input,
+            threads,
+            channels,
+            width: width as u32,
+            height: height as u32,
+            bits: (info.bit_depth.bits_per_sample() * colours) as u16,
+            alpha,
+            animation: info.animation.is_some(),
+            loops: info.animation.as_ref().and_then(|a| (a.num_loops > 0).then_some(a.num_loops)),
+            more: true,
+        })
     }
-    let pixels = match channels {
-        1 => pixels.iter().flat_map(|&g| [g, g, g, 255]).collect(),
-        // Premultiplied or not, grey is the same in all three.
-        2 => pixels.as_chunks::<2>().0.iter().flat_map(|&[g, a]| [g, g, g, a]).collect(),
-        _ => pixels,
-    };
-    let colours = if grey { 1 } else { 3 } + alpha as u32;
-    Ok(Image {
-        width: width as u32,
-        height: height as u32,
-        pixels,
-        bits: (info.bit_depth.bits_per_sample() * colours) as u16,
-        alpha,
-        icc,
-    })
+
+    /// The next frame: its pixels, four bytes each, when `pixels` (a frame
+    /// not wanted is read, and composited if later frames need it, but not
+    /// drawn), and how many milliseconds it is shown (0 outside an
+    /// animation); None after the last.
+    pub fn next(&mut self, pixels: bool) -> Option<Result<Frame, String>> {
+        if !self.more {
+            return None;
+        }
+        let (width, height) = (self.width as usize, self.height as usize);
+        let row = width * self.channels;
+        let mut buffer = if pixels { vec![0u8; row * height] } else { Vec::new() };
+        let mut duration = 0.0;
+        let mut output = pixels.then(|| JxlOutputBuffer::new(&mut buffer, height, row));
+        loop {
+            let event = self.decoder.process(&mut self.input, output.as_mut().map(std::slice::from_mut), Some(&mut self.threads));
+            match event {
+                Ok(Event::FrameHeader) => duration = self.decoder.frame_header().and_then(|h| h.duration).unwrap_or(0.0),
+                Ok(Event::FrameComplete { has_more_frames }) => {
+                    self.more = has_more_frames;
+                    break;
+                }
+                Ok(Event::Complete) => {
+                    self.more = false;
+                    return None;
+                }
+                Ok(Event::NeedMoreInput { .. }) => {
+                    self.more = false;
+                    return Some(Err("the file ends within a frame".into()));
+                }
+                Ok(Event::BasicInfo) => {}
+                Err(e) => {
+                    self.more = false;
+                    return Some(Err(e.to_string()));
+                }
+            }
+        }
+        let pixels = pixels.then(|| match self.channels {
+            1 => buffer.iter().flat_map(|&g| [g, g, g, 255]).collect(),
+            // Premultiplied or not, grey is the same in all three.
+            2 => buffer.as_chunks::<2>().0.iter().flat_map(|&[g, a]| [g, g, g, a]).collect(),
+            _ => buffer,
+        });
+        Some(Ok((pixels, duration)))
+    }
+}
+
+/// The frames of an animation, counted from their headers without
+/// decoding them: how many milliseconds each is shown, and how many times
+/// it plays (None: endlessly). None when the file is not an animation.
+pub fn frame_times(bytes: &[u8]) -> Option<(Vec<f64>, Option<u32>)> {
+    let mut options = JxlDecoderOptions::default();
+    options.scan_frames_only = true;
+    let mut decoder = JxlDecoder::new(options);
+    let mut input = bytes;
+    loop {
+        match decoder.process(&mut input, None, None) {
+            Ok(Event::FrameComplete { has_more_frames: false } | Event::Complete | Event::NeedMoreInput { .. }) | Err(_) => break,
+            Ok(_) => {}
+        }
+    }
+    let animation = decoder.basic_info()?.animation.as_ref()?;
+    let loops = (animation.num_loops > 0).then_some(animation.num_loops);
+    Some((decoder.scanned_frames().iter().map(|f| f.duration_ms).collect(), loops))
+}
+
+/// Whether the JPEG XL `bytes` is an animation of more than one frame.
+pub fn is_animated(bytes: &[u8]) -> bool {
+    frame_times(bytes).is_some_and(|(times, _)| times.len() > 1)
 }
 
 /// What the header of a JPEG XL says.
@@ -424,6 +529,32 @@ mod tests {
             );
             println!("  decode {decoded:.1} ms, header {head:.2} ms, metadata {meta:.2} ms, loader {loaded:.1} ms");
         }
+    }
+
+    #[test]
+    fn animations_give_their_frames() {
+        // 8x6: red, green, blue, 100 ms each, looping (libjxl through
+        // imagecodecs).
+        let bytes = include_bytes!("../testdata/jxl/anim.jxl");
+        let first = decode(bytes, false).unwrap();
+        assert!(first.animated);
+        assert_eq!((first.width, first.height), (8, 6));
+        assert_eq!(at(&first, 0, 0), [255, 0, 0, 255]);
+        assert_eq!(frame_times(bytes), Some((vec![100.0; 3], None)));
+        assert!(is_animated(bytes));
+        // In BGRA, with their times; one not wanted is not drawn.
+        let mut frames = Frames::new(bytes, true).unwrap();
+        let mut got = Vec::new();
+        while let Some(frame) = frames.next(got.len() != 1) {
+            let (pixels, ms) = frame.unwrap();
+            got.push((pixels.map(|p| p[..4].to_vec()), ms));
+        }
+        let colour = |c: [u8; 4]| Some(c.to_vec());
+        assert_eq!(got, [(colour([0, 0, 255, 255]), 100.0), (None, 100.0), (colour([255, 0, 0, 255]), 100.0)]);
+        // A still image is no animation.
+        let still = include_bytes!("../testdata/jxl/rgb.jxl");
+        assert!(!decode(still, false).unwrap().animated && !is_animated(still));
+        assert_eq!(frame_times(still), None);
     }
 
     #[test]

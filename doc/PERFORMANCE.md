@@ -180,6 +180,7 @@ Two pure Rust decoders were measured on a 24 MP photo (6000x4000, Sony) made int
 
 - **jxl-rs** (the `jxl` crate, the decoder of Chrome and Firefox) was taken: as fast as libjxl except without loss, where it is 2.5 times slower; its output and jxl-oxide's differ by a level at most. It gives premultiplied BGRA itself, runs on threads the caller hands it (`jxl::Threads`, scoped threads taking pieces in turn, the calling thread among them), and gives the profile of its output as ICC, which `colour` takes.
 - In qview (`jxl_timings`, `QVIEW_BENCH_FILE`): decoding 78 ms (lossy), 58 (recompressed JPEG), 105 (alpha), 250 (lossless); the loader's whole work with the mip levels 99, 93, 152 and 298 ms. The header alone (size, orientation, profile) ~0.2 ms, read from the first kilobytes, for the gallery and the information panel.
+- An animation is decoded frame by frame by one decoder, as GIF and WebP are (`file_frames`, `QVIEW_ANIM_FILE`): a lossy 1920x1080 animation of 30 frames, one frame ready every ~13.5 ms with its mip levels, so up to about 70 frames a second.
 - The exe grew by 2.25 MB (16.18 to 18.43 MB) with the SSE4.2 and AVX code only; the AVX-512 code would add 0.35 MB and was no faster here (the i7-13700KF has none). jxl-oxide would have added 1.7 MB.
 
 ## Texture upload

@@ -24,7 +24,7 @@ It is not related to [qView](https://github.com/jurplel/qView) by jurplel, a cro
 ## Features
 
 - **Fast**: the first image appears about 0.2 s after start-up, and the neighbouring images are decoded in advance, so that browsing has no delays.
-- **Many formats**: JPEG, PNG, GIF, WebP, TIFF, HEIC, AVIF, JPEG XL, SVG and others are read by the program itself, camera RAW and other formats through the codecs installed in Windows; animated GIF and WebP are played (see [Supported formats](#supported-formats)).
+- **Many formats**: JPEG, PNG, GIF, WebP, TIFF, HEIC, AVIF, JPEG XL, SVG and others are read by the program itself, camera RAW and other formats through the codecs installed in Windows; animated GIF, WebP and JPEG XL are played (see [Supported formats](#supported-formats)).
 - **Gallery**: the folder tree and the images of a folder as thumbnails, with sub-folders and comic books as cells, sorting, a filter by name and the choice of several images at once (see [Gallery](#gallery)).
 - **Sorting photos into folders**: favorites gathered from any folders, folders pinned to Quick Access with the keys `Alt+1`–`Alt+9`, moving and copying into a new or any other folder (see [Favorites](#favorites) and [Quick Access](#quick-access)).
 - **Comic books**: CBZ and CBR, as well as ZIP and RAR archives in general, are viewed without unpacking (see [Comic books and archives](#comic-books-and-archives)).
@@ -109,7 +109,7 @@ The folder shown is watched: an image added to it by another program (a camera's
 | JPEG XR, DDS, the formats of other installed codecs | the Windows codecs (Windows Imaging Component) | the codec |
 | CBZ, CBR, ZIP, RAR | the program itself (pages in the formats of the first row) | nothing (see [Comic books and archives](#comic-books-and-archives)) |
 
-Animated GIF and WebP images are played in the viewer, in a loop or as many times as the file specifies; the gallery shows their first frame, and the status bar marks them as animated. Of an animated JPEG XL only the first frame is shown. A 24 MP JPEG XL photo is decoded in about 100 ms, about as fast as a JPEG of that size; one compressed without loss takes about 300 ms.
+Animated GIF, WebP and JPEG XL images are played in the viewer, in a loop or as many times as the file specifies; the gallery shows their first frame, and the status bar marks them as animated. A 24 MP JPEG XL photo is decoded in about 100 ms, about as fast as a JPEG of that size; one compressed without loss takes about 300 ms.
 
 <details>
 <summary>Windows codecs and SVG drawings</summary>

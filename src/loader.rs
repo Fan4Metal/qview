@@ -534,7 +534,7 @@ fn read_jxl(path: &Path, bytes: &[u8], bgra: bool) -> Result<WithIcc, String> {
         format: "JPEG XL",
         file_size: bytes.len() as u64,
         modified: crate::archive::metadata(path).map_or(0, |(_, m)| m),
-        animated: false,
+        animated: jxl.animated,
         histogram: None,
         decode_ms: 0.0,
     };

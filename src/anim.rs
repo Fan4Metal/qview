@@ -1,4 +1,4 @@
-//! Playing animated GIF and WebP images.
+//! Playing animated GIF, WebP and JPEG XL images.
 //!
 //! The first frame is shown like any image (decoded ahead, `loader`).
 //! While an animated image is on screen, a thread decodes its frames one
@@ -224,10 +224,16 @@ pub struct Summary {
     pub loops: Option<u32>,
 }
 
-/// The frames of the GIF or WebP `path` (a file, or an image in an
-/// archive), counted from the file's blocks without decoding them; None
-/// for one frame or another format.
+/// The frames of the GIF, WebP or JPEG XL `path` (a file, or an image in
+/// an archive), counted from the file's blocks or frame headers without
+/// decoding them; None for one frame or another format.
 pub fn summary_of(path: &Path) -> Option<Summary> {
+    if crate::jxl::takes(path) {
+        let bytes = crate::archive::read(path).ok()?;
+        let (times, loops) = crate::jxl::frame_times(&bytes)?;
+        let duration = times.iter().map(|&ms| shown(Duration::from_secs_f64(ms.max(0.0) / 1e3))).sum();
+        return (times.len() > 1).then_some(Summary { frames: times.len(), duration, loops });
+    }
     let format = ImageFormat::from_path(path).ok().filter(|f| matches!(f, ImageFormat::Gif | ImageFormat::WebP))?;
     let bytes = crate::archive::read(path).ok()?;
     let format = image::guess_format(&bytes).ok().filter(|&f| f == format)?;
@@ -354,6 +360,9 @@ fn frames(bytes: &[u8], format: ImageFormat) -> image::ImageResult<(image::Frame
 /// are played.
 fn play(path: &Path, max_side: usize, from: usize, tx: &mpsc::SyncSender<Frame>, ctx: &egui::Context) -> Result<(), String> {
     let bytes = crate::archive::read(path).map_err(|e| e.to_string())?;
+    if crate::jxl::is_jxl(&bytes) {
+        return play_jxl(&bytes, max_side, from, tx, ctx);
+    }
     let format = image::guess_format(&bytes).map_err(|e| e.to_string())?;
     // The frames in the colours of the first, which the loader converted.
     let colour = crate::colour::transform(crate::info::print_metadata(&bytes).1.as_deref(), qcms::DataType::BGRA8);
@@ -395,6 +404,54 @@ fn play(path: &Path, max_side: usize, from: usize, tx: &mpsc::SyncSender<Frame>,
             LoopCount::Finite(n) => loops_played >= n.get(),
         };
         if count < 2 || done {
+            return Ok(());
+        }
+    }
+}
+
+/// `play` for a JPEG XL: its decoder gives each frame composited, upright
+/// and in premultiplied BGRA; the frames skipped are read but not drawn.
+fn play_jxl(bytes: &[u8], max_side: usize, from: usize, tx: &mpsc::SyncSender<Frame>, ctx: &egui::Context) -> Result<(), String> {
+    let mut skip = match from {
+        LAST => crate::jxl::frame_times(bytes).map_or(0, |(times, _)| times.len().saturating_sub(1)),
+        from => from,
+    };
+    let mut colour = None;
+    let mut loops_played = 0u32;
+    loop {
+        let mut frames = crate::jxl::Frames::new(bytes, true)?;
+        // The frames in the colours of the first, which the loader converted.
+        let transform = colour.get_or_insert_with(|| crate::colour::transform(frames.icc.as_deref(), qcms::DataType::BGRA8));
+        let (width, height) = (frames.width, frames.height);
+        let mut count = 0;
+        while let Some(frame) = frames.next(count >= skip) {
+            // A broken frame ends the animation on the last good one.
+            let (pixels, ms) = frame?;
+            let index = count;
+            count += 1;
+            let Some(mut base) = pixels else { continue };
+            let (mut w, mut h) = (width, height);
+            if w as usize > max_side || h as usize > max_side {
+                // Premultiplied BGRA, in an RGBA image only by name.
+                let img = image::RgbaImage::from_raw(w, h, base).ok_or("bad frame size")?;
+                let img = DynamicImage::ImageRgba8(img).thumbnail(max_side as u32, max_side as u32);
+                (w, h) = (img.width(), img.height());
+                base = img.into_rgba8().into_raw();
+            }
+            if let Some(t) = transform.as_deref() {
+                crate::colour::apply_bgra(t, &mut base);
+            }
+            let pixels = Pixels { width: w, height: h, levels: loader::mip_levels(base, w as usize, h as usize) };
+            let delay = shown(Duration::from_secs_f64(ms.max(0.0) / 1e3));
+            if tx.send(Frame { pixels, delay, index }).is_err() {
+                // The player is gone.
+                return Ok(());
+            }
+            ctx.request_repaint();
+        }
+        skip = 0;
+        loops_played += 1;
+        if count < 2 || frames.loops.is_some_and(|n| loops_played >= n) {
             return Ok(());
         }
     }
@@ -483,7 +540,35 @@ mod tests {
         std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
     }
 
-    /// The frames of the GIF or WebP named by `QVIEW_ANIM_FILE`: decoding
+    /// A JPEG XL's frames come in order and loop; from the last, the
+    /// frames before it are skipped. Its summary is read from the frame
+    /// headers.
+    #[test]
+    fn plays_a_jpeg_xl() {
+        // Not in `temp_file`'s folder, which another test removes.
+        let path = std::env::temp_dir().join(format!("qview_anim_{}.jxl", std::process::id()));
+        std::fs::write(&path, include_bytes!("../testdata/jxl/anim.jxl")).unwrap();
+        let played = |from, n| {
+            let (tx, rx) = mpsc::sync_channel(AHEAD);
+            let ctx = egui::Context::default();
+            let file = path.clone();
+            let thread = std::thread::spawn(move || play(&file, 16384, from, &tx, &ctx));
+            // It loops endlessly: the receiver dropped stops it.
+            let got: Vec<([u8; 4], u128, usize)> =
+                rx.iter().take(n).map(|f| (f.pixels.levels[0][..4].try_into().unwrap(), f.delay.as_millis(), f.index)).collect();
+            drop(rx);
+            thread.join().unwrap().unwrap();
+            got
+        };
+        let once = [([0, 0, 255, 255], 100, 0), ([0, 255, 0, 255], 100, 1), ([255, 0, 0, 255], 100, 2)];
+        assert_eq!(played(0, 6), [once, once].concat());
+        assert_eq!(played(LAST, 2), [once[2], once[0]]);
+        assert_eq!((played(1, 1)[0].2, played(1, 1)[0].0), (1, [0, 255, 0, 255]));
+        assert_eq!(summary_of(&path), Some(Summary { frames: 3, duration: Duration::from_millis(300), loops: None }));
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    /// The frames of the GIF, WebP or JPEG XL named by `QVIEW_ANIM_FILE`: decoding
     /// times and delays, printed with `--nocapture`.
     #[test]
     #[ignore]
