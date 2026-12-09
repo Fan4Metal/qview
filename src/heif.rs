@@ -335,7 +335,9 @@ fn decode_with(lib: &'static Lib, path: &Path, bgra: bool, within: Option<u32>) 
         }
     }
     let bits = luma * if alpha { 4 } else { 3 };
-    let image = Image { width: width as u32, height: height as u32, pixels, orientation: 1, bits, alpha: Some(alpha) };
+    // The primary image's: a thumbnail has its colours.
+    let icc = raw_profile(lib, primary.handle);
+    let image = Image { width: width as u32, height: height as u32, pixels, orientation: 1, bits, alpha: Some(alpha), icc };
     Ok((image, full))
 }
 
@@ -388,13 +390,19 @@ pub fn metadata(path: &Path) -> Option<crate::info::Raw> {
             let offset = u32::from_be_bytes([data[0], data[1], data[2], data[3]]) as usize;
             data.get(4usize.checked_add(offset)?..).filter(|t| t.len() >= 8).map(<[u8]>::to_vec)
         });
-        let size = unsafe { (lib.icc_size)(handle) };
-        let icc = (1..MAX).contains(&size).then(|| {
-            let mut data = vec![0u8; size];
-            check(unsafe { (lib.icc)(handle, data.as_mut_ptr().cast()) }).ok().map(|()| data)
-        });
-        Some((exif, icc.flatten()))
+        Some((exif, raw_profile(lib, handle)))
     })
+}
+
+/// The ICC profile of the image `handle`, if it has one.
+fn raw_profile(lib: &'static Lib, handle: Handle) -> Option<Vec<u8>> {
+    const MAX: usize = 16 << 20;
+    let size = unsafe { (lib.icc_size)(handle) };
+    if !(1..MAX).contains(&size) {
+        return None;
+    }
+    let mut data = vec![0u8; size];
+    check(unsafe { (lib.icc)(handle, data.as_mut_ptr().cast()) }).ok().map(|()| data)
 }
 
 /// `f` of the primary image of `path`, which libheif reads through a

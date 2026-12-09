@@ -202,6 +202,10 @@ impl Detail {
                 for p in rgba.as_chunks_mut::<4>().0 {
                     p.swap(0, 2);
                 }
+                // As the drawing's texture: sRGB to the monitor's profile.
+                if let Some(t) = crate::colour::transform(None, qcms::DataType::BGRA8) {
+                    crate::colour::apply_bgra(&t, &mut rgba);
+                }
                 Ok(rgba)
             });
             log::debug!(

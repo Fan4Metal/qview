@@ -241,6 +241,12 @@ pub fn taken(path: &Path) -> Option<u64> {
     crate::win::local_to_filetime(taken)
 }
 
+/// The ICC profile of `path`, from its JPEG segments or TIFF tags, or as
+/// libheif or the `image` crate find it.
+pub fn icc_profile(path: &Path) -> Option<Vec<u8>> {
+    metadata(path).1
+}
+
 /// The EXIF read and the ICC profile of `path`.
 fn metadata(path: &Path) -> (Option<Exif>, Option<Vec<u8>>) {
     if crate::archive::inside(path) {

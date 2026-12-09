@@ -250,17 +250,17 @@ pub fn decode(path: &Path, max_side: usize, count: bool) -> Result<(Pixels, Meta
     };
     // Premultiplied BGRA already: turned and shrunk as it is (the image
     // is RGBA only by name), then only the mip levels are made.
-    let from_wic = |img: DynamicImage, mut meta: Meta| {
+    let from_wic = |img: DynamicImage, mut meta: Meta, icc: Option<Vec<u8>>| {
         let img = shrink(img);
         let (width, height) = (img.width(), img.height());
-        let (pixels, histogram) = with_levels(img.into_rgba8().into_raw(), width, height, count);
+        let (pixels, histogram) = finish(img.into_rgba8().into_raw(), width, height, count, icc.as_deref());
         meta.histogram = histogram.map(Arc::new);
         (pixels, meta)
     };
-    let from_image = |img: DynamicImage, mut meta: Meta| {
+    let from_image = |img: DynamicImage, mut meta: Meta, icc: Option<Vec<u8>>| {
         let img = shrink(img);
         let (width, height) = (img.width(), img.height());
-        let (pixels, histogram) = with_levels(to_bgra(img), width, height, count);
+        let (pixels, histogram) = finish(to_bgra(img), width, height, count, icc.as_deref());
         meta.histogram = histogram.map(Arc::new);
         (pixels, meta)
     };
@@ -273,7 +273,8 @@ pub fn decode(path: &Path, max_side: usize, count: bool) -> Result<(Pixels, Meta
             for p in rgba.as_chunks_mut::<4>().0 {
                 p.swap(0, 2);
             }
-            let (pixels, histogram) = with_levels(rgba, width, height, count);
+            // Drawn in sRGB.
+            let (pixels, histogram) = finish(rgba, width, height, count, None);
             meta.histogram = histogram.map(Arc::new);
             return Ok((pixels, meta));
         }
@@ -281,26 +282,42 @@ pub fn decode(path: &Path, max_side: usize, count: bool) -> Result<(Pixels, Meta
     let wic = crate::wic::takes(path);
     let jpeg = !wic && is_jpeg_file(path);
     if wic || jpeg {
-        match read_wic(path, true) {
-            Ok((img, mut meta)) => {
+        match read_wic_icc(path, true, None) {
+            Ok((img, mut meta, icc)) => {
                 if jpeg {
                     // By content, whatever the extension says.
                     meta.format = "JPEG";
                 }
-                return Ok(from_wic(img, meta));
+                return Ok(from_wic(img, meta, icc));
             }
             Err(e) if wic => return Err(e),
             Err(e) => log::debug!("Windows cannot decode {}: {e}; trying image", path.display()),
         }
     }
-    match read_image(path) {
-        Ok((img, meta)) => Ok(from_image(img, meta)),
+    match read_image_icc(path) {
+        Ok((img, meta, icc)) => Ok(from_image(img, meta, icc)),
         Err(e) if jpeg => Err(e),
         Err(e) => {
-            let (img, meta) = read_wic(path, true).map_err(|_| e)?;
-            Ok(from_wic(img, meta))
+            let (img, meta, icc) = read_wic_icc(path, true, None).map_err(|_| e)?;
+            Ok(from_wic(img, meta, icc))
         }
     }
+}
+
+/// `base` (premultiplied BGRA) with its mip levels, converted first as
+/// colour management wants for an image of the profile `icc`
+/// (`colour::transform`); the histogram, with `count`, is of the file's
+/// values, counted before.
+fn finish(mut base: Vec<u8>, width: u32, height: u32, count: bool, icc: Option<&[u8]>) -> (Pixels, Option<Histogram>) {
+    let Some(t) = crate::colour::transform(icc, qcms::DataType::BGRA8) else {
+        return with_levels(base, width, height, count);
+    };
+    let histogram = count.then(|| Histogram::of_bgra(&base));
+    let started = Instant::now();
+    crate::colour::apply_bgra(&t, &mut base);
+    log::debug!("colours converted in {:.1} ms", started.elapsed().as_secs_f64() * 1e3);
+    let (pixels, _) = with_levels(base, width, height, false);
+    (pixels, histogram)
 }
 
 /// Whether the file `path` starts as a JPEG (SOI and a marker), whatever
@@ -315,32 +332,42 @@ fn is_jpeg_file(path: &Path) -> bool {
 /// the `image` crate, or with Windows' codecs (`wic`) what it cannot read.
 /// An image in an archive (`archive`) only with the `image` crate.
 pub fn read(path: &Path) -> Result<(DynamicImage, Meta), String> {
+    read_icc(path).map(|(img, meta, _)| (img, meta))
+}
+
+/// An image read, with its ICC profile.
+type WithIcc = (DynamicImage, Meta, Option<Vec<u8>>);
+
+/// `read`, with the image's ICC profile.
+fn read_icc(path: &Path) -> Result<WithIcc, String> {
     if crate::archive::inside(path) {
-        return read_image(path);
+        return read_image_icc(path);
     }
-    let first = match (!crate::wic::takes(path)).then(|| read_image(path)) {
+    let first = match (!crate::wic::takes(path)).then(|| read_image_icc(path)) {
         Some(Ok(read)) => return Ok(read),
         Some(Err(e)) => Some(e),
         None => None,
     };
-    read_wic(path, false).map_err(|e| first.unwrap_or(e))
+    read_wic_icc(path, false, None).map_err(|e| first.unwrap_or(e))
 }
 
 /// `read`, except that a drawing (`svg`) larger than `side` x `side` is
 /// drawn fitted into it, not at its size, and a HEIF or AVIF may give its
 /// own thumbnail (`heif::decode_within`): a thumbnail, possibly larger
 /// than `side`; `Meta` is the image's.
-pub fn read_within(path: &Path, side: u32) -> Result<(DynamicImage, Meta), String> {
+///
+/// With the image's ICC profile, for the thumbnails (`colour::to_srgb`).
+pub fn read_within(path: &Path, side: u32) -> Result<WithIcc, String> {
     if crate::svg::takes(path) {
         let bytes = crate::archive::read(path).map_err(|e| e.to_string())?;
         if crate::svg::is_svg(path, &bytes) {
-            return svg_image(path, &bytes, |w, h| (side as f32 / w.max(h) as f32).min(1.0));
+            return svg_image(path, &bytes, |w, h| (side as f32 / w.max(h) as f32).min(1.0)).map(|(img, meta)| (img, meta, None));
         }
     }
     if !crate::archive::inside(path) && crate::heif::takes(path) {
-        return read_wic_within(path, false, Some(side));
+        return read_wic_icc(path, false, Some(side));
     }
-    read(path)
+    read_icc(path)
 }
 
 /// The drawing `bytes` read from `path`, drawn at `scale(width, height)`
@@ -379,20 +406,21 @@ fn svg_image(path: &Path, bytes: &[u8], scale: impl FnOnce(u32, u32) -> f32) -> 
 /// fails. Otherwise the error says which extension from the Microsoft
 /// Store the format needs.
 pub fn read_wic(path: &Path, bgra: bool) -> Result<(DynamicImage, Meta), String> {
-    read_wic_within(path, bgra, None)
+    read_wic_icc(path, bgra, None).map(|(img, meta, _)| (img, meta))
 }
 
-/// `read_wic`, with `within` a thumbnail's side: libheif may then give the
-/// file's own smaller thumbnail (`heif::decode_within`); `Meta` keeps the
-/// image's size.
-fn read_wic_within(path: &Path, bgra: bool, within: Option<u32>) -> Result<(DynamicImage, Meta), String> {
+/// `read_wic`, with the image's ICC profile (libheif's, or read from the
+/// file by `info` for Windows' codecs), and with `within` a thumbnail's
+/// side: libheif may then give the file's own smaller thumbnail
+/// (`heif::decode_within`); `Meta` keeps the image's size.
+fn read_wic_icc(path: &Path, bgra: bool, within: Option<u32>) -> Result<WithIcc, String> {
     use std::os::windows::fs::MetadataExt;
     let file = std::fs::metadata(path).map_err(|e| e.to_string())?;
     let heif = match within {
         Some(side) => crate::heif::decode_within(path, side, bgra).map(|r| r.map(|(image, full)| (image, Some(full)))),
         None => crate::heif::decode(path, bgra).map(|r| r.map(|image| (image, None))),
     };
-    let (image, full) = match heif {
+    let (mut image, full) = match heif {
         Some(Ok(decoded)) => decoded,
         Some(Err(e)) => (crate::wic::decode(path, bgra).map_err(|_| e)?, None),
         None => (
@@ -403,6 +431,8 @@ fn read_wic_within(path: &Path, bgra: bool, within: Option<u32>) -> Result<(Dyna
             None,
         ),
     };
+    // Windows' codecs give none: a JPEG's segments, a TIFF's tags.
+    let icc = image.icc.take().or_else(|| crate::info::icc_profile(path));
     let buffer = image::RgbaImage::from_raw(image.width, image.height, image.pixels).ok_or("bad image size")?;
     let mut img = DynamicImage::ImageRgba8(buffer);
     img.apply_orientation(Orientation::from_exif(image.orientation as u8).unwrap_or(Orientation::NoTransforms));
@@ -425,18 +455,18 @@ fn read_wic_within(path: &Path, bgra: bool, within: Option<u32>) -> Result<(Dyna
         histogram: None,
         decode_ms: 0.0,
     };
-    Ok((img, meta))
+    Ok((img, meta, icc))
 }
 
 /// Read and decode `path` (a file, or an image in an archive) with the
-/// `image` crate, upright.
-fn read_image(path: &Path) -> Result<(DynamicImage, Meta), String> {
+/// `image` crate, upright, with its ICC profile.
+fn read_image_icc(path: &Path) -> Result<WithIcc, String> {
     // One read of the whole file is faster than buffered reads through
     // the decoder.
     let bytes = crate::archive::read(path).map_err(|e| e.to_string())?;
     // A drawing at its size (also one not named .svg).
     if crate::svg::is_svg(path, &bytes) {
-        return svg_image(path, &bytes, |_, _| 1.0);
+        return svg_image(path, &bytes, |_, _| 1.0).map(|(img, meta)| (img, meta, None));
     }
     let modified = crate::archive::metadata(path).map_or(0, |(_, m)| m);
     let mut reader = ImageReader::new(Cursor::new(&bytes[..])).with_guessed_format().map_err(|e| e.to_string())?;
@@ -453,6 +483,7 @@ fn read_image(path: &Path) -> Result<(DynamicImage, Meta), String> {
     let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
     let bits = decoder.original_color_type().bits_per_pixel();
     let alpha = decoder.color_type().has_alpha();
+    let icc = decoder.icc_profile().ok().flatten();
     let mut img = DynamicImage::from_decoder(decoder).map_err(|e| e.to_string())?;
     // A GIF whose screen is 0 pixels wide decodes without an error.
     if img.width() == 0 || img.height() == 0 {
@@ -472,12 +503,21 @@ fn read_image(path: &Path) -> Result<(DynamicImage, Meta), String> {
         histogram: None,
         decode_ms: 0.0,
     };
-    Ok((img, meta))
+    Ok((img, meta, icc))
 }
 
 pub fn to_pixels(img: DynamicImage) -> Pixels {
+    to_pixels_with(img, None)
+}
+
+/// `to_pixels`, converted with `t` (a transform of BGRA, from
+/// `colour::transform`) first.
+pub fn to_pixels_with(img: DynamicImage, t: Option<&qcms::Transform>) -> Pixels {
     let (width, height) = (img.width(), img.height());
-    let base = to_bgra(img);
+    let mut base = to_bgra(img);
+    if let Some(t) = t {
+        crate::colour::apply_bgra(t, &mut base);
+    }
     let levels = mip_levels(base, width as usize, height as usize);
     Pixels { width, height, levels }
 }
@@ -713,6 +753,59 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("qview_loader_{name}_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    /// A PNG (read by `image`) and a JPEG (read by Windows, its profile
+    /// from its segments) of a wide-gamut profile are converted, the same
+    /// pixels without it are not; the histogram is of the file's values.
+    #[test]
+    fn wide_gamut_images_are_converted() {
+        use image::ImageEncoder;
+        use image::codecs::{jpeg::JpegEncoder, png::PngEncoder};
+        let dir = temp_dir("colour");
+        let icc = crate::colour::tests::adobe_like_icc();
+        // A saturated red and a grey: the red moves, the grey stays near.
+        let rgb: Vec<u8> = [[200u8, 40, 30], [128, 128, 128]].iter().flat_map(|p| p.repeat(32)).collect::<Vec<_>>().repeat(16);
+        let (w, h) = (64u32, 16u32);
+        let base = |path: &Path| decode(path, 16384, true).unwrap().0.levels.swap_remove(0);
+        let write = |name: &str, jpeg: bool, profile: bool| {
+            let path = dir.join(name);
+            let mut out = Vec::new();
+            if jpeg {
+                let mut e = JpegEncoder::new_with_quality(&mut out, 95);
+                if profile {
+                    e.set_icc_profile(icc.clone()).unwrap();
+                }
+                e.write_image(&rgb, w, h, image::ExtendedColorType::Rgb8).unwrap();
+            } else {
+                let mut e = PngEncoder::new(&mut out);
+                if profile {
+                    e.set_icc_profile(icc.clone()).unwrap();
+                }
+                e.write_image(&rgb, w, h, image::ExtendedColorType::Rgb8).unwrap();
+            }
+            std::fs::write(&path, out).unwrap();
+            path
+        };
+        for jpeg in [false, true] {
+            let ext = if jpeg { "jpg" } else { "png" };
+            let plain = base(&write(&format!("plain.{ext}"), jpeg, false));
+            let tagged_path = write(&format!("tagged.{ext}"), jpeg, true);
+            let tagged = base(&tagged_path);
+            // BGRA: the red is redder in sRGB (200 gave 233), its green
+            // and blue no stronger.
+            let (p, t) = (&plain[..4], &tagged[..4]);
+            assert!(t[2] > p[2] + 15, "{ext}: {p:?} against {t:?}");
+            assert!(t[1] <= p[1] && t[0] <= p[0], "{ext}: {p:?} against {t:?}");
+            // The grey keeps its place within a few levels.
+            let (p, t) = (&plain[32 * 4..33 * 4], &tagged[32 * 4..33 * 4]);
+            assert!(p.iter().zip(t).all(|(a, b)| a.abs_diff(*b) <= 4), "{ext}: {p:?} against {t:?}");
+            // Counted before the conversion.
+            let counted = decode(&tagged_path, 16384, true).unwrap().1.histogram.unwrap();
+            let file = Histogram::of_bgra(&plain);
+            assert_eq!(counted.channels, file.channels, "{ext}");
+        }
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     /// Timings of the phases of `decode` for the file named by

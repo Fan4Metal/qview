@@ -8,6 +8,7 @@ mod app;
 mod archive;
 mod assoc;
 mod clipboard;
+mod colour;
 mod crop;
 mod detail;
 mod duplicates;
@@ -83,15 +84,17 @@ pub fn settings_dir() -> Option<PathBuf> {
 /// RON of string pairs, `"key": "false"`), for what is needed before
 /// `App::new` reads them.
 fn setting_flag(key: &str) -> bool {
-    let Some(text) = settings_dir().and_then(|d| std::fs::read_to_string(d.join(SETTINGS_FILE)).ok()) else {
-        return true;
-    };
-    let Some(at) = text.find(&format!("\"{key}\"")) else {
-        return true;
-    };
+    setting_text(key).is_none_or(|v| v != "false")
+}
+
+/// A setting of the settings file as its text, for what is needed before
+/// `App::new` reads them.
+fn setting_text(key: &str) -> Option<String> {
+    let text = settings_dir().and_then(|d| std::fs::read_to_string(d.join(SETTINGS_FILE)).ok())?;
+    let at = text.find(&format!("\"{key}\""))?;
     let rest = &text[at + key.len() + 2..];
-    let value = rest.trim_start().strip_prefix(':').map(str::trim_start).and_then(|v| v.strip_prefix('"'));
-    value.is_none_or(|v| !v.starts_with("false"))
+    let value = rest.trim_start().strip_prefix(':').map(str::trim_start).and_then(|v| v.strip_prefix('"'))?;
+    Some(value[..value.find('"')?].to_owned())
 }
 
 /// When the process started, for the start-up timings in the log.
@@ -189,6 +192,9 @@ fn main() -> eframe::Result {
     let loader = loader::Loader::new(workers);
     // The one setting the first decoding needs, read before it starts.
     loader::set_linear_mips(setting_flag("linear_mips"));
+    if let Some(mode) = setting_text(app::COLOUR_MODE_KEY).and_then(|m| colour::Mode::from_name(&m)) {
+        colour::set_mode(mode);
+    }
     if let Some(path) = initial.as_ref().filter(|p| p.is_file()) {
         loader.want([path.clone()]);
     }

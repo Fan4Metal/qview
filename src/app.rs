@@ -103,6 +103,7 @@ const BACKGROUND_KEY: &str = "background";
 const CHECKER_KEY: &str = "checker";
 const FILTER_KEY: &str = "filter";
 const LINEAR_MIPS_KEY: &str = "linear_mips";
+pub const COLOUR_MODE_KEY: &str = "colour_management";
 const ZOOM_KEY: &str = "zoom";
 const THUMB_SIZE_KEY: &str = "thumb_size";
 const MARK_PRESETS_KEY: &str = "mark_presets";
@@ -419,6 +420,9 @@ pub struct App {
     /// The mip levels averaged in linear light (`loader::set_linear_mips`;
     /// read by `main` before the first image is decoded).
     pub linear_mips: bool,
+    /// What the images' colours are converted to (`colour::set_mode`; read
+    /// by `main` before the first image is decoded).
+    pub colour_mode: crate::colour::Mode,
     /// Its texture, made when first painted.
     checker_texture: Option<TextureHandle>,
     /// How the image is filtered when not at 100% (View → Filtering).
@@ -1022,6 +1026,7 @@ impl App {
             checker: flag(CHECKER_KEY),
             checker_texture: None,
             linear_mips: flag(LINEAR_MIPS_KEY),
+            colour_mode: crate::colour::mode(),
             filter: cc
                 .storage
                 .and_then(|s| s.get_string(FILTER_KEY))
@@ -1697,6 +1702,14 @@ impl App {
     /// The order of what is listed: the folders' or the favourites'.
     pub fn order(&self) -> Order {
         if self.in_favorites() { self.favorites_sort } else { self.sort }
+    }
+
+    /// Decode the images decoded so far again (their levels or colours are
+    /// to be made otherwise); the picture on screen stays until its new
+    /// texture comes.
+    fn decode_again(&mut self) {
+        let decoded: Vec<PathBuf> = self.cache.keys().chain(self.partial.keys()).cloned().chain(self.pending.iter().map(|d| d.path.clone())).collect();
+        self.forget_files(&decoded);
     }
 
     /// List the folder again in `order`. The old listing stays until then,
@@ -3348,15 +3361,23 @@ impl App {
             Cmd::LinearMips => {
                 self.linear_mips = !self.linear_mips;
                 crate::loader::set_linear_mips(self.linear_mips);
-                // Decoded again with the other levels; the picture on
-                // screen stays until its new texture comes.
-                let decoded: Vec<PathBuf> = self.cache.keys().chain(self.partial.keys()).cloned().chain(self.pending.iter().map(|d| d.path.clone())).collect();
-                self.forget_files(&decoded);
+                self.decode_again();
                 self.notice(if self.linear_mips {
                     tr!("Reduced in linear light".into(), "Уменьшение в линейном свете".into())
                 } else {
                     tr!("Reduced from the stored values".into(), "Уменьшение по хранимым значениям".into())
                 });
+            }
+            Cmd::ColourMode(mode) => {
+                self.colour_mode = mode;
+                crate::colour::set_mode(mode);
+                // Chosen again: the user may have given the monitor another
+                // profile in Windows meanwhile.
+                crate::colour::reread_monitor();
+                self.decode_again();
+                if let Some(gallery) = &mut self.gallery {
+                    gallery.forget(&self.files);
+                }
             }
             Cmd::Navigator => {
                 self.navigator = !self.navigator;
@@ -5590,6 +5611,12 @@ impl eframe::App for App {
         self.hold_close(&ctx);
         // The previous frame, which may have drawn them, is painted.
         crate::texture::delete_dropped();
+        // Moved to a monitor of another profile: its colours.
+        if let Some(hwnd) = self.hwnd
+            && crate::colour::set_monitor(crate::colour::monitor_of(hwnd))
+        {
+            self.decode_again();
+        }
 
         // A file opened while qview is running (see `instance`).
         let received = crate::instance::take();
@@ -5757,6 +5784,7 @@ impl eframe::App for App {
         storage.set_string(BACKGROUND_KEY, background_to_hex(self.background));
         storage.set_string(CHECKER_KEY, self.checker.to_string());
         storage.set_string(LINEAR_MIPS_KEY, self.linear_mips.to_string());
+        storage.set_string(COLOUR_MODE_KEY, self.colour_mode.name().to_string());
         storage.set_string(FILTER_KEY, self.filter.name().to_string());
         storage.set_string(ZOOM_KEY, self.view.mode.name().unwrap_or("fit").to_string());
         storage.set_string(THUMB_SIZE_KEY, self.thumb_size.round().to_string());

@@ -240,6 +240,9 @@ pub struct Image {
     pub bits: u16,
     /// Whether the file has an alpha channel, when known.
     pub alpha: Option<bool>,
+    /// The ICC profile, when the decoder gives it (libheif; Windows' is
+    /// read from the file by `info` instead).
+    pub icc: Option<Vec<u8>>,
 }
 
 /// Decode the first frame of `path`: premultiplied BGRA with `bgra`,
@@ -275,7 +278,7 @@ pub fn decode(path: &Path, bgra: bool) -> Result<Image, String> {
         converter.method::<CopyPixels>(7)(converter.0, std::ptr::null(), stride as u32, len as u32, pixels.as_mut_ptr())
     };
     check(hr, "CopyPixels")?;
-    Ok(Image { width, height, pixels, orientation, bits, alpha })
+    Ok(Image { width, height, pixels, orientation, bits, alpha, icc: None })
 }
 
 /// The size of the image in `path` as stored and its EXIF orientation,

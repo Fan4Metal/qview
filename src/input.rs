@@ -170,6 +170,9 @@ pub enum Cmd {
     /// Average the mip levels in linear light, or as stored (the
     /// settings); the decoded images are decoded again.
     LinearMips,
+    /// Convert the images' colours so (the settings); the decoded images
+    /// and the thumbnails are made again.
+    ColourMode(crate::colour::Mode),
     /// Sort the folder by this (View → Sort), in the same direction.
     SortBy(crate::folder::SortKey),
     /// Reverse the order of the folder.

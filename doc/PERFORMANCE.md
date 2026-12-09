@@ -319,6 +319,19 @@ The information panel's Colour section shows the pixel under the pointer. Folded
 - **One reading at a time.** While browsing fast with the section open, only the image stopped at is read; the image read before is dropped when the next reading starts.
 - The reading again goes through `loader::read`, the `image` crate's decoder, so these figures hold since a JPEG on disk went to Windows' decoder.
 
+## Colour management
+
+An image with a profile other than sRGB (or every image, when the monitor's profile is not sRGB) is converted by qcms on the decoder thread, after it is shrunk to the texture's size and before the mip levels, in bands on up to 8 threads (`colour::apply_bgra`; `cargo test --release transform_timings -- --ignored --nocapture`):
+
+| 14.7 MP, Display P3 to sRGB, premultiplied BGRA | Time |
+|---|---|
+| On up to 8 threads | ~7 ms |
+| On one thread | 17 ms |
+
+- **Only where it changes something.** An image without a profile, or with a copy of sRGB under any name (found by converting 216 sample colours and seeing none move by more than a level), is not touched while the monitor is taken as sRGB, the usual case: such images cost nothing.
+- **The transforms are kept.** Up to 16, by the profile's hash, so the photos of one camera share one; making a transform builds qcms' tables and compares the samples.
+- **The histogram is of the file's values**, counted before the conversion; with the section open and a profile to convert, the counting then delays the image by its own time (~8 ms for 14.7 MP) instead of running beside the mip levels.
+
 ## Navigator
 
 The navigator over a zoomed image is the image's own texture drawn a second time, about 180 points across: the GPU reads one of its small mip levels, which every texture already has, so nothing is decoded, converted or uploaded for it and no memory is added. A frame gets one textured quad and a few rectangles more, and frames are painted only when they are anyway (zooming, panning). Not measured: the bilinear painting of the whole image area takes ~0.05 ms of GPU per frame on the test machine, and this is a small fraction of its pixels. Hiding when idle repaints only while it fades (0.3 s).

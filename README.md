@@ -30,7 +30,7 @@ It is not related to [qView](https://github.com/jurplel/qView) by jurplel, a cro
 - **Comic books**: CBZ and CBR, as well as ZIP and RAR archives in general, are viewed without unpacking (see [Comic books and archives](#comic-books-and-archives)).
 - **Information panel**: the details of the file and the image, the EXIF data with the location on a map, a histogram and the colour under the pointer (see [Information panel](#information-panel)).
 - **Editing**: rotating, flipping and cropping, saved over the file or as another file, without recompression for a JPEG that is only rotated or flipped; marks over the image (frames, ellipses, lines, arrows, freehand drawing, pixelation and text); conversion to other formats (see [Rotating, cropping and marks](#rotating-cropping-and-marks)).
-- **Accurate display**: 100% shows one image pixel per screen pixel at any display scaling, reduced images are smoothed, and the filtering (bilinear, bicubic or pixelated) and the background are chosen in the View menu (see [Viewing](#viewing)).
+- **Accurate display**: 100% shows one image pixel per screen pixel at any display scaling, photos with a colour profile are shown in their colours, reduced images are smoothed, and the filtering (bilinear, bicubic or pixelated) and the background are chosen in the View menu (see [Viewing](#viewing)).
 - **Slideshow, clipboard, PDF, printing and desktop background**: a folder or the chosen images are saved as one PDF, JPEG and PNG without recompression (see [the section of that name](#slideshow-clipboard-pdf-printing-and-desktop-background)).
 - **Keyboard control**: the viewer and the gallery are controlled entirely from the keyboard, and every key can be assigned anew in the settings (see [Keyboard shortcuts](#keyboard-shortcuts) and [Settings](#settings)).
 - **Russian and English**: the interface follows the language of Windows; another one is chosen in the settings.
@@ -154,6 +154,13 @@ While the image is larger than the window, the navigator in a corner of the imag
 The filtering of images not shown at 100% is chosen in View → Filtering: bilinear (the default), bicubic, which is sharper both when enlarging and when reducing, or pixelated, which shows every pixel of an enlarged image as a sharp square of the same size at any zoom and suits pixel art and screenshots. Reduced images are averaged in linear light, which keeps thin bright lines and fine texture from darkening; "Reduce in linear light" on the Viewing page of the settings turns this off, and the open images are then decoded again.
 
 The background of the image area is chosen in View → Background: dark (the default), black, grey, white or any other colour. Transparent areas of an image are shown over a checkerboard, which can be turned off in the same menu.
+
+</details>
+
+<details>
+<summary>Colour management</summary>
+
+Photos with a colour profile other than sRGB, such as the Display P3 of a phone or the Adobe RGB of a camera, are shown in the colours their profile describes; without it their colours look faded (Adobe RGB) or too saturated on a wide-gamut monitor. By default every image is converted to the profile Windows has for the monitor the window is on, an image without a profile being taken as sRGB; when that profile is sRGB, or the monitor has none, which is the usual case, only the images with another profile are converted. Moving the window to a monitor with another profile shows the images anew in its colours. "Colour management" on the Viewing page of the settings chooses this, conversion to sRGB alone, or none. The conversion (Mozilla's qcms, as in Firefox) takes about 7 ms for a 14.7 MP photo and is done while the image is decoded. Profiles of RGB are used, grey and CMYK ones are not. The thumbnails qview makes itself are converted to sRGB; those of Windows are shown as Windows makes them. Saving, copying and printing keep the file's own values and profile, and the histogram and the colour under the pointer show the file's values.
 
 </details>
 
@@ -443,7 +450,7 @@ The registration refers to the location of `qview.exe`; after the program is mov
 File → Settings… (`Ctrl+,`) opens the settings window, which holds the choices made once; what is switched while viewing (the zoom, the filtering, the background, the panels, the navigator, the sort order, the thumbnails' badges and cells) stays in the menus. A choice takes effect at once and is kept between runs; Reset puts every choice of the window, the keys included, back to its default.
 
 - **General**: the language of the interface ("As in Windows" by default), whether `Esc` in the viewer closes the program instead of opening the gallery, and whether deleting files asks first.
-- **Viewing**: the reduction in linear light (see [Viewing](#viewing)), the interval of the slideshow and whether it starts over after the last image.
+- **Viewing**: colour management, the reduction in linear light (see [Viewing](#viewing)), the interval of the slideshow and whether it starts over after the last image.
 - **Gallery**: qview's own thumbnail cache: on or off, how much of it is used, its limit and Clear.
 - **Editing**: the quality of JPEGs encoded anew (92 by default) and the editor `Ctrl+E` opens.
 - **File types**: the registration with Windows (see [File associations](#file-associations)).

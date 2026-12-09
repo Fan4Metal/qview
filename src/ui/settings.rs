@@ -298,6 +298,32 @@ impl App {
 
     fn viewing_page(&mut self, ui: &mut Ui) {
         section(ui, tr!("Image", "Изображение"), |ui| {
+            use crate::colour::Mode;
+            let label = |mode: Mode| match mode {
+                Mode::Off => tr!("Off", "Выключено"),
+                Mode::Srgb => tr!("To sRGB", "В sRGB"),
+                Mode::Monitor => tr!("To the monitor's profile", "В профиль монитора"),
+            };
+            let monitor = match crate::colour::monitor_profile_name() {
+                Some(name) => tr!(format!("The monitor's profile: {name}."), format!("Профиль монитора: {name}.")),
+                None => tr!("The monitor has no profile: sRGB is taken.".to_owned(), "У монитора нет профиля: берётся sRGB.".to_owned()),
+            };
+            let hint = tr!(
+                format!("Photos with a colour profile (a phone's Display P3, a camera's Adobe RGB) are shown in their colours, not oversaturated or faded; to the monitor's profile also corrects the images without one, taken as sRGB. {monitor}"),
+                format!("Фотографии с цветовым профилем (Display P3 телефона, Adobe RGB камеры) показываются в своих цветах, без перенасыщенности или блёклости; в профиль монитора исправляет и изображения без профиля, считая их sRGB. {monitor}")
+            );
+            row(ui, tr!("Colour management", "Управление цветом"), Some(&hint), CHOICE_WIDTH, |ui| {
+                let mut chosen = self.colour_mode;
+                egui::ComboBox::from_id_salt("settings_colour").selected_text(label(chosen)).width(CHOICE_WIDTH - 10.0).show_ui(ui, |ui| {
+                    for mode in Mode::ALL {
+                        ui.selectable_value(&mut chosen, mode, label(mode));
+                    }
+                });
+                if chosen != self.colour_mode {
+                    self.clicked.push(Cmd::ColourMode(chosen));
+                }
+            });
+            divider(ui);
             row(
                 ui,
                 tr!("Reduce in linear light", "Уменьшать в линейном свете"),
@@ -481,6 +507,9 @@ impl App {
         self.confirm_deletion = true;
         if !self.linear_mips {
             self.clicked.push(Cmd::LinearMips);
+        }
+        if self.colour_mode != crate::colour::Mode::Monitor {
+            self.clicked.push(Cmd::ColourMode(crate::colour::Mode::Monitor));
         }
         self.clicked.push(Cmd::SlideshowInterval(crate::app::SLIDESHOW_SECONDS));
         self.slideshow_loop = true;

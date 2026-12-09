@@ -355,6 +355,8 @@ fn frames(bytes: &[u8], format: ImageFormat) -> image::ImageResult<(image::Frame
 fn play(path: &Path, max_side: usize, from: usize, tx: &mpsc::SyncSender<Frame>, ctx: &egui::Context) -> Result<(), String> {
     let bytes = crate::archive::read(path).map_err(|e| e.to_string())?;
     let format = image::guess_format(&bytes).map_err(|e| e.to_string())?;
+    // The frames in the colours of the first, which the loader converted.
+    let colour = crate::colour::transform(crate::info::print_metadata(&bytes).1.as_deref(), qcms::DataType::BGRA8);
     let mut loops_played = 0u32;
     let mut skip = match from {
         // Composited, not converted: about as quick as reading the file.
@@ -380,7 +382,7 @@ fn play(path: &Path, max_side: usize, from: usize, tx: &mpsc::SyncSender<Frame>,
             if img.width() as usize > max_side || img.height() as usize > max_side {
                 img = img.thumbnail(max_side as u32, max_side as u32);
             }
-            if tx.send(Frame { pixels: loader::to_pixels(img), delay, index }).is_err() {
+            if tx.send(Frame { pixels: loader::to_pixels_with(img, colour.as_deref()), delay, index }).is_err() {
                 // The player is gone.
                 return Ok(());
             }

@@ -60,6 +60,9 @@ const MAGIC: &[u8; 4] = b"QVTH";
 /// Raised when the format of the entries changes: older ones miss.
 const VERSION: u16 = 1;
 const FLAG_PNG: u16 = 1;
+/// Made with colour management on (`colour::thumbnails_managed`): an
+/// entry made the other way is not taken.
+const FLAG_MANAGED: u16 = 2;
 /// The fixed part of the header, before the key.
 const HEADER: usize = 4 + 2 + 2 + 4 + 4 + 4 + 4 + 4 + 8 + 8 + 8 + 8 + 2;
 
@@ -191,11 +194,13 @@ pub struct Pending {
 pub struct Stamp {
     size: u64,
     modified: u64,
+    /// Whether the thumbnail is made with colour management.
+    managed: bool,
 }
 
 /// The [`Stamp`] of `path` now.
 pub fn stamp(path: &Path) -> Option<Stamp> {
-    stat(&container(path)).map(|(size, modified, _)| Stamp { size, modified })
+    stat(&container(path)).map(|(size, modified, _)| Stamp { size, modified, managed: crate::colour::thumbnails_managed() })
 }
 
 impl Pending {
@@ -335,6 +340,9 @@ fn get_in(root: &Path, path: &Path, side: u32) -> Option<Thumbnail> {
     if header.container_size != size || header.container_modified != modified {
         return None;
     }
+    if (header.flags & FLAG_MANAGED != 0) != crate::colour::thumbnails_managed() {
+        return None;
+    }
     let format = if header.flags & FLAG_PNG != 0 { image::ImageFormat::Png } else { image::ImageFormat::Jpeg };
     let img = image::load_from_memory_with_format(&bytes[header.payload..], format).ok()?;
     if img.width() == 0 || img.height() == 0 {
@@ -371,7 +379,7 @@ fn put_in(root: &Path, path: &Path, side: u32, img: &DynamicImage, image: (u32, 
         return Err("the file changed while it was decoded".into());
     }
     let mut out = Vec::with_capacity(HEADER + key.len() + (64 << 10));
-    let flags = if img.color().has_alpha() { FLAG_PNG } else { 0 };
+    let flags = if img.color().has_alpha() { FLAG_PNG } else { 0 } | if stamp.managed { FLAG_MANAGED } else { 0 };
     write_header(&mut out, flags, side, (img.width(), img.height()), image, (stamp.size, stamp.modified), file, &key);
     if flags & FLAG_PNG != 0 {
         use image::codecs::png::{CompressionType, FilterType, PngEncoder};
