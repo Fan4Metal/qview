@@ -15,7 +15,7 @@
 
 <p align="center"><b>English</b> | <a href="README.ru.md">Русский</a></p>
 
-Metal qview (qview below) is a fast and simple image viewer for Windows. It opens an image in a fraction of a second, browses the other images of its folder without delays and has no settings dialog: the few options are in the menus.
+Metal qview (qview below) is a fast and simple image viewer for Windows. It opens an image in a fraction of a second, browses the other images of its folder without delays and keeps what is switched while viewing in the menus, the few choices made once being in a settings window.
 
 It is not related to [qView](https://github.com/jurplel/qView) by jurplel, a cross-platform image viewer with a similar name.
 
@@ -32,8 +32,8 @@ It is not related to [qView](https://github.com/jurplel/qView) by jurplel, a cro
 - **Editing**: rotating, flipping and cropping, saved over the file or as another file, without recompression for a JPEG that is only rotated or flipped; marks over the image (frames, ellipses, lines, arrows, freehand drawing, pixelation and text); conversion to other formats (see [Rotating, cropping and marks](#rotating-cropping-and-marks)).
 - **Accurate display**: 100% shows one image pixel per screen pixel at any display scaling, reduced images are smoothed, and the filtering (bilinear, bicubic or pixelated) and the background are chosen in the View menu (see [Viewing](#viewing)).
 - **Slideshow, clipboard, PDF, printing and desktop background**: a folder or the chosen images are saved as one PDF, JPEG and PNG without recompression (see [the section of that name](#slideshow-clipboard-pdf-printing-and-desktop-background)).
-- **Keyboard control**: the viewer and the gallery are controlled entirely from the keyboard, and there is no settings dialog: the few options are in the menus (see [Keyboard shortcuts](#keyboard-shortcuts)).
-- **Russian and English**: the interface follows the language of Windows; another one is chosen in Help → About qview.
+- **Keyboard control**: the viewer and the gallery are controlled entirely from the keyboard, and every key can be assigned anew in the settings (see [Keyboard shortcuts](#keyboard-shortcuts) and [Settings](#settings)).
+- **Russian and English**: the interface follows the language of Windows; another one is chosen in the settings.
 - **Privacy**: no network access beyond the optional update check (see [Update check and privacy](#update-check-and-privacy)).
 
 ## Comparison with other viewers
@@ -72,14 +72,14 @@ What the programs offer according to their sites, documentation and release note
 The installer and the portable archive are published on the [Releases](https://github.com/Fan4Metal/qview/releases) page.
 
 - **Installer**, `qview_<version>_Setup.exe`: needs no administrator rights; the program is placed in `%LOCALAPPDATA%\Programs\qview` and keeps its settings in `%APPDATA%\qview`. The "Register qview for image files" option, selected by default, registers the supported file types (see [File associations](#file-associations)); the last page of the installer then offers to open Windows Settings, where qview is chosen as the default program. The "Add Browse in qview to the context menu of folders and drives" option, also selected by default, puts that item into the context menu of a folder, of a folder's empty space and of a drive in Explorer; it opens the folder in the gallery. Uninstallation removes the registration and the item.
-- **Portable archive**, `qview_<version>_portable.zip`: the program in a `qview` folder, run without installation; the settings, the favorites and the pinned folders are kept next to it, so it can be carried on a removable drive. The file types are registered from Help → File Associations… if needed.
+- **Portable archive**, `qview_<version>_portable.zip`: the program in a `qview` folder, run without installation; the settings, the favorites and the pinned folders are kept next to it, so it can be carried on a removable drive. The file types are registered on the File types page of the settings if needed.
 
 <details>
 <summary>Where the settings are kept, and what is kept</summary>
 
 The portable archive contains an empty `app.ron` file: while it lies beside `qview.exe`, the settings, the favorites and the pinned folders are kept in that folder (the folder must be writable); without it they are kept in `%APPDATA%\qview`, as for the installed program. About shows where the settings are kept.
 
-The window position and size, the visibility of the toolbar and the status bar, the background colour and the checkerboard, the zoom mode, the navigator and its position, the filtering and the linear-light reduction, the sort orders, the language, the gallery's thumbnail size, cell proportions, "Fill cells" and "By folder" choices, the folding of the folders' section and tree width, the visibility and width of the information panel, whether its histogram and colour sections are open and the histogram's channels, the editor chosen last, the thumbnail cache's state and limit and the update check setting are kept in `%APPDATA%\qview\data\app.ron`; the favorites and the pinned folders are kept apart, in `favorites.txt` and `pinned.txt` in `%APPDATA%\qview\data`.
+The window position and size, the visibility of the toolbar and the status bar, the background colour and the checkerboard, the zoom mode, the navigator and its position, the filtering and the linear-light reduction, the sort orders, the language, the gallery's thumbnail size, cell proportions, "Fill cells" and "By folder" choices, the folding of the folders' section and tree width, the visibility and width of the information panel, whether its histogram and colour sections are open and the histogram's channels, the editor chosen last, the choices of the settings window and the keys assigned there (only those changed) are kept in `%APPDATA%\qview\data\app.ron`; the favorites and the pinned folders are kept apart, in `favorites.txt` and `pinned.txt` in `%APPDATA%\qview\data`.
 
 </details>
 
@@ -151,7 +151,7 @@ While the image is larger than the window, the navigator in a corner of the imag
 <details>
 <summary>Filtering and background</summary>
 
-The filtering of images not shown at 100% is chosen in View → Filtering: bilinear (the default), bicubic, which is sharper both when enlarging and when reducing, or pixelated, which shows every pixel of an enlarged image as a sharp square of the same size at any zoom and suits pixel art and screenshots. Reduced images are averaged in linear light, which keeps thin bright lines and fine texture from darkening; "Reduce in Linear Light" in the same menu turns this off, and the open images are then decoded again.
+The filtering of images not shown at 100% is chosen in View → Filtering: bilinear (the default), bicubic, which is sharper both when enlarging and when reducing, or pixelated, which shows every pixel of an enlarged image as a sharp square of the same size at any zoom and suits pixel art and screenshots. Reduced images are averaged in linear light, which keeps thin bright lines and fine texture from darkening; "Reduce in linear light" on the Viewing page of the settings turns this off, and the open images are then decoded again.
 
 The background of the image area is chosen in View → Background: dark (the default), black, grey, white or any other colour. Transparent areas of an image are shown over a checkerboard, which can be turned off in the same menu.
 
@@ -200,7 +200,7 @@ The format of a file saved with Save As follows its extension: JPEG, PNG, WebP (
 
 Save With Options… (`Ctrl+Alt+S`, File menu) first asks for the size, the format and, for JPEG, the quality, then for the name in the Save As dialog. The size is set as a width and a height in pixels, which keep the image's proportions unless that is unchecked, or as a scale in percent, with 25, 50, 75 and 100 % at hand; the image is only made smaller, never larger (Lanczos filter, transparency kept). The JPEG quality (1–100, 92 by default) is remembered for the next time; a JPEG saved with it is always encoded anew, even when only rotated. A shrunk image that is neither cropped nor marked gets `_resized` in the suggested name. The "Without metadata" check box leaves the EXIF data (camera, date, GPS position), XMP, IPTC and comments out of the file, for a photo to be shared; the ICC colour profile stays. Save Without Metadata (both context menus under More, beside Convert To; with several images chosen in the gallery, for all of them) makes such a copy beside each file without asking, named with `_nometa`, in the file's own format (JPEG for HEIC, AVIF, RAW and a lossy WebP, PNG for a drawing); the originals stay as they are. A JPEG keeps its pixels as they are then, with only an orientation tag when it is not upright; the images a phone appends after the photo (a depth map, an HDR gain map), which carry metadata of their own, are left out as well.
 
-A JPEG that is only rotated or flipped is not re-encoded: its EXIF orientation (and the XMP one, if present) is changed instead, so the image loses no quality and its metadata stays as it was. In all other cases the image is decoded, flipped, rotated, cropped and encoded anew, JPEG with quality 92 or the one chosen in Save With Options (transparent areas laid on white, since JPEG has no transparency); the ICC profile and the EXIF data of the original are carried over, with the orientation reset, the dimensions updated and the embedded thumbnail removed.
+A JPEG that is only rotated or flipped is not re-encoded: its EXIF orientation (and the XMP one, if present) is changed instead, so the image loses no quality and its metadata stays as it was. In all other cases the image is decoded, flipped, rotated, cropped and encoded anew, JPEG with quality 92 or the one chosen on the Editing page of the settings or in Save With Options (transparent areas laid on white, since JPEG has no transparency); the ICC profile and the EXIF data of the original are carried over, with the orientation reset, the dimensions updated and the embedded thumbnail removed.
 
 A file is never overwritten in place: the new image is written to a temporary file next to it, which then replaces the original, keeping its creation date and permissions. The previous contents are kept in memory until the program is closed, so `Ctrl+Z` (File → Undo Save) restores them, together with the modification date; a file created by Save As is deleted by it.
 
@@ -229,7 +229,7 @@ Save (`Ctrl+S`, `Enter`) draws the marks into the image and writes it over the f
 
 File → Convert To (also under More in the context menus of the image and of a thumbnail in the gallery) saves a copy of the image in JPEG, PNG, WebP (lossless), TIFF or BMP next to the original, under the same name with the new extension (`photo.heic` → `photo.jpg`, `photo_2.jpg` if that name is taken), without a dialog; an unsaved rotation or flip is applied to the copy. The original stays unchanged and remains the current image; `Ctrl+Z` deletes the copy.
 
-File → Edit With lists the programs Windows offers for the type of the file, as in its "Open with" list, Store apps such as Photos included, and Other Program… for any executable. The program chosen there opens the image (or all chosen images in the gallery) and is remembered as the editor: File → Open in <name> (`Ctrl+E`) opens it again, also after a restart. Before one is chosen, `Ctrl+E` uses the editor Windows has for the type (Paint for most images). Opening more than five images at once asks first, since programs that take one file at a time open a window for each. An image changed in the editor is shown anew as soon as it is saved (the folder is watched, see Opening files).
+File → Edit With lists the programs Windows offers for the type of the file, as in its "Open with" list, Store apps such as Photos included, and Other Program… for any executable. The program chosen there opens the image (or all chosen images in the gallery) and is remembered as the editor: File → Open in <name> (`Ctrl+E`) opens it again, also after a restart. Before one is chosen, `Ctrl+E` uses the editor Windows has for the type (Paint for most images). The editor is also chosen, or given back to Windows, on the Editing page of the settings. Opening more than five images at once asks first, since programs that take one file at a time open a window for each. An image changed in the editor is shown anew as soon as it is saved (the folder is watched, see Opening files).
 
 </details>
 
@@ -242,7 +242,7 @@ The gallery is opened with `G`, `Enter`, `Esc`, a double click on the image or t
 <details>
 <summary>The folder tree, the list above the grid and the path</summary>
 
-View → Esc Closes qview (also in the context menu of the gallery's toolbar button) makes `Esc` close the program instead of opening the gallery; a slideshow, full screen and cropping still end first. The gallery is always shown with the menu and the bars (opening it in full screen leaves full screen); the grid is under a bar with the path of the folder and the thumbnail size slider.
+"Esc closes qview" on the General page of the settings makes `Esc` close the program instead of opening the gallery; a slideshow, full screen and cropping still end first. The gallery is always shown with the menu and the bars (opening it in full screen leaves full screen); the grid is under a bar with the path of the folder and the thumbnail size slider.
 
 The tree lists Quick Access with the pinned folders, the favorites, the Pictures and Desktop folders and the drives; a folder is shown by clicking it and expanded by clicking its arrow or double-clicking it. The list above the grid chooses what is shown: "This folder only"; "With sub-folders, by folder", the images of the folder and of all its sub-folders, hidden ones excepted, folder by folder (the images of a folder before those of its sub-folders, the sub-folders in the chosen order, as their cells), sorted within each folder, each folder starting a new row of the grid under a header with its path, the number of its images and a horizontal line, while the path above the grid goes on to the folder at the top of the grid as it is scrolled ("Path Follows the Scrolling" in the context menu of the path and of the empty space of the grid turns this off); or "With sub-folders, one list", the same images as one list in the chosen sort order. A click on a folder of the path opens it. With the sub-folders, the folders chosen in the tree are shown the same way until "This folder only" is chosen again, opening a file shows its folder alone, and the status bar shows the path of the image from the folder, as does the tooltip of a thumbnail. For the favorites and for an archive, whose images come from several folders anyway, the list offers "One list" and "By folder". The choice between one list and by folder is kept between runs.
 
@@ -273,7 +273,7 @@ A folder that has been deleted or renamed in another program, when it is shown, 
 
 Thumbnails are taken from the Windows thumbnail cache, which Explorer fills too, so a folder seen before appears at once; for formats Windows has no thumbnails of, qview makes them itself. The image under the pointer and the selected one are decoded in advance, so a double click shows the image without delay.
 
-The thumbnails qview makes itself (the pages of comic books and other archives, SVG, QOI, TGA and PNM, HEIC and AVIF where Windows lacks their codecs, and every image when thumbnails are turned off in Windows) are kept in a cache of qview's own, `%LOCALAPPDATA%\qview\thumbs` (the `thumbs` folder beside the program in the portable version), so a comic book opened again shows its pages at once. View → Thumbnail Cache (also in the context menu of the empty space of the grid) turns it on or off, shows how much of it is used, sets its limit (512 MB at first; the thumbnails not looked at for longest are removed beyond it) and clears it. A thumbnail is made anew when its file has changed, and the cache is removed when the program is uninstalled.
+The thumbnails qview makes itself (the pages of comic books and other archives, SVG, QOI, TGA and PNM, HEIC and AVIF where Windows lacks their codecs, and every image when thumbnails are turned off in Windows) are kept in a cache of qview's own, `%LOCALAPPDATA%\qview\thumbs` (the `thumbs` folder beside the program in the portable version), so a comic book opened again shows its pages at once. The Gallery page of the settings turns it on or off, shows how much of it is used, sets its limit (512 MB at first; the thumbnails not looked at for longest are removed beyond it) and clears it. A thumbnail is made anew when its file has changed, and the cache is removed when the program is uninstalled.
 
 The list above the grid sets the proportions of the cells: 1:1, 4:3, 3:2, 16:9, the portrait 3:4, 2:3, 9:16, or Auto, which takes the proportions most images of the folder have (read from the headers of the files when the folder is opened; for a large folder, of 200 of them); the slider sets their long side. `Ctrl+wheel` over the grid steps between the sizes at which the cells fill the width of the grid exactly, with only the padding between them, one column more or fewer each notch (and by the fixed steps of `+` and `-` past the largest and the smallest of them), which lasts until the width changes. The button right of the slider makes it choose the number of columns instead: the cells then always fill the width of the grid exactly, also when the window, the tree or the information panel is resized, and the slider, `+` / `-` and `Ctrl+wheel` step by one column, down to four columns; the cells may then be twice as large as the slider otherwise allows. The "Fill cells" check box makes the thumbnails fill their cells, with the edges of the images cropped; otherwise each image is shown whole. The thumbnail size or the number of columns, these choices and the width of the tree are kept between runs.
 
@@ -377,12 +377,12 @@ The format is recognised by the contents of the file rather than its extension, 
 
 ### Slideshow, clipboard, PDF, printing and desktop background
 
-View → Slideshow → Start (`Shift+F`) shows the images of the folder one after another in full screen. Copy Image (`Ctrl+Shift+C`) and Paste (`Ctrl+V`) exchange images with other programs, Save as PDF… (`Ctrl+Shift+P`) puts the images into one PDF file, Print… (`Ctrl+P`) opens the Windows Print Pictures dialog, and Set as Desktop Background makes the image the desktop background, all in the File menu.
+View → Slideshow (`Shift+F`) shows the images of the folder one after another in full screen. Copy Image (`Ctrl+Shift+C`) and Paste (`Ctrl+V`) exchange images with other programs, Save as PDF… (`Ctrl+Shift+P`) puts the images into one PDF file, Print… (`Ctrl+P`) opens the Windows Print Pictures dialog, and Set as Desktop Background makes the image the desktop background, all in the File menu.
 
 <details>
 <summary>Slideshow</summary>
 
-View → Slideshow → Start (`Shift+F`, also from the gallery) shows the images of the folder one after another in full screen, each for the time chosen in the same menu (1 to 60 seconds, counted from when the image is on screen, so a slow file is shown in full), starting over after the last one unless Loop is turned off, when it stops and leaves full screen. `Space` pauses and resumes it, `Esc` or `Shift+F` stops it, and the browsing keys move by hand, the time starting over. While a slideshow runs, paused or not, the display is not turned off by the power settings. The interval and Loop are kept between runs.
+View → Slideshow (`Shift+F`, also from the gallery) shows the images of the folder one after another in full screen, each for the time chosen on the Viewing page of the settings (5 seconds at first, counted from when the image is on screen, so a slow file is shown in full), starting over after the last one unless Loop is turned off, when it stops and leaves full screen. `Space` pauses and resumes it, `Esc` or `Shift+F` stops it, and the browsing keys move by hand, the time starting over. While a slideshow runs, paused or not, the display is not turned off by the power settings. The interval and Loop are kept between runs.
 
 </details>
 
@@ -418,7 +418,7 @@ File → Set as Desktop Background makes the current image, as it is shown (rota
 
 ### File associations
 
-Help → File Associations… registers qview with Windows for the current user (no administrator rights are needed): each supported format gets its own file type with an icon (HEIC/HEIF, AVIF, camera RAW, JPEG XR, SVG and CBZ and CBR comic books included; RAR and ZIP archives in general are opened but not registered), and qview appears in "Open with" and in Settings → Default apps. Each icon is a page with a band in the format's colour showing the extension:
+The File types page of the settings registers qview with Windows for the current user (no administrator rights are needed): each supported format gets its own file type with an icon (HEIC/HEIF, AVIF, camera RAW, JPEG XR, SVG and CBZ and CBR comic books included; RAR and ZIP archives in general are opened but not registered), and qview appears in "Open with" and in Settings → Default apps. Each icon is a page with a band in the format's colour showing the extension:
 
 <p align="center">
   <img src="images/file_types.png" width="520" alt="The file type icons: JPG, PNG, GIF, BMP, TIF, WEBP, ICO, TGA, QOI, PNM, HEIC, AVIF, RAW, JXR, CBZ, CBR and SVG">
@@ -427,7 +427,7 @@ Help → File Associations… registers qview with Windows for the current user 
 <details>
 <summary>The default program and the command line</summary>
 
-Windows lets only the user choose the default program, so registration offers qview but does not take over the file types by itself; only an extension no other program handles (QOI, for example) gets qview as its default program. Files that were opened with qview through "Open with" before the registration get the icon and the name of their type too. The "Choose…" button of the "Default program" row opens Settings, where qview is selected under "Set defaults by app"; Windows also offers qview the next time an image is opened. The dialog shows which types qview opens by default, and "Unregister" removes everything the registration wrote. The same can be done from the command line, for example by an installer:
+Windows lets only the user choose the default program, so registration offers qview but does not take over the file types by itself; only an extension no other program handles (QOI, for example) gets qview as its default program. Files that were opened with qview through "Open with" before the registration get the icon and the name of their type too. The "Choose…" button of the "Default program" row opens Settings, where qview is selected under "Set defaults by app"; Windows also offers qview the next time an image is opened. The page shows which types qview opens by default, and "Unregister" removes everything the registration wrote. The same can be done from the command line, for example by an installer:
 
 ```
 qview.exe --register
@@ -438,9 +438,21 @@ The registration refers to the location of `qview.exe`; after the program is mov
 
 </details>
 
+### Settings
+
+File → Settings… (`Ctrl+,`) opens the settings window, which holds the choices made once; what is switched while viewing (the zoom, the filtering, the background, the panels, the navigator, the sort order, the thumbnails' badges and cells) stays in the menus. A choice takes effect at once and is kept between runs; Reset puts every choice of the window, the keys included, back to its default.
+
+- **General**: the language of the interface ("As in Windows" by default), whether `Esc` in the viewer closes the program instead of opening the gallery, and whether deleting files asks first.
+- **Viewing**: the reduction in linear light (see [Viewing](#viewing)), the interval of the slideshow and whether it starts over after the last image.
+- **Gallery**: qview's own thumbnail cache: on or off, how much of it is used, its limit and Clear.
+- **Editing**: the quality of JPEGs encoded anew (92 by default) and the editor `Ctrl+E` opens.
+- **File types**: the registration with Windows (see [File associations](#file-associations)).
+- **Keyboard shortcuts**: the keys of every command, grouped as in the program, with a field that finds a command or a key. A click on a key, or on `+` beside them, waits for the next key, alone or with `Ctrl`, `Shift` and `Alt`, or for a side button of the mouse; `Esc` or a click elsewhere gives up. A key that did something else is taken from that command, which is named, with Undo beside it; each command's keys can be put back as they were, and Reset the keys puts all back. A key may do one thing in the viewer and another in the gallery, while cropping, while marking or during a slideshow. A few keys are fixed and cannot be assigned: `Ctrl+V` and `Shift+Insert` (Paste), `Alt+1`–`9` and `Shift+Alt+1`–`9` (the pinned folders), `1`–`6` while marking (the colours) and `Shift` with the moving keys in the gallery (choosing). The menus, the toolbar's tooltips and the bars show the keys as assigned.
+- **Updates**: the update check (see [Update check and privacy](#update-check-and-privacy)).
+
 ## Keyboard shortcuts
 
-The arrow keys scroll an image that is larger than the window in that direction; otherwise they browse. Letter keys also work with the Russian keyboard layout. `K` shows the list of shortcuts in the program.
+The arrow keys scroll an image that is larger than the window in that direction; otherwise they browse. Letter keys also work with the Russian keyboard layout. The keys below are the defaults; `K` shows them in the program, on the Keyboard shortcuts page of the settings, where any of them can be assigned anew.
 
 <details open>
 <summary>Browsing and viewing</summary>
@@ -463,7 +475,7 @@ The arrow keys scroll an image that is larger than the window in that direction;
 | Full screen | `F`, `Ctrl+Shift+F`, middle click |
 | Leave full screen | `Esc` |
 | Slideshow: start / stop; pause | `Shift+F`; `Space` |
-| Gallery | `G`, `Enter`, `Esc` (unless Esc Closes qview is on), double click |
+| Gallery | `G`, `Enter`, `Esc` (unless "Esc closes qview" is on), double click |
 | Reload the image and the folder | `F5` |
 
 </details>
@@ -481,7 +493,7 @@ The arrow keys scroll an image that is larger than the window in that direction;
 | Save as another file or format | `Ctrl+Shift+S` |
 | Save smaller or at another JPEG quality | `Ctrl+Alt+S` |
 | Open in the editor chosen last | `Ctrl+E` |
-| Move to the Recycle Bin | `Delete` (`Enter` confirms, `Esc` cancels; "Don't ask again" in the dialog, or File → Confirm Deletion unticked, deletes files at once, with a note in the status bar; folders are always asked about) |
+| Move to the Recycle Bin | `Delete` (`Enter` confirms, `Esc` cancels; "Don't ask again" in the dialog, or "Confirm deletion" turned off in the settings, deletes files at once, with a note in the status bar; folders are always asked about) |
 | Rename the file | `F2` (`Enter` renames, `Esc` cancels) |
 | Move the file, or the chosen files, into the pinned folder with that key / copy them there | `Alt+1`–`Alt+9` / `Shift+Alt+1`–`9` |
 | Move the file, or the chosen files, into a new folder / copy them there | `Alt+N` / `Shift+Alt+N` (`Enter` confirms, `Esc` cancels) |
@@ -526,15 +538,16 @@ The arrow keys scroll an image that is larger than the window in that direction;
 |---|---|
 | Show or hide the menu bar / toolbar / status bar | `M` / `T` / `B` |
 | Show or hide the information panel | `I`, the button at the right end of the toolbar |
-| List of shortcuts | `K` |
+| Settings | `Ctrl+,` |
+| Keyboard shortcuts (in the settings) | `K` |
 | About the program | `F1` |
-| Close | `Ctrl+W`, `Alt+F4`; `Esc` in the gallery, and in the viewer with Esc Closes qview |
+| Close | `Ctrl+W`, `Alt+F4`; `Esc` in the gallery, and in the viewer with "Esc closes qview" |
 
 </details>
 
 ## Update check and privacy
 
-The update check is optional. The installer offers it as a task, selected for a first installation; the portable copy has it off by default; **Check for updates at start-up (once a day)** in Help → About qview turns it on or off at any time. When it is on, the program asks the GitHub Releases API (`api.github.com`) for the latest release at most once a day; **Check now** in the same window asks at once. The request carries nothing but the program version in its `User-Agent` header, and nothing is downloaded at this stage. When a newer release exists, a button with its version appears at the right end of the toolbar, left of the information button; its menu opens the release page in the browser and, in an installed copy, installs the update: the installer is downloaded from the release into the temporary folder, its size and SHA-256 are checked against the release, then qview closes (not while an image is cropped or marked), the installer runs with its progress window only, keeping the choices of the previous installation, and qview starts again. A portable copy offers the release page only. The installer turns the check on or off with `qview.exe --updates on` or `--updates off`. Otherwise the program does not access the network.
+The update check is optional. The installer offers it as a task, selected for a first installation; the portable copy has it off by default; **Check at start-up** on the Updates page of the settings turns it on or off at any time. When it is on, the program asks the GitHub Releases API (`api.github.com`) for the latest release at most once a day; **Check now** on the same page asks at once. The request carries nothing but the program version in its `User-Agent` header, and nothing is downloaded at this stage. When a newer release exists, a button with its version appears at the right end of the toolbar, left of the information button; its menu opens the release page in the browser and, in an installed copy, installs the update: the installer is downloaded from the release into the temporary folder, its size and SHA-256 are checked against the release, then qview closes (not while an image is cropped or marked), the installer runs with its progress window only, keeping the choices of the previous installation, and qview starts again. A portable copy offers the release page only. The installer turns the check on or off with `qview.exe --updates on` or `--updates off`. Otherwise the program does not access the network.
 
 ## Building
 
