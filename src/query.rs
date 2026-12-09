@@ -400,10 +400,10 @@ fn day(text: &str) -> Option<Span> {
     Some(Span { lo, hi })
 }
 
-/// What a term is about, for the gallery's filter menus: one of a kind
-/// takes the place of another.
+/// What a term is about, for the gallery's ready-made terms: one of a
+/// kind takes the place of another.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Slot {
+enum Slot {
     Type,
     Size,
     Modified,
@@ -488,38 +488,6 @@ pub fn toggle(text: &str, term: &str) -> String {
         words.push(term.to_string());
     }
     if words.is_empty() { String::new() } else { words.join(" ") + " " }
-}
-
-/// The first term of the kind `slot` in the filter `text`, not turned
-/// round, as written.
-pub fn term_of(text: &str, slot: Slot) -> Option<&str> {
-    text.split_whitespace().find(|w| slot_of(w) == Some(slot))
-}
-
-/// The filter `text` without its terms of the kind `slot` (those turned
-/// round stay). A space follows, as after `toggle`.
-pub fn clear(text: &str, slot: Slot) -> String {
-    let words: Vec<&str> = text.split_whitespace().filter(|w| slot_of(w) != Some(slot)).collect();
-    if words.is_empty() { String::new() } else { words.join(" ") + " " }
-}
-
-/// The filter `text` with its terms of the kind `from` written with the
-/// key `key` (`taken:2024` as `date:2024`).
-pub fn rekey(text: &str, from: Slot, key: &str) -> String {
-    let words: Vec<String> = text
-        .split_whitespace()
-        .map(|w| match w.split_once(':') {
-            Some((_, value)) if slot_of(w) == Some(from) => format!("{key}:{value}"),
-            _ => w.to_string(),
-        })
-        .collect();
-    if words.is_empty() { String::new() } else { words.join(" ") + " " }
-}
-
-/// The values of the filter's type term, upper case: `JPG, PNG`.
-pub fn types_of(text: &str) -> Option<String> {
-    let values = type_values(term_of(text, Slot::Type)?);
-    Some(values.iter().map(|v| v.trim_start_matches('.').to_uppercase()).collect::<Vec<_>>().join(", "))
 }
 
 /// The local day `days` before today, as a filter writes it: `2024-05-17`.
@@ -819,18 +787,6 @@ mod tests {
         let today = day_ago(0).unwrap();
         assert!(Query::parse(&format!("date:{today}")).unknown.is_empty(), "{today}");
         assert!(day_ago(0) > day_ago(1));
-    }
-
-    #[test]
-    fn menus_of_kinds() {
-        assert_eq!(term_of("beach -size:1mb >5mb", Slot::Size), Some(">5mb"));
-        assert_eq!(term_of("beach", Slot::Size), None);
-        assert_eq!(clear("beach >5mb -size:1mb portrait", Slot::Size), "beach -size:1mb portrait ");
-        assert_eq!(clear(">5mb", Slot::Size), "");
-        assert_eq!(rekey("a taken:2024 -taken:2023", Slot::Taken, "date"), "a date:2024 -taken:2023 ");
-        assert_eq!(rekey("снят:2024", Slot::Taken, "date"), "date:2024 ");
-        assert_eq!(types_of("a type:jpg,.png"), Some("JPG, PNG".into()));
-        assert_eq!(types_of("a"), None);
     }
 
     #[test]

@@ -9,7 +9,7 @@ use super::{ACCENT, TEXT, TEXT_WEAK, panel_frame};
 use crate::app::{App, file_name};
 use crate::gallery::{self, ASPECTS, Badge, Cell, HEADER, HOVER_DELAY, LABEL, MAX_COLUMNS_SIZE, MAX_SIZE, MIN_COLUMNS, MIN_SIZE, PAD, Scroll};
 use crate::input::Cmd;
-use crate::query::{self, Slot};
+use crate::query;
 use crate::thumbs::Request;
 use crate::tree::Action;
 
@@ -160,7 +160,6 @@ impl App {
             None => {}
         }
         self.gallery_bar(root_ui);
-        self.filter_bar(root_ui);
         self.dups_bar(root_ui);
         let mut open = None;
         egui::CentralPanel::no_frame().show(root_ui, |ui| open = self.grid(ui));
@@ -465,22 +464,23 @@ impl App {
 
     /// The filter: a magnifier until it is wanted (`/`, Ctrl+F, a click on
     /// it), then a field with an ⓘ for its syntax and a cross to clear it
-    /// on its right (the bar is laid out from the right), and the bar of
-    /// its menus under the gallery's (`filter_bar`). The field stays while
-    /// it has the focus or a filter, so that a filter in effect is always
-    /// in sight, and while the pointer is over its bar or a menu of it is
-    /// open (a press there takes the focus from the field before the
-    /// click); otherwise, empty and left, it is a magnifier again. Esc
-    /// clears it, Enter gives the keys back to the grid.
+    /// on its right (the bar is laid out from the right). The field stays
+    /// while it has the focus or a filter, so that a filter in effect is
+    /// always in sight; empty and left, it is a magnifier again. While it
+    /// has the focus, ready-made terms are offered under it
+    /// (`filter_chips`). Esc clears it, Enter gives the keys back to the
+    /// grid.
     fn filter_field(&mut self, ui: &mut Ui) {
         let id = egui::Id::new(FILTER_ID);
         let open = std::mem::take(&mut self.filter_open);
-        let ctx = ui.ctx().clone();
-        let frame = ctx.cumulative_frame_nr();
-        let bar_kept = self.filter_bar_rect.is_some_and(|(r, drawn)| {
-            drawn + 1 >= frame && (egui::Popup::is_any_open(&ctx) || ui.input(|i| i.pointer.latest_pos().is_some_and(|p| r.contains(p))))
-        });
-        if self.name_filter.is_empty() && !open && !bar_kept && !ui.memory(|m| m.has_focus(id)) {
+        // The terms stay while the pointer is over them: a press on one
+        // takes the focus from the field before the click.
+        let frame = ui.ctx().cumulative_frame_nr();
+        let over_chips = self
+            .filter_chips_rect
+            .is_some_and(|(r, drawn)| drawn + 1 >= frame && ui.input(|i| i.pointer.latest_pos().is_some_and(|p| r.contains(p))));
+        if self.name_filter.is_empty() && !open && !over_chips && !ui.memory(|m| m.has_focus(id)) {
+            self.filter_chips_rect = None;
             let tip = tr!("Filter the images by name and properties ( / )", "Фильтр изображений по имени и свойствам ( / )");
             if magnifier(ui).on_hover_text(tip).clicked() {
                 ui.memory_mut(|m| m.request_focus(id));
@@ -488,7 +488,6 @@ impl App {
             }
             return;
         }
-        self.filter_bar_wanted = true;
         let unknown = self.filter_unknown();
         let (rect, info) = ui.allocate_exact_size(vec2(18.0, 20.0), Sense::hover());
         let colour = if !unknown.is_empty() {
@@ -527,157 +526,116 @@ impl App {
             self.name_filter.clear();
         }
         self.filter_focused = response.has_focus();
-    }
-
-    /// Under the gallery's bar while the filter's field is shown: a menu
-    /// for each kind of term (type, size, orientation, pixels, date,
-    /// rating), whose choice takes the place of the filter's term of that
-    /// kind and whose button names the choice in effect (accented); then
-    /// the words not understood.
-    fn filter_bar(&mut self, root_ui: &mut Ui) {
-        if !std::mem::take(&mut self.filter_bar_wanted) {
-            self.filter_bar_rect = None;
-            return;
-        }
-        let unknown = self.filter_unknown();
-        let frame = root_ui.ctx().cumulative_frame_nr();
-        let mut text = self.name_filter.clone();
-        let shown = egui::Panel::top("filter_bar")
-            .frame(panel_frame(BAR_BG, Margin::symmetric(8, 3)))
-            .show_separator_line(false)
-            .show(root_ui, |ui| {
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 6.0;
-                    type_menu(ui, &mut text);
-                    let menus = [
-                        (
-                            tr!("Size", "Размер"),
-                            Slot::Size,
-                            vec![
-                                (tr!("< 100 KB", "< 100 КБ"), "<100kb"),
-                                (tr!("< 500 KB", "< 500 КБ"), "<500kb"),
-                                (tr!("> 1 MB", "> 1 МБ"), ">1mb"),
-                                (tr!("> 5 MB", "> 5 МБ"), ">5mb"),
-                                (tr!("> 20 MB", "> 20 МБ"), ">20mb"),
-                            ],
-                        ),
-                        (
-                            tr!("Orientation", "Ориентация"),
-                            Slot::Shape,
-                            vec![
-                                (tr!("Portrait", "Книжная"), "portrait"),
-                                (tr!("Landscape", "Альбомная"), "landscape"),
-                                (tr!("Square", "Квадрат"), "square"),
-                            ],
-                        ),
-                        (
-                            tr!("Pixels", "Пиксели"),
-                            Slot::Pixels,
-                            vec![
-                                (tr!("< 1 MP", "< 1 Мп"), "mp:<1"),
-                                (tr!("≥ 2 MP", "≥ 2 Мп"), "mp:>=2"),
-                                (tr!("≥ 8 MP", "≥ 8 Мп"), "mp:>=8"),
-                                (tr!("≥ 12 MP", "≥ 12 Мп"), "mp:>=12"),
-                                (tr!("≥ 24 MP", "≥ 24 Мп"), "mp:>=24"),
-                            ],
-                        ),
-                    ];
-                    for (title, slot, presets) in menus {
-                        let presets: Vec<(String, String)> = presets.into_iter().map(|(l, t)| (l.to_string(), t.to_string())).collect();
-                        choice_menu(ui, title, slot, &presets, &mut text);
-                    }
-                    self.date_menu(ui, &mut text);
-                    let stars: Vec<(String, String)> = (1..=5u32)
-                        .map(|n| match n {
-                            5 => ("★★★★★".to_string(), "rating:5".to_string()),
-                            n => (tr!(format!("{n}★ or more"), format!("От {n}★")), format!("rating:>={n}")),
-                        })
-                        .chain([(tr!("No rating", "Без оценки").to_string(), "rating:0".to_string())])
-                        .collect();
-                    choice_menu(ui, tr!("Rating", "Оценка"), Slot::Rating, &stars, &mut text);
-                    if !unknown.is_empty() {
-                        let words = unknown.join("  ");
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            ui.label(
-                                RichText::new(tr!(format!("Not understood, left out: {words}"), format!("Не понято, пропущено: {words}")))
-                                    .color(FILTER_UNKNOWN),
-                            );
-                        });
-                    }
-                });
-            });
-        self.filter_bar_rect = Some((shown.response.rect, frame));
-        if text != self.name_filter {
-            self.name_filter = text;
-            self.filter_changed();
-        }
-    }
-
-    /// The date's menu: which date (taken or modified; the one in the
-    /// filter, else the one chosen last, `App::filter_date_taken`), then
-    /// days and months counted back from today.
-    fn date_menu(&mut self, ui: &mut Ui, text: &mut String) {
-        let taken = if query::term_of(text, Slot::Taken).is_some() {
-            true
-        } else if query::term_of(text, Slot::Modified).is_some() {
-            false
+        if response.has_focus() || over_chips {
+            if let Some(text) = self.filter_chips(ui, response.rect) {
+                self.name_filter = text;
+                // Back to the field, the cursor at the end.
+                let ctx = ui.ctx();
+                let mut state = egui::TextEdit::load_state(ctx, id).unwrap_or_default();
+                let end = egui::text::CCursor::new(self.name_filter.chars().count());
+                state.cursor.set_char_range(Some(egui::text::CCursorRange::one(end)));
+                state.store(ctx, id);
+                ui.memory_mut(|m| m.request_focus(id));
+            }
         } else {
-            self.filter_date_taken
-        };
-        let (slot, key) = if taken { (Slot::Taken, "taken") } else { (Slot::Modified, "date") };
+            self.filter_chips_rect = None;
+        }
+    }
+
+    /// Under the filter's field while it has the focus: ready-made terms
+    /// in rows by kind, a click putting one in, or taking it out when it is
+    /// there (`query::has` highlights those, `query::toggle`: types add up,
+    /// any other takes the place of the term of its kind). Returns the
+    /// filter with a term toggled.
+    fn filter_chips(&mut self, ui: &Ui, field: Rect) -> Option<String> {
         let days = |n| query::day_ago(n).unwrap_or_default();
         let (today, week, month) = (days(0), days(6), days(29));
         let year = today.get(..4).unwrap_or_default().to_string();
         let this_month = today.get(..7).unwrap_or_default().to_string();
         let last_year = year.parse::<u32>().map_or(String::new(), |y| (y - 1).to_string());
-        let presets: Vec<(String, String)> = [
-            (tr!("Today", "Сегодня"), today),
-            (tr!("Last 7 days", "За 7 дней"), format!(">={week}")),
-            (tr!("Last 30 days", "За 30 дней"), format!(">={month}")),
-            (tr!("This month", "В этом месяце"), this_month),
-            (tr!("This year", "В этом году"), year),
-            (tr!("Last year", "В прошлом году"), last_year),
-        ]
-        .into_iter()
-        .map(|(label, value)| (label.to_string(), format!("{key}:{value}")))
-        .collect();
-        let current = query::term_of(text, slot).map(str::to_string);
-        let chosen = presets.iter().find(|(_, t)| query::has(text, t)).map(|(l, _)| l.clone());
-        let title = match (&current, taken) {
-            (None, _) => tr!("Date", "Дата"),
-            (Some(_), true) => tr!("Taken", "Снято"),
-            (Some(_), false) => tr!("Modified", "Изменено"),
-        };
-        let response = menu_button(ui, title, chosen.or(current.clone()).as_deref());
-        egui::Popup::menu(&response).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-            ui.horizontal(|ui| {
-                for (kind, label) in [(true, tr!("Taken", "Съёмки")), (false, tr!("Modified", "Изменения"))] {
-                    if ui.selectable_label(taken == kind, label).clicked() && taken != kind {
-                        self.filter_date_taken = kind;
-                        *text = query::rekey(text, slot, if kind { "taken" } else { "date" });
-                    }
-                }
-            })
-            .response
-            .on_hover_text(tr!(
-                "The date taken (a photo without one counts by its date modified), or the date modified",
-                "Дата съёмки (снимок без неё считается по дате изменения) или дата изменения"
-            ));
-            ui.separator();
-            if ui.selectable_label(current.is_none(), tr!("Any", "Не важно")).clicked() {
-                *text = query::clear(text, slot);
-                ui.close();
-            }
-            for (label, term) in &presets {
-                let on = query::has(text, term);
-                if ui.selectable_label(on, label).on_hover_text(term.as_str()).clicked() {
-                    if !on {
-                        *text = query::toggle(text, term);
-                    }
-                    ui.close();
-                }
-            }
-        });
+        let terms = |list: &[(&str, &str)]| list.iter().map(|(l, t)| (l.to_string(), t.to_string())).collect::<Vec<_>>();
+        let rows: [(&str, Vec<(String, String)>); 7] = [
+            (
+                tr!("Type", "Тип"),
+                ["JPG", "PNG", "HEIC", "AVIF", "WebP", "GIF", "RAW"].iter().map(|t| (t.to_string(), format!("type:{}", t.to_lowercase()))).collect(),
+            ),
+            (
+                tr!("Size", "Размер"),
+                terms(&[
+                    (tr!("<500 KB", "<500 КБ"), "<500kb"),
+                    (tr!(">1 MB", ">1 МБ"), ">1mb"),
+                    (tr!(">5 MB", ">5 МБ"), ">5mb"),
+                    (tr!(">20 MB", ">20 МБ"), ">20mb"),
+                ]),
+            ),
+            (
+                tr!("Shape", "Форма"),
+                terms(&[
+                    (tr!("Portrait", "Книжная"), "portrait"),
+                    (tr!("Landscape", "Альбомная"), "landscape"),
+                    (tr!("Square", "Квадрат"), "square"),
+                ]),
+            ),
+            (
+                tr!("Pixels", "Пиксели"),
+                terms(&[(tr!("<1 MP", "<1 Мп"), "mp:<1"), (tr!("≥2 MP", "≥2 Мп"), "mp:>=2"), (tr!("≥12 MP", "≥12 Мп"), "mp:>=12"), (tr!("≥24 MP", "≥24 Мп"), "mp:>=24")]),
+            ),
+            (
+                tr!("Taken", "Снято"),
+                vec![
+                    (tr!("this month", "в этом месяце").into(), format!("taken:{this_month}")),
+                    (tr!("this year", "в этом году").into(), format!("taken:{year}")),
+                    (tr!("last year", "в прошлом году").into(), format!("taken:{last_year}")),
+                ],
+            ),
+            (
+                tr!("Modified", "Изменено"),
+                vec![
+                    (tr!("today", "сегодня").into(), format!("date:{today}")),
+                    (tr!("7 days", "за 7 дней").into(), format!("date:>={week}")),
+                    (tr!("30 days", "за 30 дней").into(), format!("date:>={month}")),
+                ],
+            ),
+            (
+                tr!("Rating", "Оценка"),
+                (1..=5u32)
+                    .map(|n| (format!("{n}★"), format!("rating:>={n}")))
+                    .chain([(tr!("none", "нет").to_string(), "rating:0".to_string())])
+                    .collect(),
+            ),
+        ];
+        let mut toggled = None;
+        let shown = egui::Area::new(egui::Id::new("gallery_filter_chips"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(field.left_bottom() + vec2(0.0, 4.0))
+            .show(ui.ctx(), |ui| {
+                egui::Frame::popup(ui.style()).inner_margin(Margin::symmetric(8, 6)).show(ui, |ui| {
+                    ui.spacing_mut().button_padding = vec2(5.0, 1.0);
+                    egui::Grid::new("gallery_filter_chips_rows").num_columns(2).spacing(vec2(8.0, 3.0)).show(ui, |ui| {
+                        for (kind, chips) in &rows {
+                            ui.label(RichText::new(*kind).size(12.0).color(TEXT_WEAK));
+                            ui.horizontal(|ui| {
+                                ui.spacing_mut().item_spacing.x = 3.0;
+                                for (label, term) in chips {
+                                    let on = query::has(&self.name_filter, term);
+                                    let chip = egui::Button::selectable(on, RichText::new(label).size(12.0)).corner_radius(8.0);
+                                    let tip = if term.starts_with("rating:>=") {
+                                        tr!(format!("{label} or more: {term}"), format!("{label} и больше: {term}"))
+                                    } else {
+                                        term.clone()
+                                    };
+                                    if ui.add(chip).on_hover_text(tip).clicked() {
+                                        toggled = Some(query::toggle(&self.name_filter, term));
+                                    }
+                                }
+                            });
+                            ui.end_row();
+                        }
+                    });
+                });
+            });
+        self.filter_chips_rect = Some((shown.response.rect, ui.ctx().cumulative_frame_nr()));
+        toggled
     }
 
     /// The cells of the visible rows, and the thumbnails to make: those of
@@ -1694,80 +1652,6 @@ fn bar_separator(ui: &mut Ui) {
     let (rect, _) = ui.allocate_exact_size(vec2(1.0, 18.0), Sense::hover());
     ui.painter().vline(rect.center().x, rect.y_range(), egui::Stroke::new(1.0, BAR_SEPARATOR));
 }
-/// A button of the filter's bar: the kind of term, the choice in effect
-/// after a colon (accented then), and a triangle for its menu.
-fn menu_button(ui: &mut Ui, title: &str, value: Option<&str>) -> Response {
-    let text = match value {
-        Some(v) => format!("{title}: {v}"),
-        None => title.to_string(),
-    };
-    let active = value.is_some();
-    let response = ui.add(egui::Button::new(RichText::new(format!("{text}    ")).size(12.5)).selected(active).corner_radius(4.0));
-    let colour = ui.style().interact_selectable(&response, active).text_color();
-    let c = pos2(response.rect.right() - 10.0, response.rect.center().y);
-    ui.painter().add(egui::Shape::convex_polygon(
-        vec![c + vec2(-3.5, -1.8), c + vec2(3.5, -1.8), c + vec2(0.0, 2.2)],
-        colour,
-        egui::Stroke::NONE,
-    ));
-    response
-}
-
-/// A menu of one kind of term: Any (the filter without one) and
-/// `presets` (label, term), one of which takes the place of the filter's
-/// term of that kind (`query::toggle`); a term written by hand is named
-/// on the button as it is.
-fn choice_menu(ui: &mut Ui, title: &str, slot: Slot, presets: &[(String, String)], text: &mut String) {
-    let current = query::term_of(text, slot).map(str::to_string);
-    let chosen = presets.iter().find(|(_, t)| query::has(text, t)).map(|(l, _)| l.clone());
-    let response = menu_button(ui, title, chosen.or(current.clone()).as_deref());
-    egui::Popup::menu(&response).show(|ui| {
-        if ui.selectable_label(current.is_none(), tr!("Any", "Не важно")).clicked() {
-            *text = query::clear(text, slot);
-        }
-        for (label, term) in presets {
-            let on = query::has(text, term);
-            if ui.selectable_label(on, label).on_hover_text(term.as_str()).clicked() && !on {
-                *text = query::toggle(text, term);
-            }
-        }
-    });
-}
-
-/// The types' menu: several may be ticked (`type:jpg,png`), so it stays
-/// open until a click outside it.
-fn type_menu(ui: &mut Ui, text: &mut String) {
-    const TYPES: [(&str, &str); 11] = [
-        ("JPEG", "jpg"),
-        ("PNG", "png"),
-        ("HEIC", "heic"),
-        ("AVIF", "avif"),
-        ("WebP", "webp"),
-        ("GIF", "gif"),
-        ("TIFF", "tif"),
-        ("BMP", "bmp"),
-        ("RAW", "raw"),
-        ("JPEG XL", "jxl"),
-        ("SVG", "svg"),
-    ];
-    let value = query::types_of(text);
-    let response = menu_button(ui, tr!("Type", "Тип"), value.as_deref());
-    egui::Popup::menu(&response).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-        if ui.selectable_label(value.is_none(), tr!("Any", "Не важно")).clicked() {
-            *text = query::clear(text, Slot::Type);
-            ui.close();
-        }
-        ui.separator();
-        for (label, ext) in TYPES {
-            let term = format!("type:{ext}");
-            let mut on = query::has(text, &term);
-            if ui.checkbox(&mut on, label).changed() {
-                *text = query::toggle(text, &term);
-            }
-        }
-    });
-}
-
 /// The filter's syntax, for the ⓘ beside its field, with the words it
 /// does not understand first.
 fn filter_syntax(ui: &mut Ui, unknown: &[String]) {
@@ -1800,8 +1684,8 @@ fn filter_syntax(ui: &mut Ui, unknown: &[String]) {
     ui.add(
         egui::Label::new(
             RichText::new(tr!(
-                "Every term must hold. Dates: 2024, 2024-05, 2024-05-17 or 17.05.2024; >, >=, <, <= and a..b. The menus under the bar put the common terms in.",
-                "Должны выполняться все условия. Даты: 2024, 2024-05, 2024-05-17 или 17.05.2024; >, >=, <, <= и a..b. Ключи можно писать и по-русски: тип:, размер:, дата:, снят:, создан:, ширина:, высота:, мп:, рейтинг:. Частые условия вставляют меню под панелью."
+                "Every term must hold. Dates: 2024, 2024-05, 2024-05-17 or 17.05.2024; >, >=, <, <= and a..b. The terms under the field put the common ones in.",
+                "Должны выполняться все условия. Даты: 2024, 2024-05, 2024-05-17 или 17.05.2024; >, >=, <, <= и a..b. Ключи можно писать и по-русски: тип:, размер:, дата:, снят:, создан:, ширина:, высота:, мп:, рейтинг:. Частые условия вставляются кнопками под полем."
             ))
             .small()
             .color(TEXT_WEAK),
