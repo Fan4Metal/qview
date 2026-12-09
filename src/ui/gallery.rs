@@ -57,6 +57,11 @@ const FILTER_WIDTH: f32 = 170.0;
 /// The filter's text with words it does not understand, and those words
 /// under it.
 const FILTER_UNKNOWN: Color32 = Color32::from_rgb(0xff, 0x8a, 0x80);
+/// The plate under the syntax's examples and their letters.
+const CODE_BG: Color32 = Color32::from_rgb(0x38, 0x38, 0x38);
+const CODE_TEXT: Color32 = Color32::from_rgb(0xe8, 0xd2, 0x9c);
+/// The syntax's width in points, its notes wrapped to it.
+const SYNTAX_WIDTH: f32 = 440.0;
 /// Width of the list of what is listed.
 const LISTING_WIDTH: f32 = 190.0;
 
@@ -1652,51 +1657,84 @@ fn bar_separator(ui: &mut Ui) {
     let (rect, _) = ui.allocate_exact_size(vec2(1.0, 18.0), Sense::hover());
     ui.painter().vline(rect.center().x, rect.y_range(), egui::Stroke::new(1.0, BAR_SEPARATOR));
 }
-/// The filter's syntax, for the ⓘ beside its field, with the words it
-/// does not understand first.
+
+/// The filter's syntax, for the ⓘ beside its field: a title and the
+/// rule, a row per kind of term with its examples as code, then how dates
+/// and comparisons are written; the words it does not understand first.
 fn filter_syntax(ui: &mut Ui, unknown: &[String]) {
-    let rows: [(&str, String); 9] = [
-        ("beach *.png", tr!("the name holds the words; a mask with * and ?", "в имени есть слова; маска с * и ?").into()),
-        ("-copy  -type:gif", tr!("not: before any term", "не: перед любым условием").into()),
-        ("type:jpg,png  type:raw", tr!("file type", "тип файла").into()),
-        (">5mb  <200kb  size:1mb..5mb", tr!("file size", "размер файла").into()),
-        ("date:2024-05  date:>=17.05.2024", tr!("date modified", "дата изменения").into()),
-        ("taken:2023  created:2024..", tr!("date taken (else modified), created", "дата съёмки (иначе изменения), создания").into()),
-        ("portrait  landscape  square", tr!("orientation", "ориентация").into()),
-        ("width:>=1920  height:<1000  mp:>12", tr!("width, height, megapixels", "ширина, высота, мегапиксели").into()),
-        ("rating:>=3", tr!("Windows' rating in stars", "оценка Windows в звёздах").into()),
-    ];
-    ui.spacing_mut().item_spacing.y = 4.0;
+    ui.set_max_width(SYNTAX_WIDTH);
+    ui.spacing_mut().item_spacing.y = 5.0;
     if !unknown.is_empty() {
-        let words = unknown.join("  ");
-        ui.label(RichText::new(tr!(format!("Not understood, left out: {words}"), format!("Не понято, пропущено: {words}"))).color(FILTER_UNKNOWN));
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
+            ui.label(RichText::new(tr!("Not understood, left out:", "Не понято, пропущено:")).color(FILTER_UNKNOWN));
+            for word in unknown {
+                code(ui, word, FILTER_UNKNOWN);
+            }
+        });
         ui.separator();
     }
-    let grid = egui::Grid::new("gallery_filter_syntax").num_columns(2).spacing(vec2(14.0, 4.0)).show(ui, |ui| {
-        for (example, meaning) in &rows {
-            ui.label(RichText::new(*example).monospace().color(TEXT));
-            ui.label(RichText::new(meaning).color(TEXT_WEAK));
+    ui.label(RichText::new(tr!("Filter syntax", "Синтаксис фильтра")).strong().color(TEXT));
+    ui.label(
+        RichText::new(tr!(
+            "Every term must hold; - before one turns it round.",
+            "Должны выполняться все условия; - перед условием обращает его."
+        ))
+        .size(12.0)
+        .color(TEXT_WEAK),
+    );
+    ui.add_space(2.0);
+    let rows: [(&str, &[&str], Option<&str>); 10] = [
+        (tr!("Name", "Имя"), &["beach", "*.png", "IMG_20??*"], None),
+        (tr!("Type", "Тип"), &["type:jpg,png", "type:raw"], None),
+        (tr!("Size", "Размер"), &[">5mb", "<200kb", "size:1mb..5mb"], None),
+        (tr!("Modified", "Изменено"), &["date:2024-05", "date:>=17.05.2024"], None),
+        (tr!("Taken", "Снято"), &["taken:2023"], Some(tr!("else modified", "иначе дата изменения"))),
+        (tr!("Created", "Создано"), &["created:2024.."], None),
+        (tr!("Shape", "Форма"), &["portrait", "landscape", "square"], None),
+        (tr!("Pixels", "Пиксели"), &["width:>=1920", "height:<1000", "mp:>12"], None),
+        (tr!("Rating", "Оценка"), &["rating:>=3", "rating:0"], Some(tr!("0: none", "0 — без оценки"))),
+        (tr!("Not", "Кроме"), &["-copy", "-type:gif"], None),
+    ];
+    egui::Grid::new("gallery_filter_syntax").num_columns(2).spacing(vec2(12.0, 5.0)).show(ui, |ui| {
+        for (kind, examples, note) in rows {
+            ui.label(RichText::new(kind).color(TEXT_WEAK));
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                for example in examples {
+                    code(ui, example, CODE_TEXT);
+                }
+                if let Some(note) = note {
+                    ui.label(RichText::new(note).size(12.0).color(TEXT_WEAK));
+                }
+            });
             ui.end_row();
         }
     });
-    ui.add_space(2.0);
-    ui.set_max_width(grid.response.rect.width());
-    ui.add(
-        egui::Label::new(
-            RichText::new(tr!(
-                "Every term must hold. Dates: 2024, 2024-05, 2024-05-17 or 17.05.2024; >, >=, <, <= and a..b. The terms under the field put the common ones in.",
-                "Должны выполняться все условия. Даты: 2024, 2024-05, 2024-05-17 или 17.05.2024; >, >=, <, <= и a..b. Ключи можно писать и по-русски: тип:, размер:, дата:, снят:, создан:, ширина:, высота:, мп:, рейтинг:. Частые условия вставляются кнопками под полем."
-            ))
-            .small()
-            .color(TEXT_WEAK),
-        )
-        .wrap(),
+    ui.separator();
+    let note = |ui: &mut Ui, text: &str| {
+        ui.add(egui::Label::new(RichText::new(text).size(12.0).color(TEXT_WEAK)).wrap());
+    };
+    note(
+        ui,
+        tr!(
+            "Dates: 2024, 2024-05, 2024-05-17 or 17.05.2024; a year or a month means all its days.",
+            "Даты: 2024, 2024-05, 2024-05-17 или 17.05.2024; год или месяц — все его дни."
+        ),
     );
+    note(ui, tr!("Comparisons: > >= < <=, a range a..b, an end may be left out.", "Сравнения: > >= < <=, диапазон a..b, любой конец можно опустить."));
+    if crate::i18n::lang() == crate::i18n::Lang::Ru {
+        note(ui, "Ключи можно писать и по-русски: тип: размер: дата: снят: создан: ширина: высота: мп: рейтинг:");
+    }
 }
 
+/// A piece of the filter's syntax, as code on a darker plate.
+fn code(ui: &mut Ui, text: &str, colour: Color32) {
+    egui::Frame::new().fill(CODE_BG).corner_radius(3.0).inner_margin(Margin::symmetric(4, 1)).show(ui, |ui| {
+        ui.label(RichText::new(text).monospace().size(12.0).color(colour));
+    });
+}
 
-/// A square `side` points wide beside the slider: small thumbnails on its
-/// left, large on its right.
 /// The filter's button: a magnifying glass, drawn like the bar's other
 /// icons.
 fn magnifier(ui: &mut Ui) -> Response {
