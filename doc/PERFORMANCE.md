@@ -167,6 +167,21 @@ Measured with `svg_file` on a 2560x1440 screen: the classic tiger (513x525, 99 K
 - The system fonts (398 here) are loaded once, in ~19 ms, and only for a drawing that has text; the size read for the gallery parses without them.
 - resvg (with text, SVGZ and embedded raster images) and the SVG file type's icon added ~1.5 MB to the exe (13.39 to 14.93 MB).
 
+### JPEG XL
+
+Two pure Rust decoders were measured on a 24 MP photo (6000x4000, Sony) made into four files by libjxl 0.13 (through imagecodecs), each decoder in an exe of its own (in one exe, jxl-oxide's rayon threads slowed jxl-rs: the recompressed JPEG took 188 ms instead of 67), 8-bit output, the best of four runs; libjxl itself for reference:
+
+| File | Size | jxl-rs, 1 thread | jxl-rs, 8 threads | jxl-oxide, 1 thread | jxl-oxide, 8 threads | libjxl, 8 threads |
+|---|---|---|---|---|---|---|
+| Lossy (distance 1) | 4.5 MB | 403 ms | 81 ms | 1121 ms | 584 ms | 84 ms |
+| Recompressed JPEG | 8.7 MB | 323 ms | 67 ms | 1633 ms | 1083 ms | 66 ms |
+| Lossy, with alpha | 4.5 MB | 530 ms | 100 ms | 2498 ms | 1338 ms | 115 ms |
+| Lossless | 25 MB | 2821 ms | 754 ms | 4347 ms | 1698 ms | 300 ms |
+
+- **jxl-rs** (the `jxl` crate, the decoder of Chrome and Firefox) was taken: as fast as libjxl except without loss, where it is 2.5 times slower; its output and jxl-oxide's differ by a level at most. It gives premultiplied BGRA itself, runs on threads the caller hands it (`jxl::Threads`, scoped threads taking pieces in turn, the calling thread among them), and gives the profile of its output as ICC, which `colour` takes.
+- In qview (`jxl_timings`, `QVIEW_BENCH_FILE`): decoding 78 ms (lossy), 58 (recompressed JPEG), 105 (alpha), 250 (lossless); the loader's whole work with the mip levels 99, 93, 152 and 298 ms. The header alone (size, orientation, profile) ~0.2 ms, read from the first kilobytes, for the gallery and the information panel.
+- The exe grew by 2.25 MB (16.18 to 18.43 MB) with the SSE4.2 and AVX code only; the AVX-512 code would add 0.35 MB and was no faster here (the i7-13700KF has none). jxl-oxide would have added 1.7 MB.
+
 ## Texture upload
 
 | Method | UI thread time per 15 MP photo |

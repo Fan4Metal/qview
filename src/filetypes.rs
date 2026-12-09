@@ -231,6 +231,18 @@ pub const FILE_TYPES: &[FileType] = &[
         ink: [0x40, 0x20, 0x00],
         kind: Kind::Image,
     },
+    // After SVG for the same reason.
+    FileType {
+        id: "jxl",
+        label: "JXL",
+        extensions: &["jxl"],
+        name_en: "JPEG XL Image",
+        name_ru: "Изображение JPEG XL",
+        // lime, dark letters
+        band: [0x60, 0xd0, 0x30],
+        ink: [0x10, 0x30, 0x10],
+        kind: Kind::Image,
+    },
 ];
 
 /// Resource ID of the icon of `FILE_TYPES[i]` in the executable (the app

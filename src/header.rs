@@ -75,8 +75,16 @@ pub fn orientation(path: &Path) -> Orientation {
 
 fn with_orientation<R: Read + Seek>(file: R) -> Option<(Size, Orientation)> {
     let mut file = BufReader::with_capacity(16 * 1024, file);
-    if file.fill_buf().ok()?.starts_with(&[0xff, 0xd8]) {
+    let head = file.fill_buf().ok()?;
+    if head.starts_with(&[0xff, 0xd8]) {
         return jpeg(&mut file);
+    }
+    // Its orientation is in the codestream's header, not in EXIF.
+    if crate::jxl::is_jxl(head) {
+        let header = crate::jxl::header(file)?;
+        let orientation = Orientation::from_exif(header.orientation).unwrap_or(Orientation::NoTransforms);
+        let size = Size { width: header.width, height: header.height, turned: turns(orientation) };
+        return (size.width > 0 && size.height > 0).then_some((size, orientation));
     }
     file.seek(SeekFrom::Start(0)).ok()?;
     let mut decoder = image::ImageReader::new(file).with_guessed_format().ok()?.into_decoder().ok()?;

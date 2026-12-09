@@ -279,6 +279,15 @@ pub fn decode(path: &Path, max_side: usize, count: bool) -> Result<(Pixels, Meta
             return Ok((pixels, meta));
         }
     }
+    // Premultiplied BGRA from the decoder itself; one misnamed goes
+    // through `read_image_icc`, which tells it by its content.
+    if crate::jxl::takes(path) {
+        let bytes = crate::archive::read(path).map_err(|e| e.to_string())?;
+        if crate::jxl::is_jxl(&bytes) {
+            let (img, meta, icc) = read_jxl(path, &bytes, true)?;
+            return Ok(from_wic(img, meta, icc));
+        }
+    }
     let wic = crate::wic::takes(path);
     let jpeg = !wic && is_jpeg_file(path);
     if wic || jpeg {
@@ -468,6 +477,9 @@ fn read_image_icc(path: &Path) -> Result<WithIcc, String> {
     if crate::svg::is_svg(path, &bytes) {
         return svg_image(path, &bytes, |_, _| 1.0).map(|(img, meta)| (img, meta, None));
     }
+    if crate::jxl::is_jxl(&bytes) {
+        return read_jxl(path, &bytes, false);
+    }
     let modified = crate::archive::metadata(path).map_or(0, |(_, m)| m);
     let mut reader = ImageReader::new(Cursor::new(&bytes[..])).with_guessed_format().map_err(|e| e.to_string())?;
     if reader.format().is_none()
@@ -504,6 +516,30 @@ fn read_image_icc(path: &Path) -> Result<WithIcc, String> {
         decode_ms: 0.0,
     };
     Ok((img, meta, icc))
+}
+
+/// The JPEG XL `bytes` read from `path` (`jxl`), upright: premultiplied
+/// BGRA with `bgra` (in an RGBA image only by name), otherwise RGBA; with
+/// the profile of its pixels.
+fn read_jxl(path: &Path, bytes: &[u8], bgra: bool) -> Result<WithIcc, String> {
+    let jxl = crate::jxl::decode(bytes, bgra)?;
+    if jxl.width == 0 || jxl.height == 0 {
+        return Err(format!("the image is {}x{} pixels", jxl.width, jxl.height));
+    }
+    let meta = Meta {
+        width: jxl.width,
+        height: jxl.height,
+        bits: jxl.bits,
+        alpha: Some(jxl.alpha),
+        format: "JPEG XL",
+        file_size: bytes.len() as u64,
+        modified: crate::archive::metadata(path).map_or(0, |(_, m)| m),
+        animated: false,
+        histogram: None,
+        decode_ms: 0.0,
+    };
+    let buffer = image::RgbaImage::from_raw(jxl.width, jxl.height, jxl.pixels).ok_or("bad image size")?;
+    Ok((DynamicImage::ImageRgba8(buffer), meta, jxl.icc))
 }
 
 pub fn to_pixels(img: DynamicImage) -> Pixels {
@@ -870,6 +906,23 @@ mod tests {
         let (pixels, meta) = decode(&jpeg, 16384, false).unwrap();
         assert_eq!((meta.format, meta.bits), ("JPEG", 24));
         assert_eq!((pixels.width, pixels.height), (8, 8));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn jpeg_xl_is_read_also_when_misnamed() {
+        let dir = temp_dir("jxl");
+        for name in ["a.jxl", "misnamed.png"] {
+            let path = dir.join(name);
+            std::fs::write(&path, include_bytes!("../testdata/jxl/rgba.jxl")).unwrap();
+            let (pixels, meta) = decode(&path, 16384, false).unwrap();
+            assert_eq!((pixels.width, pixels.height, pixels.levels.len()), (16, 12, 5), "{name}");
+            assert_eq!((meta.width, meta.height, meta.bits, meta.alpha, meta.format), (16, 12, 32, Some(true), "JPEG XL"));
+            // Straight RGBA, as written: r 16x, g 20y, b 8(x + y), a 255 - 12x.
+            let (img, _) = read(&path).unwrap();
+            assert_eq!(img.into_rgba8().get_pixel(3, 2).0, [48, 40, 40, 219], "{name}");
+            assert_eq!(crate::header::read(&path).map(crate::header::Size::upright), Some((16, 12)), "{name}");
+        }
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

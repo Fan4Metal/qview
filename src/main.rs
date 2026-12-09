@@ -29,6 +29,7 @@ mod icon;
 mod info;
 mod input;
 mod instance;
+mod jxl;
 mod keymap;
 mod loader;
 mod pdf;

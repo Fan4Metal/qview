@@ -288,9 +288,12 @@ fn found_in<S: At + ?Sized>(src: &S, image: impl FnOnce() -> Option<Raw>, heif: 
 }
 
 /// What the `image` crate's decoder of `reader` finds: PNG's and WebP's
-/// chunks.
-fn from_image<R: std::io::BufRead + std::io::Seek>(reader: R) -> Option<Raw> {
+/// chunks; or, for a JPEG XL, its `Exif` box and its header's profile.
+fn from_image<R: std::io::BufRead + std::io::Seek>(mut reader: R) -> Option<Raw> {
     use image::ImageDecoder;
+    if crate::jxl::is_jxl(reader.fill_buf().ok()?) {
+        return Some(crate::jxl::metadata(reader));
+    }
     let mut decoder = image::ImageReader::new(reader).with_guessed_format().ok()?.into_decoder().ok()?;
     Some((decoder.exif_metadata().ok().flatten(), decoder.icc_profile().ok().flatten()))
 }

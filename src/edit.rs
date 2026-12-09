@@ -577,6 +577,14 @@ pub(crate) fn decode(src: &Path, bytes: &[u8]) -> Result<Decoded, String> {
         let img = image::RgbaImage::from_raw(svg.width, svg.height, rgba).ok_or("bad image size")?;
         return Ok(Decoded { img: DynamicImage::ImageRgba8(img), icc: None, exif: None });
     }
+    // Upright already, in the colours of `icc` (XYB is decoded to sRGB);
+    // 8 bits a channel, even from a file of more.
+    if crate::jxl::is_jxl(bytes) {
+        let jxl = crate::jxl::decode(bytes, false)?;
+        let img = image::RgbaImage::from_raw(jxl.width, jxl.height, jxl.pixels).ok_or("bad image size")?;
+        let exif = crate::jxl::exif(&mut Cursor::new(bytes));
+        return Ok(Decoded { img: DynamicImage::ImageRgba8(img), icc: jxl.icc, exif });
+    }
     let first = match (!crate::wic::takes(src)).then(|| decode_image(src, bytes)) {
         Some(Ok(decoded)) => return Ok(decoded),
         Some(Err(e)) => Some(e),

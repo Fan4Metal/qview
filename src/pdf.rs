@@ -286,11 +286,15 @@ fn decoded(path: &Path, bytes: &[u8], dpi: (f64, f64)) -> Result<Image, String> 
 }
 
 /// The image in `path` was compressed with loss: a JPEG, a lossy WebP, an
-/// AVIF, or what Windows' codecs or libheif read (HEIC, RAW, JPEG XR).
+/// AVIF, a JPEG XL coded in XYB or recompressed from a JPEG, or what
+/// Windows' codecs or libheif read (HEIC, RAW, JPEG XR).
 fn lossy(path: &Path, bytes: &[u8]) -> bool {
     use image::ImageFormat;
     if crate::wic::takes(path) || crate::heif::takes(path) {
         return true;
+    }
+    if crate::jxl::is_jxl(bytes) {
+        return crate::jxl::lossy(bytes);
     }
     match image::guess_format(bytes) {
         Ok(ImageFormat::Jpeg | ImageFormat::Avif) => true,

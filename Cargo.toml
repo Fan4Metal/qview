@@ -34,6 +34,10 @@ flate2 = { version = "1.1", default-features = false, features = ["rust_backend"
 # Colour management (src/colour.rs): Firefox's; v4 profiles (Apple's
 # Display P3) read, CMYK not wanted.
 qcms = { version = "0.3.0", default-features = false, features = ["iccv4-enabled"] }
+# JPEG XL (src/jxl.rs): jxl-rs, Chrome's and Firefox's decoder. SSE4.2 and
+# AVX code only: AVX-512 added 0.35 MB and was no faster on the test
+# machine (which has none).
+jxl = { version = "0.8.0", default-features = false, features = ["sse42", "avx"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = [
