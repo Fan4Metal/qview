@@ -470,6 +470,18 @@ fn read_wic_icc(path: &Path, bgra: bool, within: Option<u32>) -> Result<WithIcc,
 /// Read and decode `path` (a file, or an image in an archive) with the
 /// `image` crate, upright, with its ICC profile.
 fn read_image_icc(path: &Path) -> Result<WithIcc, String> {
+    // Only what the composite needs: the layers before it may be most of
+    // the file.
+    if crate::psd::takes(path)
+        && !crate::archive::inside(path)
+        && let Ok(mut file) = std::fs::File::open(path)
+    {
+        let mut head = [0u8; 26];
+        if std::io::Read::read_exact(&mut file, &mut head).is_ok() && crate::psd::is_psd(&head) {
+            let file_size = file.metadata().map_or(0, |m| m.len());
+            return read_psd(path, std::io::BufReader::with_capacity(1 << 16, file), file_size);
+        }
+    }
     // One read of the whole file is faster than buffered reads through
     // the decoder.
     let bytes = crate::archive::read(path).map_err(|e| e.to_string())?;
@@ -479,6 +491,9 @@ fn read_image_icc(path: &Path) -> Result<WithIcc, String> {
     }
     if crate::jxl::is_jxl(&bytes) {
         return read_jxl(path, &bytes, false);
+    }
+    if crate::psd::is_psd(&bytes) {
+        return read_psd(path, Cursor::new(&bytes[..]), bytes.len() as u64);
     }
     let modified = crate::archive::metadata(path).map_or(0, |(_, m)| m);
     let mut reader = ImageReader::new(Cursor::new(&bytes[..])).with_guessed_format().map_err(|e| e.to_string())?;
@@ -540,6 +555,27 @@ fn read_jxl(path: &Path, bytes: &[u8], bgra: bool) -> Result<WithIcc, String> {
     };
     let buffer = image::RgbaImage::from_raw(jxl.width, jxl.height, jxl.pixels).ok_or("bad image size")?;
     Ok((DynamicImage::ImageRgba8(buffer), meta, jxl.icc))
+}
+
+/// The composite image of the Photoshop document `r` read from `path`
+/// (`psd`), of `file_size` bytes: straight RGBA, with the profile of an
+/// RGB document.
+fn read_psd<R: std::io::Read + std::io::Seek>(path: &Path, r: R, file_size: u64) -> Result<WithIcc, String> {
+    let psd = crate::psd::decode(r)?;
+    let meta = Meta {
+        width: psd.width,
+        height: psd.height,
+        bits: psd.bits,
+        alpha: Some(psd.alpha),
+        format: psd.format,
+        file_size,
+        modified: crate::archive::metadata(path).map_or(0, |(_, m)| m),
+        animated: false,
+        histogram: None,
+        decode_ms: 0.0,
+    };
+    let buffer = image::RgbaImage::from_raw(psd.width, psd.height, psd.pixels).ok_or("bad image size")?;
+    Ok((DynamicImage::ImageRgba8(buffer), meta, psd.icc))
 }
 
 pub fn to_pixels(img: DynamicImage) -> Pixels {
@@ -922,6 +958,31 @@ mod tests {
             let (img, _) = read(&path).unwrap();
             assert_eq!(img.into_rgba8().get_pixel(3, 2).0, [48, 40, 40, 219], "{name}");
             assert_eq!(crate::header::read(&path).map(crate::header::Size::upright), Some((16, 12)), "{name}");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn photoshop_documents_are_read_also_when_misnamed() {
+        use crate::psd::tests::{Doc, res};
+        let dir = temp_dir("psd");
+        // Red at half opacity over white; 300 pixels per inch.
+        let planes = vec![vec![255; 6], vec![127; 6], vec![127; 6], vec![128; 6]];
+        let resources = res(1005, &[1, 0x2c, 0, 0, 0, 1, 0, 1, 1, 0x2c, 0, 0, 0, 1, 0, 1]);
+        let doc = Doc { width: 3, height: 2, planes, compression: 1, layers: -1, resources, ..Doc::default() };
+        for name in ["a.psd", "misnamed.png"] {
+            let path = dir.join(name);
+            std::fs::write(&path, doc.bytes()).unwrap();
+            let (pixels, meta) = decode(&path, 16384, false).unwrap();
+            assert_eq!((pixels.width, pixels.height), (3, 2), "{name}");
+            // Premultiplied BGRA.
+            assert_eq!(&pixels.levels[0][..4], &[0, 0, 128, 128], "{name}");
+            assert_eq!((meta.bits, meta.alpha, meta.format), (32, Some(true), "PSD"), "{name}");
+            assert_eq!(meta.file_size, std::fs::metadata(&path).unwrap().len());
+            assert_eq!(crate::header::read(&path).map(crate::header::Size::upright), Some((3, 2)), "{name}");
+            assert_eq!(crate::info::read(&path).dpi, Some((300.0, 300.0)), "{name}");
+            let decoded = crate::edit::decode(&path, &std::fs::read(&path).unwrap()).unwrap();
+            assert_eq!(decoded.img.into_rgba8().get_pixel(2, 1).0, [255, 0, 0, 128], "{name}");
         }
         std::fs::remove_dir_all(&dir).unwrap();
     }

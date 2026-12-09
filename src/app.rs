@@ -5122,9 +5122,11 @@ impl App {
     }
 
     /// The format `path` is saved in by default: its own if it can be saved
-    /// in it, otherwise JPEG, PNG for a drawing.
+    /// in it, otherwise JPEG, PNG for a drawing or a Photoshop document
+    /// (kept without loss, often with transparency).
     fn save_format(path: &Path) -> edit::Format {
-        Self::own_format(path).unwrap_or(if crate::svg::takes(path) { edit::Format::Png } else { edit::Format::Jpeg })
+        let png = crate::svg::takes(path) || crate::psd::takes(path);
+        Self::own_format(path).unwrap_or(if png { edit::Format::Png } else { edit::Format::Jpeg })
     }
 
     /// `path`'s own format, if it can be saved in it: an image in an archive

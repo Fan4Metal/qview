@@ -243,6 +243,18 @@ pub const FILE_TYPES: &[FileType] = &[
         ink: [0x10, 0x30, 0x10],
         kind: Kind::Image,
     },
+    // After JPEG XL for the same reason.
+    FileType {
+        id: "psd",
+        label: "PSD",
+        extensions: &["psd", "psb"],
+        name_en: "Photoshop Document",
+        name_ru: "Документ Photoshop",
+        // Photoshop's blue, dark letters
+        band: [0x31, 0xa8, 0xff],
+        ink: [0x00, 0x1e, 0x36],
+        kind: Kind::Image,
+    },
 ];
 
 /// Resource ID of the icon of `FILE_TYPES[i]` in the executable (the app

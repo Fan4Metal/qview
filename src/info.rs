@@ -174,10 +174,15 @@ pub fn read(path: &Path) -> Info {
     Info { file_size, modified, created, size, exif, profile, dpi, jpeg, animation }
 }
 
-/// A JPEG's JFIF density and its coding, or a PNG's pHYs density, read
-/// from the segments or chunks before the image data.
+/// A JPEG's JFIF density and its coding, a PNG's pHYs density or a
+/// Photoshop document's resolution, read from the segments, chunks or
+/// resources before the image data.
 fn coding<S: At + ?Sized>(src: &S) -> (Option<(f64, f64)>, Option<JpegCoding>) {
     let Some(head) = src.at(0, 8) else { return (None, None) };
+    if head.starts_with(b"8BPS") {
+        let resources = crate::psd::resources_at(|at, len| src.at(at, len));
+        return (resources.as_deref().and_then(crate::psd::dpi), None);
+    }
     if head.starts_with(&[0xff, 0xd8]) {
         let (mut density, mut jpeg) = (None, None);
         for (marker, at, len) in segments(src) {
@@ -303,8 +308,13 @@ fn found_in<S: At + ?Sized>(src: &S, image: impl FnOnce() -> Option<Raw>, heif: 
 /// chunks; or, for a JPEG XL, its `Exif` box and its header's profile.
 fn from_image<R: std::io::BufRead + std::io::Seek>(mut reader: R) -> Option<Raw> {
     use image::ImageDecoder;
-    if crate::jxl::is_jxl(reader.fill_buf().ok()?) {
+    let head = reader.fill_buf().ok()?;
+    if crate::jxl::is_jxl(head) {
         return Some(crate::jxl::metadata(reader));
+    }
+    // Its image resources.
+    if crate::psd::is_psd(head) {
+        return Some(crate::psd::metadata(reader));
     }
     let mut decoder = image::ImageReader::new(reader).with_guessed_format().ok()?.into_decoder().ok()?;
     Some((decoder.exif_metadata().ok().flatten(), decoder.icc_profile().ok().flatten()))

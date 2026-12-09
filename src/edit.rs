@@ -585,6 +585,13 @@ pub(crate) fn decode(src: &Path, bytes: &[u8]) -> Result<Decoded, String> {
         let exif = crate::jxl::exif(&mut Cursor::new(bytes));
         return Ok(Decoded { img: DynamicImage::ImageRgba8(img), icc: jxl.icc, exif });
     }
+    // The composite, in the colours of an RGB document's profile.
+    if crate::psd::is_psd(bytes) {
+        let psd = crate::psd::decode(Cursor::new(bytes))?;
+        let img = image::RgbaImage::from_raw(psd.width, psd.height, psd.pixels).ok_or("bad image size")?;
+        let exif = crate::psd::metadata(Cursor::new(bytes)).0;
+        return Ok(Decoded { img: DynamicImage::ImageRgba8(img), icc: psd.icc, exif });
+    }
     let first = match (!crate::wic::takes(src)).then(|| decode_image(src, bytes)) {
         Some(Ok(decoded)) => return Ok(decoded),
         Some(Err(e)) => Some(e),

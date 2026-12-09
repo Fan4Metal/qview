@@ -198,6 +198,9 @@ pub fn make_storing(path: &Path, side: u32) -> Result<(Thumbnail, Option<crate::
         // Windows 10 has no codec for it; the thumbnail is made here and
         // cached either way.
         Err("jxl decodes it".into())
+    } else if crate::psd::takes(path) {
+        // Windows has no codec for it either.
+        Err("psd decodes it".into())
     } else {
         shell_thumbnail(path, side)
     };

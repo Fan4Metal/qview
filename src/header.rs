@@ -86,6 +86,10 @@ fn with_orientation<R: Read + Seek>(file: R) -> Option<(Size, Orientation)> {
         let size = Size { width: header.width, height: header.height, turned: turns(orientation) };
         return (size.width > 0 && size.height > 0).then_some((size, orientation));
     }
+    if crate::psd::is_psd(head) {
+        let (width, height) = crate::psd::size(head)?;
+        return Some((Size { width, height, turned: false }, Orientation::NoTransforms));
+    }
     file.seek(SeekFrom::Start(0)).ok()?;
     let mut decoder = image::ImageReader::new(file).with_guessed_format().ok()?.into_decoder().ok()?;
     let (width, height) = image::ImageDecoder::dimensions(&decoder);

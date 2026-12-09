@@ -34,6 +34,7 @@ mod keymap;
 mod loader;
 mod pdf;
 mod print;
+mod psd;
 mod query;
 mod rating;
 mod rename;
