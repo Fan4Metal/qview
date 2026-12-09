@@ -352,18 +352,6 @@ impl Tool {
             Tool::Text => "text",
         }
     }
-
-    pub fn key(self) -> &'static str {
-        match self {
-            Tool::Rect => "R",
-            Tool::Ellipse => "E",
-            Tool::Line => "L",
-            Tool::Arrow => "A",
-            Tool::Pen => "D",
-            Tool::Pixelate => "P",
-            Tool::Text => "T",
-        }
-    }
 }
 
 /// A mark's place on the image, in its pixels.

@@ -146,6 +146,8 @@ const BY_FOLDER_KEY: &str = "by_folder";
 /// The editor chosen last (see `editors`): its handler's name and how it is
 /// shown.
 const EDITOR_KEY: &str = "editor";
+/// The keys changed from their defaults (`keymap::Keymap::to_setting`).
+const KEYS_KEY: &str = "keys";
 const EDITOR_NAME_KEY: &str = "editor_name";
 /// The window's normal rectangle (`win::normal_rect`), as "left,top,right,bottom":
 /// eframe saves a maximized window with its maximized size, which it would
@@ -623,6 +625,10 @@ pub struct App {
     pub updates: crate::update::Updates,
     /// The page the settings window shows; kept while the program runs.
     pub settings_page: crate::ui::settings::Page,
+    /// The keys (`keymap`), published for `input::keys` and the labels.
+    pub keys: crate::keymap::Keymap,
+    /// The Keyboard shortcuts page's state.
+    pub key_page: crate::ui::settings::KeyPage,
     deleting: Option<mpsc::Receiver<Deleted>>,
     /// The folders among the paths being deleted (known before they go).
     deleting_folders: Vec<PathBuf>,
@@ -1144,6 +1150,12 @@ impl App {
             type_icons: None,
             assoc_message: None,
             settings_page: Default::default(),
+            keys: {
+                let keys = crate::keymap::Keymap::from_setting(&cc.storage.and_then(|s| s.get_string(KEYS_KEY)).unwrap_or_default());
+                crate::keymap::publish(&keys);
+                keys
+            },
+            key_page: Default::default(),
             clicked: Vec::new(),
             first_image_logged: false,
             hwnd,
@@ -3169,9 +3181,10 @@ impl App {
                 }
                 ctx.memory_mut(|m| m.request_focus(egui::Id::new(crate::ui::gallery::FILTER_ID)));
                 self.filter_open = true;
-                // The `/` that asked for it would be typed into the field,
-                // which has the focus in this very frame.
-                ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(t) if t == "/")));
+                // The text of the key that asked for it (`/`) would be
+                // typed into the field, which has the focus in this very
+                // frame.
+                ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(_))));
             }
             Cmd::Paste => self.paste(ctx),
             Cmd::Duplicates => self.toggle_duplicates(ctx),
@@ -5510,11 +5523,15 @@ impl App {
                 .color(ink.gamma_multiply(0.8)),
         );
         ui.add_space(18.0);
-        ui.label(egui::RichText::new(tr!(
-            "Open an image with Ctrl+O or drop a file here; G opens the gallery",
-            "Откройте изображение: Ctrl+O или перетащите файл сюда; G — галерея"
-        ))
-        .color(ink));
+        let (open, gallery) = (crate::keymap::shortcut(Cmd::Open), crate::keymap::shortcut(Cmd::Gallery));
+        let hint = match (open.is_empty(), gallery.is_empty()) {
+            (false, false) => tr!(
+                format!("Open an image with {open} or drop a file here; {gallery} opens the gallery"),
+                format!("Откройте изображение: {open} или перетащите файл сюда; {gallery} — галерея")
+            ),
+            _ => tr!("Open an image or drop a file here", "Откройте изображение или перетащите файл сюда").into(),
+        };
+        ui.label(egui::RichText::new(hint).color(ink));
     }
 
     fn update_title(&mut self, ctx: &egui::Context) {
@@ -5767,6 +5784,7 @@ impl eframe::App for App {
         let aspect = self.thumb_aspect.map_or(AUTO, gallery::aspect_name);
         storage.set_string(THUMB_ASPECT_KEY, aspect.to_string());
         storage.set_string(LANGUAGE_KEY, self.lang.name().to_string());
+        storage.set_string(KEYS_KEY, self.keys.to_setting());
         storage.set_string(SORT_KEY, self.sort.key.name().to_string());
         storage.set_string(SORT_DESCENDING_KEY, self.sort.descending.to_string());
         storage.set_string(FAVORITES_SORT_KEY, self.favorites_sort.key.name().to_string());

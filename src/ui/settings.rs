@@ -13,6 +13,7 @@ use crate::app::App;
 use crate::editors::Editor;
 use crate::i18n::LangChoice;
 use crate::input::Cmd;
+use crate::keymap::{self, Action, Chord, Group, Keymap};
 
 /// The size of the window's content in points, less in a smaller window.
 const SIZE: egui::Vec2 = vec2(820.0, 580.0);
@@ -34,6 +35,15 @@ const CARD_BG: Color32 = Color32::from_rgb(0x35, 0x35, 0x35);
 const LINE: Color32 = Color32::from_rgb(0x42, 0x42, 0x42);
 /// A switch's track while off.
 const TRACK: Color32 = Color32::from_rgb(0x55, 0x55, 0x55);
+/// A key's ground on the Keyboard shortcuts page, and under the pointer.
+const KEY_BG: Color32 = Color32::from_rgb(0x48, 0x48, 0x48);
+const KEY_HOVER: Color32 = Color32::from_rgb(0x58, 0x58, 0x58);
+/// A message about the keys that may not have been meant.
+const KEY_NOTE: Color32 = Color32::from_rgb(0xf2, 0xc0, 0x3c);
+/// The width of the keys of a row, at least.
+const KEYS_WIDTH: f32 = 300.0;
+/// The height of a key.
+const KEY_HEIGHT: f32 = 24.0;
 pub(super) const TEXT_BRIGHT: Color32 = Color32::WHITE;
 
 /// A category of the list.
@@ -80,8 +90,8 @@ impl Page {
                 "Миниатюры, которые qview делает сам и хранит на диске."
             ),
             Page::Editing => tr!(
-                "The JPEG quality of saving and the program Ctrl+E opens images in.",
-                "Качество JPEG при сохранении и программа, в которой Ctrl+E открывает изображения."
+                "The JPEG quality of saving and the program Open in Editor opens images in.",
+                "Качество JPEG при сохранении и программа, в которой изображения открывает «Открыть в редакторе»."
             ),
             Page::Files => tr!("Registering qview with Windows for image files.", "Регистрация qview в Windows для файлов изображений."),
             Page::Keys => tr!("The keys of qview and what they do.", "Клавиши qview и что они делают."),
@@ -90,9 +100,30 @@ impl Page {
     }
 }
 
+/// The Keyboard shortcuts page's state, kept while the window is closed.
+#[derive(Default)]
+pub struct KeyPage {
+    /// A key being chosen: the action, and which of its keys it replaces
+    /// (`None`: one more).
+    capture: Option<(Action, Option<usize>)>,
+    /// The press that gave the choice up: its click must not start it
+    /// again, nor close the window.
+    gave_up: Option<(Action, Option<usize>)>,
+    /// What the last change did that may not have been meant (a key taken
+    /// from another action, an action's own keys reset) with the keys
+    /// before, for Undo; or why a key was refused, with nothing to undo.
+    note: Option<(String, Option<Keymap>)>,
+    /// What the page shows: actions whose name or keys have it.
+    filter: String,
+}
+
 impl App {
     /// The settings window; true when closed.
     pub(super) fn settings_window(&mut self, ctx: &egui::Context, fresh: bool) -> bool {
+        if self.settings_page != Page::Keys {
+            self.key_page.capture = None;
+        }
+        self.capture_key(ctx);
         let mut close = false;
         let modal = egui::Modal::new(egui::Id::new("settings"))
             .frame(egui::Frame::popup(&ctx.style_of(egui::Theme::Dark)).corner_radius(RADIUS).inner_margin(Margin::ZERO))
@@ -161,13 +192,23 @@ impl App {
                             Page::Gallery => self.gallery_page(ui),
                             Page::Editing => self.editing_page(ui),
                             Page::Files => self.file_types_page(ui),
-                            Page::Keys => keys_page(ui, self.esc_closes),
+                            Page::Keys => self.keys_page(ui),
                             Page::Updates => updates_page(ui, &mut self.updates),
                         }
                     });
                 });
             });
-        close || (!fresh && modal.should_close())
+        // A click that gave up waiting for a key (on the backdrop too) does
+        // not close the window.
+        let closed = close || (!fresh && self.key_page.gave_up.is_none() && modal.should_close());
+        if closed {
+            self.key_page.capture = None;
+            self.key_page.note = None;
+        }
+        if !ctx.input(|i| i.pointer.any_down()) {
+            self.key_page.gave_up = None;
+        }
+        closed
     }
 
     /// The list of categories in `rect`; it scrolls when the window is too
@@ -302,7 +343,13 @@ impl App {
                 |ui| switch(ui, &mut self.slideshow_loop),
             );
         });
-        note(ui, tr!("Shift+F starts a slideshow in full screen; Space pauses it.", "Shift+F запускает слайд-шоу на полном экране; пробел приостанавливает его."));
+        note(
+            ui,
+            tr!(
+                "View → Slideshow starts it in full screen; the keys are on the Keyboard shortcuts page.",
+                "«Вид → Слайд-шоу» запускает его на полном экране; клавиши — на странице «Сочетания клавиш»."
+            ),
+        );
     }
 
     fn gallery_page(&mut self, ui: &mut Ui) {
@@ -392,7 +439,7 @@ impl App {
             let mut picked: Option<Option<Editor>> = None;
             let other = row(
                 ui,
-                tr!("Open in editor (Ctrl+E)", "Открыть в редакторе (Ctrl+E)"),
+                &keymap::with_key(tr!("Open in editor", "Открыть в редакторе"), Cmd::Edit),
                 Some(tr!(
                     "The programs Windows offers for JPEG images; Edit With in the File menu picks one for any type and keeps it.",
                     "Программы, которые Windows предлагает для JPEG; «Редактировать в» в меню «Файл» выбирает программу для любого типа и запоминает её."
@@ -423,9 +470,8 @@ impl App {
         });
     }
 
-    /// Put the settings of this window back to their defaults (the keys,
-    /// once they can be changed, too); what has to be done besides goes
-    /// through `clicked`.
+    /// Put the settings of this window back to their defaults, the keys
+    /// too; what has to be done besides goes through `clicked`.
     fn reset_settings(&mut self) {
         if self.lang != LangChoice::System {
             self.lang = LangChoice::System;
@@ -446,190 +492,282 @@ impl App {
         self.save_quality = crate::edit::JPEG_QUALITY;
         self.editor = None;
         self.updates.enabled = false;
+        self.keys = Keymap::default();
+        keymap::publish(&self.keys);
+        self.key_page.capture = None;
+        self.key_page.note = None;
     }
 }
 
-/// The key bindings as the Keyboard shortcuts page lists them, in sections.
-fn shortcuts(esc_closes: bool) -> Vec<(&'static str, Vec<(&'static str, &'static str)>)> {
-    vec![
-        (
-            tr!("Browsing", "Просмотр"),
-            vec![
-                ("→  Page Down  Space  Ctrl+→", tr!("Next image", "Следующее изображение")),
-                ("←  Page Up  Backspace  Ctrl+←", tr!("Previous image", "Предыдущее изображение")),
-                (tr!("Wheel", "Колесо мыши"), tr!("Previous / next image", "Предыдущее / следующее")),
-                ("Home  End", tr!("First / last image", "Первое / последнее")),
-                (tr!("G  Enter  Double click", "G  Enter  Двойной щелчок"), tr!("Open the gallery", "Открыть галерею")),
-            ],
-        ),
-        (
-            tr!("Zoom", "Масштаб"),
-            vec![
-                ("+  =  -", tr!("Zoom in / out", "Увеличить / уменьшить")),
-                (tr!("Ctrl+Wheel", "Ctrl+колесо"), tr!("Zoom at the pointer", "Масштаб у курсора")),
-                ("1  Num /", tr!("Actual size (100%)", "Реальный размер (100%)")),
-                ("2  Num *", tr!("Fit image to window", "Вписать в окно")),
-                ("3", tr!("Fill the window (enlarge too)", "Заполнить окно (и с увеличением)")),
-                ("4", tr!("Fill the entire window (crops)", "Заполнить окно целиком (с обрезкой)")),
-                ("L", tr!("Keep zoom and position for the next images", "Сохранять масштаб и положение для следующих")),
-                (
-                    "N",
-                    tr!(
-                        "The navigator over a zoomed image: where the window is on it; a click or a drag moves there",
-                        "Навигатор над увеличенным изображением: где на нём окно; щелчок или перетаскивание переходит туда"
-                    ),
-                ),
-                (tr!("←  →  ↑  ↓  Drag", "←  →  ↑  ↓  Перетаскивание"), tr!("Scroll a zoomed image", "Прокрутка увеличенного изображения")),
-            ],
-        ),
-        (
-            tr!("Rotating and cropping", "Поворот и обрезка"),
-            vec![
-                (
-                    "[  ]  Ctrl+Alt+←  Ctrl+Alt+→",
-                    tr!("Rotate left / right (the file changes on saving)", "Повернуть влево / вправо (файл меняется при сохранении)"),
-                ),
-                ("H  V", tr!("Flip horizontally / vertically", "Отразить по горизонтали / по вертикали")),
-                ("C", tr!("Crop: drag the frame, its edges or corners", "Обрезка: перетаскивайте рамку, её края или углы")),
-                ("Enter  Esc", tr!("While cropping: save / cancel", "При обрезке: сохранить / отменить")),
-                ("Ctrl+S", tr!("Save the turned, flipped or cropped image", "Сохранить повёрнутое, отражённое или обрезанное")),
-                ("Ctrl+Shift+S", tr!("Save as another file or format", "Сохранить в другой файл или формат")),
-                (
-                    "Ctrl+Alt+S",
-                    tr!("Save as another file, smaller or at another JPEG quality", "Сохранить в другой файл, уменьшив или с другим качеством JPEG"),
-                ),
-                ("Ctrl+E", tr!("Open in the editor chosen last", "Открыть в последнем выбранном редакторе")),
-            ],
-        ),
-        (
-            tr!("Marks", "Пометки"),
-            vec![
-                (
-                    "A",
-                    tr!(
-                        "Mark up the image: frames, lines, arrows, drawing, pixelation, text",
-                        "Пометки на изображении: рамки, линии, стрелки, рисование, пикселизация, текст"
-                    ),
-                ),
-                (
-                    "D  L  A  R  E  P  T",
-                    tr!("Pen / line / arrow / frame / ellipse / pixelate / text", "Карандаш / линия / стрелка / рамка / овал / пикселизация / текст"),
-                ),
-                ("1 – 6", tr!("Colour (any one from the picker in the bar)", "Цвет (любой — пикером на панели)")),
-                (
-                    "[  ]",
-                    tr!("Smaller / larger: line, text or blocks (or the slider in the bar)", "Меньше / больше: линия, текст или блоки (или ползунок на панели)"),
-                ),
-                ("Shift", tr!("While drawing: a square, a circle, a line at 45°", "При рисовании: квадрат, круг, линия под 45°")),
-                (
-                    "Delete  Ctrl+Z",
-                    tr!("Delete the chosen mark / undo the last change", "Удалить выбранную пометку / отменить последнее изменение"),
-                ),
-                ("O", tr!("The list of the marks beside the image", "Список пометок рядом с изображением")),
-                ("Enter  Esc", tr!("Save / cancel (twice when there are marks)", "Сохранить / отменить (дважды, если есть пометки)")),
-            ],
-        ),
-        (
-            tr!("Animation", "Анимация"),
-            vec![
-                ("P", tr!("Pause / play", "Приостановить / продолжить")),
-                (",  .", tr!("Previous / next frame", "Предыдущий / следующий кадр")),
-            ],
-        ),
-        (
-            tr!("Gallery", "Галерея"),
-            vec![
-                (tr!("Click  arrows  Page Up/Down  Home  End", "Щелчок  стрелки  Page Up/Down  Home  End"), tr!("Select an image", "Выбрать изображение")),
-                (tr!("G  Enter  Double click", "G  Enter  Двойной щелчок"), tr!("Show the selected image", "Показать выбранное изображение")),
-                ("F", tr!("Show the selected image in full screen", "Показать выбранное на полном экране")),
-                (
-                    tr!("Ctrl+click  Shift+click  Drag", "Ctrl+щелчок  Shift+щелчок  Перетаскивание"),
-                    tr!("Choose several images", "Выбрать несколько изображений"),
-                ),
-                (
-                    tr!("Shift+arrows/Page Up/Page Down/Home/End  Ctrl+A  Esc", "Shift+стрелки/Page Up/Page Down/Home/End  Ctrl+A  Esc"),
-                    tr!("Choose on the way / all / none", "Выбрать по пути / все / снять выбор"),
-                ),
-                (tr!("+  -  Ctrl+Wheel", "+  -  Ctrl+колесо"), tr!("Thumbnail size", "Размер миниатюр")),
-                (
-                    tr!("Alt+←  Backspace  Alt+→  Mouse side buttons", "Alt+←  Backspace  Alt+→  Боковые кнопки мыши"),
-                    tr!("Previous / next folder", "Предыдущая / следующая папка"),
-                ),
-                ("Alt+↑", tr!("Folder above", "Папка уровнем выше")),
-                (tr!("Enter  Double click", "Enter  Двойной щелчок"), tr!("On a folder's cell: open the folder", "На ячейке папки: открыть папку")),
-                (
-                    "/  Ctrl+F  Esc",
-                    tr!("Filter the images by name (*.png and the like too) / clear", "Фильтр изображений по имени (и маски вида *.png) / очистить"),
-                ),
-                ("Ctrl+Shift+F", tr!("Full screen for the gallery (with the bars)", "Галерея на полном экране (с панелями)")),
-            ],
-        ),
-        (
-            tr!("Files", "Файлы"),
-            vec![
-                ("S", tr!("Add to / remove from the favorites", "Добавить в избранное / убрать из него")),
-                ("Delete", tr!("Move to the Recycle Bin", "Переместить в корзину")),
-                ("F2", tr!("Rename the file", "Переименовать файл")),
-                ("Alt+1 … Alt+9", tr!("Move the file into the pinned folder with that key", "Переместить файл в закреплённую папку с этой клавишей")),
-                ("Shift+Alt+1 … 9", tr!("Copy it into that folder", "Копировать файл в эту папку")),
-                ("Alt+N", tr!("Move the file into a new folder", "Переместить файл в новую папку")),
-                ("Shift+Alt+N", tr!("Copy it into a new folder", "Копировать файл в новую папку")),
-                ("Ctrl+Shift+N", tr!("Make a folder in the folder shown (gallery)", "Создать папку в показанной папке (галерея)")),
-                ("Ctrl+Z", tr!("Undo the last rename, move, copy or save", "Отменить последнее переименование, перемещение, копирование или сохранение")),
-                ("Ctrl+C", tr!("Copy the file", "Копировать файл")),
-                ("Ctrl+Shift+C", tr!("Copy the image as shown", "Копировать картинку, как она показана")),
-                ("Ctrl+V  Shift+Insert", tr!("Open the clipboard's image, file or path", "Открыть изображение, файл или путь из буфера обмена")),
-                ("Ctrl+P", tr!("Print the image as shown, or those chosen", "Печать изображения, как оно показано, или выбранных")),
-                (
-                    "Ctrl+Shift+P",
-                    tr!("Save the images listed, or those chosen, as one PDF", "Сохранить показанные или выбранные изображения в один PDF"),
-                ),
-                ("Ctrl+O", tr!("Open a file", "Открыть файл")),
-                (
-                    "F5",
-                    tr!("Reload the image and the folder; in the gallery, the folder tree too", "Перечитать изображение и папку; в галерее и дерево папок"),
-                ),
-            ],
-        ),
-        (
-            tr!("Window", "Окно"),
-            vec![
-                (tr!("F  Ctrl+Shift+F  Middle click", "F  Ctrl+Shift+F  Средняя кнопка"), tr!("Full screen", "Полный экран")),
-                ("Shift+F", tr!("Slideshow in full screen: start / stop", "Слайд-шоу на полном экране: начать / остановить")),
-                ("Space  Esc", tr!("In a slideshow: pause / stop", "В слайд-шоу: пауза / стоп")),
-                ("M  T  B", tr!("Show or hide the menu bar / toolbar / status bar", "Строка меню / панель инструментов / строка состояния")),
-                ("I", tr!("Show or hide the information panel (EXIF)", "Панель сведений (EXIF)")),
-                ("Ctrl+,", tr!("Settings", "Настройки")),
-                ("K", tr!("This list", "Этот список")),
-                ("F1", tr!("About the program", "О программе")),
-                (
-                    "Esc",
-                    if esc_closes {
-                        tr!("Leave full screen; then close", "Выйти из полного экрана; затем закрыть")
-                    } else {
-                        tr!("Leave full screen; then the gallery, from it close", "Выйти из полного экрана; затем галерея, из неё закрыть")
-                    },
-                ),
-                ("Ctrl+W  Alt+F4", tr!("Close", "Закрыть")),
-            ],
-        ),
-    ]
-}
-
-/// The keys, a card a section: what is done on the left, the keys on the
-/// right.
-fn keys_page(ui: &mut Ui, esc_closes: bool) {
-    for (title, keys) in shortcuts(esc_closes) {
-        section(ui, title, |ui| {
-            for (i, (keys, action)) in keys.into_iter().enumerate() {
-                if i > 0 {
-                    divider(ui);
+impl App {
+    /// The next press while a key is being chosen: a key with its
+    /// modifiers, or a side button of the mouse; Esc or another click gives
+    /// up. The keys pressed meanwhile reach no widget and do not close the
+    /// window.
+    fn capture_key(&mut self, ctx: &egui::Context) {
+        let Some((action, slot)) = self.key_page.capture else { return };
+        let (events, modifiers) = ctx.input(|i| (i.events.clone(), i.modifiers));
+        for event in &events {
+            match event {
+                egui::Event::Key { key: egui::Key::Escape, pressed: true, .. } => {
+                    self.key_page.capture = None;
+                    break;
                 }
-                row(ui, action, None, 260.0, |ui| {
-                    ui.label(RichText::new(keys).monospace().color(TEXT_BRIGHT));
-                });
+                egui::Event::PointerButton { button, pressed: true, .. } if Chord::of_button(*button, egui::Modifiers::NONE).is_none() => {
+                    self.key_page.gave_up = self.key_page.capture.take();
+                    break;
+                }
+                _ => {}
+            }
+            if let Some((chord, false)) = Chord::of_event(event, modifiers) {
+                self.key_page.capture = None;
+                if let Some(reason) = keymap::fixed_reason(chord, action.scope()) {
+                    let text = tr!(format!("{} cannot be chosen: {reason}", chord.label()), format!("{} выбрать нельзя: {reason}", chord.label()));
+                    self.key_page.note = Some((text, None));
+                    break;
+                }
+                let before = self.keys.clone();
+                self.key_page.note = self.keys.assign(action, slot, chord).map(|other| (lost_keys(&[(chord, other)]), Some(before)));
+                keymap::publish(&self.keys);
+                break;
+            }
+        }
+        ctx.input_mut(|i| {
+            i.events.retain(|e| {
+                !matches!(e, egui::Event::Key { .. } | egui::Event::Text(_) | egui::Event::Copy | egui::Event::Cut | egui::Event::Paste(_))
+            });
+        });
+    }
+
+    /// The keys page: every action with its keys, a card a group; a click
+    /// on a key waits for the one to take its place, `+` for one more, the
+    /// cross removes it, the round arrow gives the action its own keys
+    /// back.
+    fn keys_page(&mut self, ui: &mut Ui) {
+        section(ui, tr!("Choosing keys", "Выбор клавиш"), |ui| {
+            row(
+                ui,
+                tr!("Default keys", "Клавиши по умолчанию"),
+                Some(tr!(
+                    "A click on a key waits for another to take its place, + for one more; Esc gives up. A key another action of the same place had is taken from it.",
+                    "Щелчок по клавише ждёт нажатия новой на её место, «+» — ещё одной; Esc — отмена. Клавиша другого действия в том же месте переходит к этому."
+                )),
+                150.0,
+                |ui| {
+                    if ui.add_enabled(!self.keys.is_default(), egui::Button::new(tr!("Reset the keys", "Сбросить клавиши"))).clicked() {
+                        self.keys = Keymap::default();
+                        keymap::publish(&self.keys);
+                        self.key_page.capture = None;
+                        self.key_page.note = None;
+                    }
+                },
+            );
+        });
+        let mut undo = None;
+        if let Some((what, before)) = &self.key_page.note {
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.label(RichText::new(what).size(12.5).color(KEY_NOTE));
+                if let Some(before) = before
+                    && ui.small_button(tr!("Undo", "Отменить")).clicked()
+                {
+                    undo = Some(before.clone());
+                }
+            });
+        }
+        if let Some(before) = undo {
+            self.keys = before;
+            keymap::publish(&self.keys);
+            self.key_page.note = None;
+        }
+        ui.add_space(12.0);
+        ui.horizontal(|ui| {
+            ui.add(egui::TextEdit::singleline(&mut self.key_page.filter).hint_text(tr!("Find an action or a key", "Найти действие или клавишу")).desired_width(260.0));
+            if !self.key_page.filter.is_empty() && ui.small_button("×").clicked() {
+                self.key_page.filter.clear();
             }
         });
+        let filter = self.key_page.filter.trim().to_lowercase();
+        let shown: Vec<Action> = Action::ALL
+            .iter()
+            .copied()
+            .filter(|&action| {
+                filter.is_empty()
+                    || action.name().to_lowercase().contains(&filter)
+                    || self.keys.chords(action).iter().any(|c| c.label().to_lowercase().contains(&filter))
+            })
+            .collect();
+        let mut any = false;
+        for group in Group::ALL {
+            let actions: Vec<Action> = shown.iter().copied().filter(|a| a.group() == group).collect();
+            if actions.is_empty() {
+                continue;
+            }
+            any = true;
+            section(ui, group.title(), |ui| {
+                for (i, &action) in actions.iter().enumerate() {
+                    if i > 0 {
+                        divider(ui);
+                    }
+                    // Many or long keys take more room from the name.
+                    let width = self.chips_width(ui, action).clamp(KEYS_WIDTH, (ui.available_width() - 120.0).max(KEYS_WIDTH));
+                    row(ui, action.name(), None, width, |ui| self.key_chips(ui, action));
+                }
+            });
+            if let Some(text) = group.note() {
+                note(ui, text);
+            }
+        }
+        if !any {
+            note(ui, tr!("Nothing found.", "Ничего не найдено."));
+        }
+        note(
+            ui,
+            tr!(
+                "The wheel browses, with Ctrl it zooms; a double click opens the gallery or the image, the middle button switches full screen, numpad * fits the image. Fixed: Ctrl+V and Shift+Insert paste; Alt+1…9 and Shift+Alt+1…9 move and copy into the pinned folders; 1–6 choose the marks' colours; Shift with the arrows, Page Up/Down, Home and End chooses images in the gallery.",
+                "Колесо листает, с Ctrl — масштабирует; двойной щелчок открывает галерею или изображение, средняя кнопка переключает полный экран, * на цифровом блоке вписывает изображение. Не меняются: Ctrl+V и Shift+Insert вставляют; Alt+1…9 и Shift+Alt+1…9 перемещают и копируют в закреплённые папки; 1–6 выбирают цвета пометок; Shift со стрелками, Page Up/Down, Home и End выбирает изображения в галерее."
+            ),
+        );
+    }
+
+    /// The width the keys of `action` take, as [`key_chip`] draws them.
+    fn chips_width(&self, ui: &Ui, action: Action) -> f32 {
+        const GAP: f32 = 6.0;
+        let chip = |label: String, waiting: bool| {
+            let text = ui.painter().layout_no_wrap(label, FontId::proportional(13.0), TEXT_BRIGHT);
+            text.size().x + 18.0 + if waiting { 0.0 } else { 18.0 } + GAP
+        };
+        // `+` and the round arrow back.
+        let mut width = 2.0 * (26.0 + GAP);
+        let capture = self.key_page.capture;
+        if capture == Some((action, None)) {
+            width += chip(waiting(), true);
+        }
+        for (slot, chord) in self.keys.chords(action).iter().enumerate() {
+            width += if capture == Some((action, Some(slot))) { chip(waiting(), true) } else { chip(chord.label(), false) };
+        }
+        width
+    }
+
+    /// The keys of `action` in a right-to-left layout: the round arrow,
+    /// `+`, then the keys from the last.
+    fn key_chips(&mut self, ui: &mut Ui, action: Action) {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        let defaults: Vec<String> = action.defaults().iter().map(|c| c.label()).collect();
+        let tip = if defaults.is_empty() {
+            tr!("Back to the default: no key", "Вернуть по умолчанию: без клавиши").to_owned()
+        } else {
+            tr!(format!("Back to the default: {}", defaults.join(", ")), format!("Вернуть по умолчанию: {}", defaults.join(", ")))
+        };
+        let changed = !self.keys.is_default_for(action);
+        let back = ui.add_enabled_ui(changed, |ui| super::icon_button(ui, super::icons::Icon::Reset, false, &tip)).inner;
+        if back.clicked() {
+            let before = self.keys.clone();
+            let taken = self.keys.reset(action);
+            self.key_page.capture = None;
+            let what = if taken.is_empty() {
+                tr!(format!("“{}” has its default keys again.", action.name()), format!("У «{}» снова клавиши по умолчанию.", action.name()))
+            } else {
+                lost_keys(&taken)
+            };
+            self.key_page.note = Some((what, Some(before)));
+            keymap::publish(&self.keys);
+        }
+        let add = ui.add(egui::Button::new("+").min_size(vec2(26.0, KEY_HEIGHT))).on_hover_text(tr!("Add a key", "Добавить клавишу"));
+        if add.clicked() && self.key_page.gave_up != Some((action, None)) {
+            self.key_page.capture = Some((action, None));
+            self.key_page.note = None;
+        }
+        if self.key_page.capture == Some((action, None)) {
+            key_chip(ui, (action, usize::MAX), &waiting(), true);
+        }
+        let chords = self.keys.chords(action).to_vec();
+        for (slot, chord) in chords.iter().enumerate().rev() {
+            let capturing = self.key_page.capture == Some((action, Some(slot)));
+            let label = if capturing { waiting() } else { chord.label() };
+            match key_chip(ui, (action, slot), &label, capturing) {
+                Some(Chip::Change) if self.key_page.gave_up != Some((action, Some(slot))) => {
+                    self.key_page.capture = Some((action, Some(slot)));
+                    self.key_page.note = None;
+                }
+                Some(Chip::Remove) => {
+                    self.keys.remove(action, slot);
+                    self.key_page.capture = None;
+                    self.key_page.note = None;
+                    keymap::publish(&self.keys);
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+/// What a key on the keys page was clicked for.
+enum Chip {
+    Change,
+    Remove,
+}
+
+/// The label of a key waiting for a press.
+fn waiting() -> String {
+    tr!("Press a key…", "Нажмите клавишу…").to_owned()
+}
+
+/// What the actions that lost their keys no longer do, a sentence each.
+fn lost_keys(taken: &[(Chord, Action)]) -> String {
+    taken
+        .iter()
+        .map(|(chord, other)| {
+            tr!(format!("{} no longer does “{}”.", chord.label(), other.name()), format!("{} больше не делает «{}».", chord.label(), other.name()))
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// A key on a keycap ground with a cross that removes it; while it waits
+/// for a press, in the accent colour without the cross.
+fn key_chip(ui: &mut Ui, id: (Action, usize), label: &str, waiting: bool) -> Option<Chip> {
+    const CROSS: f32 = 18.0;
+    let text = ui.painter().layout_no_wrap(label.to_owned(), FontId::proportional(13.0), TEXT_BRIGHT);
+    let cross_width = if waiting { 0.0 } else { CROSS };
+    let size = vec2(text.size().x + 18.0 + cross_width, KEY_HEIGHT);
+    let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
+    let key_rect = Rect::from_min_max(rect.min, pos2(rect.right() - cross_width, rect.bottom()));
+    let id = ui.id().with(("key_chip", id));
+    let key = ui.interact(key_rect, id, Sense::CLICK).on_hover_text(if waiting {
+        tr!("Esc or a click gives up", "Esc или щелчок — отмена")
+    } else {
+        tr!("Choose another key", "Выбрать другую клавишу")
+    });
+    let cross = (!waiting).then(|| {
+        let r = Rect::from_min_max(pos2(key_rect.right(), rect.top()), rect.max);
+        ui.interact(r, id.with("remove"), Sense::CLICK).on_hover_text(tr!("Remove the key", "Убрать клавишу"))
+    });
+    let hovered = key.hovered() || cross.as_ref().is_some_and(Response::hovered);
+    let fill = if waiting {
+        super::ACCENT
+    } else if hovered {
+        KEY_HOVER
+    } else {
+        KEY_BG
+    };
+    let painter = ui.painter();
+    painter.rect_filled(rect, 5.0, fill);
+    painter.galley(pos2(rect.left() + 9.0, rect.center().y - text.size().y / 2.0), text, TEXT_BRIGHT);
+    if let Some(cross) = &cross {
+        let c = if cross.hovered() { TEXT_BRIGHT } else { super::TEXT_WEAK };
+        let o = pos2(cross.rect.center().x - 2.0, cross.rect.center().y);
+        let d = 3.5;
+        let stroke = Stroke::new(1.4, c);
+        painter.line_segment([o + vec2(-d, -d), o + vec2(d, d)], stroke);
+        painter.line_segment([o + vec2(-d, d), o + vec2(d, -d)], stroke);
+    }
+    if cross.is_some_and(|c| c.clicked()) {
+        Some(Chip::Remove)
+    } else if key.clicked() {
+        Some(Chip::Change)
+    } else {
+        None
     }
 }
 

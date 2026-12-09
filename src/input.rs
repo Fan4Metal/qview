@@ -1,4 +1,5 @@
-//! Keyboard and mouse wheel as commands, and the key bindings.
+//! Keyboard and mouse wheel as commands; the keys themselves are the
+//! user's (`keymap`).
 //!
 //! Keys are matched by `Event::Key::key`, which egui-winit fills with the
 //! logical key or, for a letter of a non-Latin layout, the physical one:
@@ -8,7 +9,9 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use egui::{Event, Key, Modifiers, MouseWheelUnit, PointerButton};
+use egui::{Event, MouseWheelUnit, PointerButton};
+
+use crate::keymap::{self, Chord, Keymap, Press, Scope};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Arrow {
@@ -227,205 +230,8 @@ pub enum Cmd {
     NewFolder,
 }
 
-/// The digit of a number key, 1 to 9.
-fn digit(key: Key) -> Option<u8> {
-    Some(match key {
-        Key::Num1 => 1,
-        Key::Num2 => 2,
-        Key::Num3 => 3,
-        Key::Num4 => 4,
-        Key::Num5 => 5,
-        Key::Num6 => 6,
-        Key::Num7 => 7,
-        Key::Num8 => 8,
-        Key::Num9 => 9,
-        _ => return None,
-    })
-}
-
-/// The command of a key press with `m` held, if any. `repeat` is set for
-/// the presses of a held key, which only browse, pan and zoom.
-pub fn command(key: Key, m: Modifiers, repeat: bool) -> Option<Cmd> {
-    use Cmd::*;
-    // Shift is part of typing `+` or `*`, so it is ignored for symbols.
-    let plain = !m.ctrl && !m.alt;
-    let letter = plain && !m.shift;
-    // Alt+1 to Alt+9 move the image into a pinned folder, with Shift copy
-    // it (not Ctrl+Alt, which is AltGr in some layouts).
-    if m.alt && !m.ctrl && !repeat
-        && let Some(n) = digit(key)
-    {
-        return Some(if m.shift { CopyTo(n) } else { MoveTo(n) });
-    }
-    // Alt+N: into a new folder.
-    if m.alt && !m.ctrl && !repeat && key == Key::N {
-        return Some(if m.shift { CopyToNew } else { MoveToNew });
-    }
-    let cmd = match key {
-        Key::ArrowRight if m.ctrl && m.alt => RotateRight,
-        Key::ArrowLeft if m.ctrl && m.alt => RotateLeft,
-        Key::ArrowRight if m.ctrl => Next,
-        Key::ArrowLeft if m.ctrl => Prev,
-        Key::ArrowRight if plain => Arrow(self::Arrow::Right),
-        Key::ArrowLeft if plain => Arrow(self::Arrow::Left),
-        Key::ArrowUp if plain => Arrow(self::Arrow::Up),
-        Key::ArrowDown if plain => Arrow(self::Arrow::Down),
-        Key::PageDown | Key::Space if plain => Next,
-        Key::PageUp | Key::Backspace if plain => Prev,
-        Key::Home if plain => First,
-        Key::End if plain => Last,
-        Key::Plus | Key::Equals if !m.alt => ZoomIn,
-        Key::Minus if !m.alt => ZoomOut,
-        // 1 and 2 side by side; numpad `/` (and `*`, see `keys`) as well.
-        Key::Num1 if letter => Actual,
-        Key::Num2 if letter => Fit,
-        Key::Num3 if letter => Fill,
-        Key::Num4 if letter => Cover,
-        Key::Slash if plain => Actual,
-        Key::OpenBracket if plain => RotateLeft,
-        Key::CloseBracket if plain => RotateRight,
-        Key::H if letter => FlipHorizontal,
-        Key::V if letter => FlipVertical,
-        Key::P if letter => Pause,
-        Key::P if m.ctrl && !m.alt && !m.shift => Print,
-        Key::P if m.ctrl && m.shift && !m.alt => SavePdf,
-        Key::Comma if m.ctrl && !m.alt && !m.shift => Settings,
-        Key::Period if letter => NextFrame,
-        Key::Comma if letter => PrevFrame,
-        Key::F if m.ctrl && !m.shift && !m.alt => Find,
-        Key::F if plain && m.shift => Slideshow,
-        Key::F if letter || (m.ctrl && m.shift && !m.alt) => FullScreen,
-        Key::M if letter => ToggleMenuBar,
-        Key::T if letter => ToggleToolbar,
-        Key::B if letter => ToggleStatusBar,
-        Key::I if letter => Info,
-        Key::L if letter => KeepZoom,
-        Key::N if letter => Navigator,
-        Key::S if m.ctrl && m.alt && !m.shift => SaveWithOptions,
-        Key::S if m.ctrl && m.shift && !m.alt => SaveAs,
-        Key::S if m.ctrl && !m.alt => Save,
-        Key::S if letter => Favorite,
-        Key::C if letter => Crop,
-        Key::A if letter => Annotate,
-        Key::G if letter => Gallery,
-        Key::Enter if plain && !m.shift => Gallery,
-        Key::W if m.ctrl && !m.alt => Close,
-        Key::O if m.ctrl && !m.alt => Open,
-        Key::E if m.ctrl && !m.alt && !m.shift => Edit,
-        Key::Delete if letter => Delete,
-        Key::F2 if letter => Rename,
-        Key::Z if m.ctrl && !m.alt && !m.shift => Undo,
-        Key::Escape => Escape,
-        Key::F5 => Refresh,
-        Key::K if letter => Shortcuts,
-        Key::F1 => About,
-        _ => return None,
-    };
-    let repeats = matches!(cmd, Next | Prev | First | Last | Arrow(_) | ZoomIn | ZoomOut | PageUp | PageDown | NextFrame | PrevFrame);
-    (!repeat || repeats).then_some(cmd)
-}
-
-/// The command of a key press in the gallery: Page Up and Page Down move
-/// a page there, the other keys are the viewer's (see [`command`]).
-pub fn gallery_command(key: Key, m: Modifiers, repeat: bool) -> Option<Cmd> {
-    if m.shift && !m.ctrl && !m.alt {
-        let to = match key {
-            Key::ArrowLeft => Some(Move::Arrow(Arrow::Left)),
-            Key::ArrowRight => Some(Move::Arrow(Arrow::Right)),
-            Key::ArrowUp => Some(Move::Arrow(Arrow::Up)),
-            Key::ArrowDown => Some(Move::Arrow(Arrow::Down)),
-            Key::PageUp => Some(Move::PageUp),
-            Key::PageDown => Some(Move::PageDown),
-            Key::Home => Some(Move::First),
-            Key::End => Some(Move::Last),
-            _ => None,
-        };
-        if let Some(to) = to {
-            return Some(Cmd::SelectTo(to));
-        }
-    }
-    match key {
-        Key::A if m.ctrl && !m.alt && !m.shift => (!repeat).then_some(Cmd::SelectAll),
-        // As in many programs' lists; 100% (the viewer's `/`) means nothing here.
-        Key::Slash if !m.ctrl && !m.alt => (!repeat).then_some(Cmd::Find),
-        Key::PageUp if !m.ctrl && !m.alt => Some(Cmd::PageUp),
-        Key::PageDown if !m.ctrl && !m.alt => Some(Cmd::PageDown),
-        Key::F if m.ctrl && m.shift && !m.alt => Some(Cmd::WindowFullScreen),
-        Key::N if m.ctrl && m.shift && !m.alt => (!repeat).then_some(Cmd::NewFolder),
-        // As in Explorer.
-        Key::ArrowLeft if m.alt && !m.ctrl && !repeat => Some(Cmd::Back),
-        // Held, it does not repeat, nor select the previous image.
-        Key::Backspace if !m.alt && !m.ctrl => (!repeat).then_some(Cmd::Back),
-        Key::ArrowRight if m.alt && !m.ctrl && !repeat => Some(Cmd::Forward),
-        Key::ArrowUp if m.alt && !m.ctrl && !repeat => Some(Cmd::Up),
-        _ => command(key, m, repeat),
-    }
-}
-
-/// The command of a key press while cropping: Enter saves, the other keys
-/// are the viewer's (see [`command`]; `App::run_in_crop` decides which of
-/// them work).
-/// The gallery's keys with a sub-folder's cell under the cursor: Enter and
-/// G open the folder.
-pub fn folder_command(key: Key, m: Modifiers, repeat: bool) -> Option<Cmd> {
-    match gallery_command(key, m, repeat) {
-        Some(Cmd::Gallery) => Some(Cmd::OpenFolder),
-        other => other,
-    }
-}
-
-/// The viewer's keys during a slideshow: Space pauses and resumes it.
-pub fn slideshow_command(key: Key, m: Modifiers, repeat: bool) -> Option<Cmd> {
-    match key {
-        Key::Space if !m.ctrl && !m.alt && !m.shift => (!repeat).then_some(Cmd::Pause),
-        _ => command(key, m, repeat),
-    }
-}
-
-pub fn crop_command(key: Key, m: Modifiers, repeat: bool) -> Option<Cmd> {
-    match key {
-        Key::Enter if !m.ctrl && !m.alt && !m.shift => (!repeat).then_some(Cmd::Save),
-        _ => command(key, m, repeat),
-    }
-}
-
-/// The command of a key press while marking (`annotate`): the tools,
-/// colours and sizes, Enter saves, Delete takes out the mark chosen; the
-/// other keys are the viewer's (see [`command`]), of which `App` lets few
-/// through.
-pub fn annotate_command(key: Key, m: Modifiers, repeat: bool) -> Option<Cmd> {
-    use crate::annotate::Tool;
-    let letter = !m.ctrl && !m.alt && !m.shift;
-    if letter && !repeat {
-        let tool = match key {
-            Key::R => Some(Tool::Rect),
-            Key::E => Some(Tool::Ellipse),
-            Key::L => Some(Tool::Line),
-            Key::A => Some(Tool::Arrow),
-            Key::D => Some(Tool::Pen),
-            Key::P => Some(Tool::Pixelate),
-            Key::T => Some(Tool::Text),
-            _ => None,
-        };
-        if let Some(tool) = tool {
-            return Some(Cmd::MarkTool(tool));
-        }
-        if let Some(n) = digit(key).filter(|&n| usize::from(n) <= crate::annotate::COLOURS.len()) {
-            return Some(Cmd::MarkColour(n - 1));
-        }
-        match key {
-            Key::OpenBracket => return Some(Cmd::MarkSizeStep(false)),
-            Key::CloseBracket => return Some(Cmd::MarkSizeStep(true)),
-            Key::O => return Some(Cmd::MarkList),
-            Key::Enter => return Some(Cmd::Save),
-            _ => {}
-        }
-    }
-    command(key, m, repeat)
-}
-
 /// Where the keys go.
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
     Viewer,
     Gallery,
@@ -439,31 +245,72 @@ pub enum Mode {
     Slideshow,
 }
 
-/// Commands of this frame's key presses in `mode`.
-pub fn keys(ctx: &egui::Context, mode: Mode) -> Vec<Cmd> {
+impl Mode {
+    /// The keys' scope whose actions come first in this mode.
+    fn scope(self) -> Scope {
+        match self {
+            Mode::Viewer => Scope::Everywhere,
+            Mode::Gallery | Mode::GalleryFolder => Scope::Gallery,
+            Mode::Crop => Scope::Crop,
+            Mode::Annotate => Scope::Marks,
+            Mode::Slideshow => Scope::Slideshow,
+        }
+    }
+}
+
+/// The command of `chord` in `mode` with the keys of `map`; `repeat` is
+/// set for the presses of a held key, which only browse, pan, zoom and
+/// step. The fixed keys (`keymap::fixed_reason`) come first: Alt+1…9 into
+/// the pinned folders (with Shift copying; not Ctrl+Alt, which is AltGr in
+/// some layouts), 1–6 the marks' colours, Shift with the moving keys in the
+/// gallery.
+pub fn command(map: &Keymap, mode: Mode, chord: Chord, repeat: bool) -> Option<Cmd> {
     let gallery = matches!(mode, Mode::Gallery | Mode::GalleryFolder);
-    let map = match mode {
-        Mode::Viewer => command,
-        Mode::Gallery => gallery_command,
-        Mode::GalleryFolder => folder_command,
-        Mode::Crop => crop_command,
-        Mode::Annotate => annotate_command,
-        Mode::Slideshow => slideshow_command,
-    };
-    ctx.input(|i| {
-        i.events
-            .iter()
-            .filter_map(|e| match e {
-                Event::Key { key, pressed: true, repeat, modifiers, .. } => map(*key, *modifiers, *repeat),
-                // The mouse's side buttons go back and forward, as in Explorer.
-                Event::PointerButton { button: PointerButton::Extra1, pressed: true, .. } if gallery => Some(Cmd::Back),
-                Event::PointerButton { button: PointerButton::Extra2, pressed: true, .. } if gallery => Some(Cmd::Forward),
-                Event::Text(t) if t == "*" => Some(Cmd::Fit),
-                Event::Copy if i.modifiers.shift => Some(Cmd::CopyImage),
-                Event::Copy => Some(Cmd::Copy),
-                _ => None,
-            })
-            .collect()
+    if let Press::Key(key) = chord.press {
+        if chord.alt && !chord.ctrl && !repeat
+            && let Some(n) = keymap::digit(key)
+        {
+            return Some(if chord.shift { Cmd::CopyTo(n) } else { Cmd::MoveTo(n) });
+        }
+        let plain = !chord.ctrl && !chord.alt && !chord.shift;
+        if mode == Mode::Annotate && plain && !repeat
+            && let Some(n) = keymap::digit(key).filter(|&n| usize::from(n) <= crate::annotate::COLOURS.len())
+        {
+            return Some(Cmd::MarkColour(n - 1));
+        }
+        if gallery && chord.shift && !chord.ctrl && !chord.alt
+            && let Some(to) = keymap::gallery_move(key)
+        {
+            return Some(Cmd::SelectTo(to));
+        }
+    }
+    let action = map.action_in(mode.scope(), chord)?;
+    if repeat && !action.repeats() {
+        return None;
+    }
+    Some(match action.cmd() {
+        Cmd::Gallery if mode == Mode::GalleryFolder => Cmd::OpenFolder,
+        cmd => cmd,
+    })
+}
+
+/// Commands of this frame's key presses in `mode`, by the keys in use
+/// (`keymap::publish`).
+pub fn keys(ctx: &egui::Context, mode: Mode) -> Vec<Cmd> {
+    keymap::with_current(|map| {
+        ctx.input(|i| {
+            i.events
+                .iter()
+                .filter_map(|e| match e {
+                    // Numpad `*` has no key of its own.
+                    Event::Text(t) if t == "*" => Some(Cmd::Fit),
+                    _ => {
+                        let (chord, repeat) = Chord::of_event(e, i.modifiers)?;
+                        command(map, mode, chord, repeat)
+                    }
+                })
+                .collect()
+        })
     })
 }
 
@@ -579,10 +426,17 @@ impl Wheel {
 mod tests {
     use super::*;
 
+    use egui::{Key, Modifiers};
+
     const NONE: Modifiers = Modifiers::NONE;
     const CTRL: Modifiers = Modifiers::CTRL;
     const SHIFT: Modifiers = Modifiers::SHIFT;
     const ALT: Modifiers = Modifiers::ALT;
+
+    /// The command of a key press in `mode` with the default keys.
+    fn viewer(mode: Mode, key: Key, m: Modifiers, repeat: bool) -> Option<Cmd> {
+        command(&Keymap::default(), mode, Chord::of_key(key, m)?, repeat)
+    }
 
     #[test]
     fn right_press_waits_for_release() {
@@ -645,6 +499,11 @@ mod tests {
 
     #[test]
     fn key_bindings() {
+        let command = |key, m, repeat| viewer(Mode::Viewer, key, m, repeat);
+        let gallery_command = |key, m, repeat| viewer(Mode::Gallery, key, m, repeat);
+        let slideshow_command = |key, m, repeat| viewer(Mode::Slideshow, key, m, repeat);
+        let annotate_command = |key, m, repeat| viewer(Mode::Annotate, key, m, repeat);
+        let crop_command = |key, m, repeat| viewer(Mode::Crop, key, m, repeat);
         assert_eq!(command(Key::Space, NONE, false), Some(Cmd::Next));
         assert_eq!(command(Key::Backspace, NONE, false), Some(Cmd::Prev));
         assert_eq!(command(Key::ArrowRight, CTRL, false), Some(Cmd::Next));
@@ -736,6 +595,8 @@ mod tests {
 
     #[test]
     fn gallery_keys() {
+        let command = |key, m, repeat| viewer(Mode::Viewer, key, m, repeat);
+        let gallery_command = |key, m, repeat| viewer(Mode::Gallery, key, m, repeat);
         assert_eq!(gallery_command(Key::PageDown, NONE, true), Some(Cmd::PageDown));
         assert_eq!(gallery_command(Key::PageUp, NONE, false), Some(Cmd::PageUp));
         assert_eq!(gallery_command(Key::ArrowDown, NONE, false), Some(Cmd::Arrow(Arrow::Down)));
@@ -759,6 +620,7 @@ mod tests {
 
     #[test]
     fn held_keys_repeat_only_browsing_and_zoom() {
+        let command = |key, m, repeat| viewer(Mode::Viewer, key, m, repeat);
         assert_eq!(command(Key::PageDown, NONE, true), Some(Cmd::Next));
         assert_eq!(command(Key::Minus, NONE, true), Some(Cmd::ZoomOut));
         assert_eq!(command(Key::F, NONE, true), None);
@@ -771,5 +633,25 @@ mod tests {
         assert_eq!(command(Key::Z, Modifiers::CTRL, false), Some(Cmd::Undo));
         assert_eq!(command(Key::Z, NONE, false), None);
         assert_eq!(command(Key::Escape, NONE, true), None);
+        assert_eq!(command(Key::Comma, CTRL, false), Some(Cmd::Settings));
+    }
+
+    #[test]
+    fn folder_cells_and_side_buttons() {
+        let map = Keymap::default();
+        let enter = Chord::new(Press::Key(Key::Enter), NONE);
+        assert_eq!(command(&map, Mode::GalleryFolder, enter, false), Some(Cmd::OpenFolder));
+        let back = Chord::of_button(PointerButton::Extra1, NONE).unwrap();
+        assert_eq!(command(&map, Mode::Gallery, back, false), Some(Cmd::Back));
+        assert_eq!(command(&map, Mode::Viewer, back, false), None);
+    }
+
+    #[test]
+    fn changed_keys_are_used() {
+        let mut map = Keymap::default();
+        let j = Chord::new(Press::Key(Key::J), NONE);
+        map.assign(keymap::Action::Next, None, j);
+        assert_eq!(command(&map, Mode::Viewer, j, false), Some(Cmd::Next));
+        assert_eq!(command(&map, Mode::Gallery, j, true), Some(Cmd::Next));
     }
 }

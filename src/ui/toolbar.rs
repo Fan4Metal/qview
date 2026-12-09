@@ -11,6 +11,7 @@ use egui::{Color32, Painter, Pos2, Sense, Shape, Stroke, Ui, pos2, vec2};
 use super::{TOOLBAR_BG, panel_frame};
 use crate::app::App;
 use crate::input::Cmd;
+use crate::keymap::with_key;
 
 const ICON: Color32 = Color32::from_rgb(0xe0, 0xe0, 0xe0);
 const ICON_DISABLED: Color32 = Color32::from_rgb(0x74, 0x74, 0x74);
@@ -58,19 +59,19 @@ impl App {
         // Marking takes neither turns nor a crop.
         let turn = has_image && !marking;
         let edit_tip = match &self.editor {
-            Some(e) => tr!(format!("Open in {} (Ctrl+E)", e.name), format!("Открыть в {} (Ctrl+E)", e.name)),
-            None => tr!("Open in Editor (Ctrl+E)", "Открыть в редакторе (Ctrl+E)").into(),
+            Some(e) => with_key(&tr!(format!("Open in {}", e.name), format!("Открыть в {}", e.name)), Cmd::Edit),
+            None => with_key(tr!("Open in Editor", "Открыть в редакторе"), Cmd::Edit),
         };
         let edit = (Icon::Edit, Cmd::Edit, edit_tip, file);
-        let open = (Icon::Gallery, Cmd::Gallery, tr!("Gallery (G)", "Галерея (G)").into(), !cropping);
-        let delete = (Icon::Delete, Cmd::Delete, tr!("Delete (Del)", "Удалить (Del)").into(), file);
+        let open = (Icon::Gallery, Cmd::Gallery, with_key(tr!("Gallery", "Галерея"), Cmd::Gallery), !cropping);
+        let delete = (Icon::Delete, Cmd::Delete, with_key(tr!("Delete", "Удалить"), Cmd::Delete), file);
         let favorite = self.current.as_deref().is_some_and(|c| self.favorites.contains(c));
         let star = if favorite {
-            tr!("Remove from Favorites (S)", "Убрать из избранного (S)")
+            tr!("Remove from Favorites", "Убрать из избранного")
         } else {
-            tr!("Add to Favorites (S)", "Добавить в избранное (S)")
+            tr!("Add to Favorites", "Добавить в избранное")
         };
-        let star = (Icon::Star(favorite), Cmd::Favorite, star.into(), file);
+        let star = (Icon::Star(favorite), Cmd::Favorite, with_key(star, Cmd::Favorite), file);
         egui::Panel::top("toolbar")
             .frame(panel_frame(TOOLBAR_BG, egui::Margin::symmetric(2, 2)))
             .show_separator_line(false)
@@ -81,9 +82,9 @@ impl App {
                         vec![
                             vec![open],
                             vec![
-                                (Icon::Prev, Cmd::Back, tr!("Back (Alt+←)", "Назад (Alt+←)").into(), self.history.can_go_back()),
-                                (Icon::Next, Cmd::Forward, tr!("Forward (Alt+→)", "Вперёд (Alt+→)").into(), self.history.can_go_forward()),
-                                (Icon::Up, Cmd::Up, tr!("Up (Alt+↑)", "Вверх (Alt+↑)").into(), self.parent_dir().is_some()),
+                                (Icon::Prev, Cmd::Back, with_key(tr!("Back", "Назад"), Cmd::Back), self.history.can_go_back()),
+                                (Icon::Next, Cmd::Forward, with_key(tr!("Forward", "Вперёд"), Cmd::Forward), self.history.can_go_forward()),
+                                (Icon::Up, Cmd::Up, with_key(tr!("Up", "Вверх"), Cmd::Up), self.parent_dir().is_some()),
                             ],
                             vec![edit, star, delete],
                         ]
@@ -91,19 +92,19 @@ impl App {
                         vec![
                             vec![open],
                             vec![
-                                (Icon::Prev, Cmd::Prev, tr!("Previous (Page Up)", "Предыдущее (Page Up)").into(), prev),
-                                (Icon::Next, Cmd::Next, tr!("Next (Page Down)", "Следующее (Page Down)").into(), next),
+                                (Icon::Prev, Cmd::Prev, with_key(tr!("Previous", "Предыдущее"), Cmd::Prev), prev),
+                                (Icon::Next, Cmd::Next, with_key(tr!("Next", "Следующее"), Cmd::Next), next),
                             ],
                             vec![
-                                (Icon::RotateLeft, Cmd::RotateLeft, tr!("Rotate Left ([)", "Повернуть влево ([)").into(), turn),
-                                (Icon::RotateRight, Cmd::RotateRight, tr!("Rotate Right (])", "Повернуть вправо (])").into(), turn),
-                                (Icon::Crop, Cmd::Crop, tr!("Crop (C)", "Обрезать (C)").into(), turn),
-                                (Icon::Annotate, Cmd::Annotate, tr!("Mark Up (A)", "Пометки (A)").into(), crop),
+                                (Icon::RotateLeft, Cmd::RotateLeft, with_key(tr!("Rotate Left", "Повернуть влево"), Cmd::RotateLeft), turn),
+                                (Icon::RotateRight, Cmd::RotateRight, with_key(tr!("Rotate Right", "Повернуть вправо"), Cmd::RotateRight), turn),
+                                (Icon::Crop, Cmd::Crop, with_key(tr!("Crop", "Обрезать"), Cmd::Crop), turn),
+                                (Icon::Annotate, Cmd::Annotate, with_key(tr!("Mark Up", "Пометки"), Cmd::Annotate), crop),
                                 edit,
                             ],
                             vec![
-                                (Icon::ZoomIn, Cmd::ZoomIn, tr!("Zoom In (+)", "Увеличить (+)").into(), has_image),
-                                (Icon::ZoomOut, Cmd::ZoomOut, tr!("Zoom Out (-)", "Уменьшить (-)").into(), has_image),
+                                (Icon::ZoomIn, Cmd::ZoomIn, with_key(tr!("Zoom In", "Увеличить"), Cmd::ZoomIn), has_image),
+                                (Icon::ZoomOut, Cmd::ZoomOut, with_key(tr!("Zoom Out", "Уменьшить"), Cmd::ZoomOut), has_image),
                             ],
                             vec![star, delete],
                         ]
@@ -125,8 +126,8 @@ impl App {
                     // and a newer release found by the update check left
                     // of it.
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let tip = tr!("Information (I)", "Сведения (I)");
-                        if icon_button(ui, Icon::Info, tip, true, self.show_info).clicked() {
+                        let tip = with_key(tr!("Information", "Сведения"), Cmd::Info);
+                        if icon_button(ui, Icon::Info, &tip, true, self.show_info).clicked() {
                             self.clicked.push(Cmd::Info);
                         }
                         if self.updates.newer().is_some() {

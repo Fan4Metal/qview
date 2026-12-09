@@ -1127,8 +1127,8 @@ impl App {
     /// Right click on a sub-folder's cell, which then has the cursor.
     fn folder_menu(&mut self, ui: &mut Ui) {
         self.show_menu_bar_item(ui);
-        self.item(ui, tr!("Open", "Открыть").into(), "Enter", Cmd::OpenFolder, true);
-        self.item(ui, tr!("Show in Explorer", "Показать в Проводнике").into(), "", Cmd::ShowInExplorer, true);
+        self.item(ui, tr!("Open", "Открыть").into(), Cmd::OpenFolder, true);
+        self.item(ui, tr!("Show in Explorer", "Показать в Проводнике").into(), Cmd::ShowInExplorer, true);
         ui.separator();
         self.rename_item(ui, true);
         self.delete_item(ui, true);
@@ -1152,7 +1152,7 @@ impl App {
     /// or an archive).
     fn new_folder_item(&mut self, ui: &mut Ui) {
         let enabled = self.dir.as_deref().is_some_and(|d| !crate::favorites::is_virtual(d)) && !self.archive;
-        self.item(ui, tr!("New Folder…", "Новая папка…").into(), "Ctrl+Shift+N", Cmd::NewFolder, enabled);
+        self.item(ui, tr!("New Folder…", "Новая папка…").into(), Cmd::NewFolder, enabled);
     }
 
     /// The frame dragged over the grid (from anywhere on it): the images it
@@ -1219,7 +1219,7 @@ impl App {
     /// Right click on a cell, which is then the current image.
     fn cell_menu(&mut self, ui: &mut Ui) {
         self.show_menu_bar_item(ui);
-        self.item(ui, tr!("Open", "Открыть").into(), "Enter", Cmd::Gallery, true);
+        self.item(ui, tr!("Open", "Открыть").into(), Cmd::Gallery, true);
         ui.separator();
         self.favorite_item(ui, true);
         if self.can_go_to_folder() {

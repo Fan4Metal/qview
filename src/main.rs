@@ -28,6 +28,7 @@ mod icon;
 mod info;
 mod input;
 mod instance;
+mod keymap;
 mod loader;
 mod pdf;
 mod print;

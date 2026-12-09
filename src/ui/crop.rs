@@ -45,11 +45,12 @@ impl App {
                             clicked = Some(Cmd::Crop);
                         }
                         let save_as = egui::Button::new(tr!("Save As…", "Сохранить как…"));
-                        if ui.add_enabled(!saving, save_as).on_hover_text("Ctrl+Shift+S").clicked() {
+                        if ui.add_enabled(!saving, save_as).on_hover_text(crate::keymap::shortcut(Cmd::SaveAs)).clicked() {
                             clicked = Some(Cmd::SaveAs);
                         }
                         let save = egui::Button::new(tr!("Save", "Сохранить"));
-                        if ui.add_enabled(!saving, save).on_hover_text("Enter, Ctrl+S").clicked() {
+                        let keys = crate::keymap::keys_label(&[crate::keymap::Action::CropSave, crate::keymap::Action::Save]);
+                        if ui.add_enabled(!saving, save).on_hover_text(keys).clicked() {
                             clicked = Some(Cmd::Save);
                         }
                         if saving {

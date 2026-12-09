@@ -151,16 +151,22 @@ impl App {
                     None => {}
                 }
                 about_part(ui);
+                let settings = crate::keymap::with_key(tr!("Settings", "Настройки"), crate::input::Cmd::Settings);
                 let place = ui.weak(if crate::portable_dir().is_some() {
-                    tr!("Settings (Ctrl+,) are kept next to the program (portable)", "Настройки (Ctrl+,) хранятся рядом с программой (портативно)")
+                    tr!(format!("{settings} are kept next to the program (portable)"), format!("{settings} хранятся рядом с программой (портативно)"))
                 } else {
-                    tr!("Settings (Ctrl+,) are kept in the user profile", "Настройки (Ctrl+,) хранятся в профиле пользователя")
+                    tr!(format!("{settings} are kept in the user profile"), format!("{settings} хранятся в профиле пользователя"))
                 });
                 match crate::settings_dir() {
                     Some(dir) => place.on_hover_text(dir.join(crate::SETTINGS_FILE).display().to_string()),
                     None => place.on_hover_text(tr!("Settings are not saved", "Настройки не сохраняются")),
                 };
-                ui.weak(tr!("Keyboard shortcuts: K", "Сочетания клавиш: K"));
+                match crate::keymap::shortcut(crate::input::Cmd::Shortcuts) {
+                    key if key.is_empty() => {}
+                    key => {
+                        ui.weak(tr!(format!("Keyboard shortcuts: {key}"), format!("Сочетания клавиш: {key}")));
+                    }
+                }
                 ui.add_space(4.0);
             });
             closed

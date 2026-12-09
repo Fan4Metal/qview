@@ -14,6 +14,7 @@ use crate::annotate::{self, Annotating, ArrowHead, COLOURS, Drag, Mark, Measure,
 use crate::app::App;
 use crate::crop::{self, Grip};
 use crate::input::Cmd;
+use crate::keymap::{Action, Scope, keys_label, keys_of, shortcut};
 
 /// How near a mark or a handle, in points, the pointer takes it.
 const REACH: f32 = 8.0;
@@ -37,15 +38,15 @@ impl App {
             .show(root_ui, |ui| {
                 rows(ui, |ui, part| match part {
                     Part::Right => {
-                    if ui.button(tr!("Cancel", "Отмена")).on_hover_text("Esc").clicked() {
+                    if ui.button(tr!("Cancel", "Отмена")).on_hover_text(shortcut(Cmd::Escape)).clicked() {
                         clicked = Some(Cmd::Annotate);
                     }
                     let save_as = egui::Button::new(tr!("Save As…", "Сохранить как…"));
-                    if ui.add_enabled(!saving, save_as).on_hover_text("Ctrl+Shift+S").clicked() {
+                    if ui.add_enabled(!saving, save_as).on_hover_text(shortcut(Cmd::SaveAs)).clicked() {
                         clicked = Some(Cmd::SaveAs);
                     }
                     let save = egui::Button::new(tr!("Save", "Сохранить"));
-                    if ui.add_enabled(!saving, save).on_hover_text("Enter, Ctrl+S").clicked() {
+                    if ui.add_enabled(!saving, save).on_hover_text(keys_label(&[Action::MarkSave, Action::Save])).clicked() {
                         clicked = Some(Cmd::Save);
                     }
                     if saving {
@@ -59,25 +60,29 @@ impl App {
                             ui.disable();
                         }
                         for t in Tool::ALL {
-                            if ui.selectable_label(a.tool == t, t.label()).on_hover_text(t.key()).clicked() {
+                            if ui.selectable_label(a.tool == t, t.label()).on_hover_text(keys_of(Scope::Marks, Cmd::MarkTool(t))).clicked() {
                                 clicked = Some(Cmd::MarkTool(t));
                             }
                         }
                         ui.add_space(12.0);
-                        if ui.add_enabled(!a.undo.is_empty(), egui::Button::new(tr!("Undo", "Отменить"))).on_hover_text("Ctrl+Z").clicked() {
+                        if ui.add_enabled(!a.undo.is_empty(), egui::Button::new(tr!("Undo", "Отменить"))).on_hover_text(shortcut(Cmd::Undo)).clicked() {
                             clicked = Some(Cmd::Undo);
                         }
                         let delete = egui::Button::new(tr!("Delete", "Удалить"));
-                        if ui.add_enabled(a.selected.is_some(), delete).on_hover_text("Delete").clicked() {
+                        if ui.add_enabled(a.selected.is_some(), delete).on_hover_text(shortcut(Cmd::Delete)).clicked() {
                             clicked = Some(Cmd::Delete);
                         }
                         let clear = egui::Button::new(tr!("Clear", "Очистить"));
-                        let tip = tr!("Delete every mark (Ctrl+Z brings them back)", "Удалить все пометки (Ctrl+Z возвращает их)");
+                        let tip = tr!("Delete every mark (Undo brings them back)", "Удалить все пометки (отмена возвращает их)");
                         if ui.add_enabled(!a.marks.is_empty(), clear).on_hover_text(tip).clicked() {
                             a.clear();
                         }
                         ui.add_space(12.0);
-                        let tip = tr!("The marks in a list beside the image (O)", "Пометки списком рядом с изображением (O)");
+                        let tip = tr!("The marks in a list beside the image", "Пометки списком рядом с изображением");
+                        let tip = match keys_of(Scope::Marks, Cmd::MarkList) {
+                            keys if keys.is_empty() => tip.to_owned(),
+                            keys => format!("{tip} ({keys})"),
+                        };
                         if ui.selectable_label(list, tr!("List", "Список")).on_hover_text(tip).clicked() {
                             clicked = Some(Cmd::MarkList);
                         }

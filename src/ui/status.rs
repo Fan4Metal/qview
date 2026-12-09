@@ -156,16 +156,17 @@ fn separator(ui: &mut Ui) {
     ui.painter().vline(rect.center().x, rect.y_range(), Stroke::new(1.0, SEPARATOR));
 }
 
-/// How the view turns and mirrors the image, and that Ctrl+S saves it.
+/// How the view turns and mirrors the image, and the key that saves it.
 fn turned(turns: u8, flip: bool) -> String {
     let degrees = turns as u32 * 90;
-    match (turns, flip) {
-        (0, true) => tr!("Mirrored left to right, Ctrl+S saves", "Отражено слева направо, Ctrl+S — сохранить").into(),
-        (2, true) => tr!("Mirrored top to bottom, Ctrl+S saves", "Отражено сверху вниз, Ctrl+S — сохранить").into(),
-        (_, true) => tr!(
-            format!("Mirrored, turned {degrees}°, Ctrl+S saves"),
-            format!("Отражено и повёрнуто на {degrees}°, Ctrl+S — сохранить")
-        ),
-        _ => tr!(format!("Turned {degrees}°, Ctrl+S saves"), format!("Повёрнуто на {degrees}°, Ctrl+S — сохранить")),
+    let state = match (turns, flip) {
+        (0, true) => tr!("Mirrored left to right", "Отражено слева направо").into(),
+        (2, true) => tr!("Mirrored top to bottom", "Отражено сверху вниз").into(),
+        (_, true) => tr!(format!("Mirrored, turned {degrees}°"), format!("Отражено и повёрнуто на {degrees}°")),
+        _ => tr!(format!("Turned {degrees}°"), format!("Повёрнуто на {degrees}°")),
+    };
+    match crate::keymap::shortcut(crate::input::Cmd::Save) {
+        key if key.is_empty() => state,
+        key => tr!(format!("{state}, {key} saves"), format!("{state}, {key} — сохранить")),
     }
 }
