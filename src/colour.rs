@@ -134,11 +134,13 @@ pub fn reread_monitor() {
     state.kept.retain(|k| !k.to_monitor);
 }
 
-/// The file name of the monitor's profile, when there is one, read now if
-/// it was not yet.
-pub fn monitor_profile_name() -> Option<String> {
+/// The file name of the profile of the window's monitor, when it has one,
+/// and whether the images are converted to it (it is not sRGB in effect);
+/// read now if it was not yet.
+pub fn monitor_profile() -> (Option<String>, bool) {
     let mut state = STATE.lock().unwrap();
-    display(&mut state).name.clone()
+    let display = display(&mut state);
+    (display.name.clone(), display.profile.is_some())
 }
 
 /// The monitor's profile in `state`, read if it was not yet.

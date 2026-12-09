@@ -304,15 +304,11 @@ impl App {
                 Mode::Srgb => tr!("To sRGB", "В sRGB"),
                 Mode::Monitor => tr!("To the monitor's profile", "В профиль монитора"),
             };
-            let monitor = match crate::colour::monitor_profile_name() {
-                Some(name) => tr!(format!("The monitor's profile: {name}."), format!("Профиль монитора: {name}.")),
-                None => tr!("The monitor has no profile: sRGB is taken.".to_owned(), "У монитора нет профиля: берётся sRGB.".to_owned()),
-            };
             let hint = tr!(
-                format!("Photos with a colour profile (a phone's Display P3, a camera's Adobe RGB) are shown in their colours, not oversaturated or faded; to the monitor's profile also corrects the images without one, taken as sRGB. {monitor}"),
-                format!("Фотографии с цветовым профилем (Display P3 телефона, Adobe RGB камеры) показываются в своих цветах, без перенасыщенности или блёклости; в профиль монитора исправляет и изображения без профиля, считая их sRGB. {monitor}")
+                "Photos with a colour profile (a phone's Display P3, a camera's Adobe RGB) are shown in their colours, not oversaturated or faded. To sRGB converts only them; to the monitor's profile converts every image to the profile Windows gives the monitor, taking those without one as sRGB.",
+                "Фотографии с цветовым профилем (Display P3 телефона, Adobe RGB камеры) показываются в своих цветах, без перенасыщенности или блёклости. «В sRGB» преобразует только их; «В профиль монитора» преобразует все изображения в профиль, назначенный монитору в Windows, а изображения без профиля считает sRGB."
             );
-            row(ui, tr!("Colour management", "Управление цветом"), Some(&hint), CHOICE_WIDTH, |ui| {
+            row(ui, tr!("Colour management", "Управление цветом"), Some(hint), CHOICE_WIDTH, |ui| {
                 let mut chosen = self.colour_mode;
                 egui::ComboBox::from_id_salt("settings_colour").selected_text(label(chosen)).width(CHOICE_WIDTH - 10.0).show_ui(ui, |ui| {
                     for mode in Mode::ALL {
@@ -323,6 +319,35 @@ impl App {
                     self.clicked.push(Cmd::ColourMode(chosen));
                 }
             });
+            if self.colour_mode == Mode::Monitor {
+                divider(ui);
+                // What was found, not a choice: the window's monitor now.
+                let state = match crate::colour::monitor_profile() {
+                    (Some(name), true) => tr!(
+                        format!("Its profile in Windows is {name}: every image is converted to it."),
+                        format!("Его профиль в Windows — {name}: все изображения преобразуются в него.")
+                    ),
+                    (Some(name), false) => tr!(
+                        format!("Its profile in Windows is {name}, which is sRGB: only photos with another profile are converted."),
+                        format!("Его профиль в Windows — {name}, это sRGB: преобразуются только фотографии с другим профилем.")
+                    ),
+                    (None, _) => tr!(
+                        "Windows gives it no profile, so it is taken as sRGB: only photos with another profile are converted.".to_owned(),
+                        "Windows не назначила ему профиль, поэтому он считается sRGB: преобразуются только фотографии с другим профилем.".to_owned()
+                    ),
+                };
+                let again = row(ui, tr!("The window's monitor", "Монитор окна"), Some(&state), CHOICE_WIDTH, |ui| {
+                    ui.button(tr!("Read again", "Прочитать снова"))
+                        .on_hover_text(tr!(
+                            "After another profile was chosen for the monitor in Windows",
+                            "После того как монитору назначили другой профиль в Windows"
+                        ))
+                        .clicked()
+                });
+                if again {
+                    self.clicked.push(Cmd::ColourMode(Mode::Monitor));
+                }
+            }
             divider(ui);
             row(
                 ui,
