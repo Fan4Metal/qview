@@ -376,7 +376,7 @@ mod tests {
         let _com = crate::win::com_init();
         for round in 0..3 {
             let t = std::time::Instant::now();
-            let (img, _) = crate::loader::read(&path).unwrap();
+            let (img, ..) = crate::loader::read(&path, 0).unwrap();
             let read = t.elapsed().as_secs_f64() * 1e3;
             let t = std::time::Instant::now();
             let h = Histogram::of_image(&img);

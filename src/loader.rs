@@ -42,6 +42,11 @@ pub struct Meta {
     /// A GIF or WebP of more than one frame (see `anim`); the pixels are
     /// its first frame.
     pub animated: bool,
+    /// The images of a file of several (`pages`: a TIFF's pages, an icon's
+    /// sizes, a HEIF file's top-level images); 1 for any other.
+    pub pages: usize,
+    /// Which of them the pixels are, from 0.
+    pub page: usize,
     /// Counted by the decoder thread while the information panel's
     /// histogram is open (`Loader::set_histograms`); of the first frame of
     /// an animation.
@@ -136,6 +141,12 @@ impl Loader {
     }
 
     /// Count the histogram of the images decoded from now on, or not.
+    /// Whether histograms are counted now (for a page decoded elsewhere,
+    /// `decode_page`).
+    pub fn histograms(&self) -> bool {
+        self.shared.histograms.load(Relaxed)
+    }
+
     pub fn set_histograms(&self, on: bool) {
         self.shared.histograms.store(on, Relaxed);
     }
@@ -337,17 +348,42 @@ fn is_jpeg_file(path: &Path) -> bool {
     std::fs::File::open(path).and_then(|mut f| f.read_exact(&mut head)).is_ok() && head == [0xFF, 0xD8, 0xFF]
 }
 
-/// Read and decode `path`, turned upright by its EXIF orientation: with
-/// the `image` crate, or with Windows' codecs (`wic`) what it cannot read.
-/// An image in an archive (`archive`) only with the `image` crate.
-pub fn read(path: &Path) -> Result<(DynamicImage, Meta), String> {
-    read_icc(path).map(|(img, meta, _)| (img, meta))
+/// An image read, with its ICC profile.
+pub type WithIcc = (DynamicImage, Meta, Option<Vec<u8>>);
+
+/// Read and decode `path`, turned upright by its EXIF orientation, with
+/// its ICC profile: with the `image` crate, or with Windows' codecs (`wic`)
+/// what it cannot read; an image in an archive (`archive`) only with the
+/// `image` crate. `page` (from 0; 0 for any file but one of several,
+/// `Meta::pages`): a TIFF's from Windows' decoder, a HEIF file's from
+/// libheif, an icon's from the `image` crate.
+pub fn read(path: &Path, page: usize) -> Result<WithIcc, String> {
+    if page == 0 {
+        return read_icc(path);
+    }
+    if !crate::archive::inside(path) && (crate::heif::takes(path) || crate::pages::tiff_pages_of(path) > 1) {
+        return read_wic_page(path, false, None, page);
+    }
+    read_image_page(path, page)
 }
 
-/// An image read, with its ICC profile.
-type WithIcc = (DynamicImage, Meta, Option<Vec<u8>>);
+/// Page `page` of `path` ready for the GPU, as `decode` makes the first
+/// (which it is for page 0).
+pub fn decode_page(path: &Path, page: usize, max_side: usize, count: bool) -> Result<(Pixels, Meta), String> {
+    if page == 0 {
+        return decode(path, max_side, count);
+    }
+    let (mut img, mut meta, icc) = read(path, page)?;
+    if img.width() as usize > max_side || img.height() as usize > max_side {
+        img = img.thumbnail(max_side as u32, max_side as u32);
+    }
+    let (width, height) = (img.width(), img.height());
+    let (pixels, histogram) = finish(to_bgra(img), width, height, count, icc.as_deref());
+    meta.histogram = histogram.map(Arc::new);
+    Ok((pixels, meta))
+}
 
-/// `read`, with the image's ICC profile.
+/// `read` of the first page.
 fn read_icc(path: &Path) -> Result<WithIcc, String> {
     if crate::archive::inside(path) {
         return read_image_icc(path);
@@ -395,6 +431,8 @@ fn draw_svg(path: &Path, bytes: &[u8], scale: impl FnOnce(u32, u32) -> f32) -> R
         file_size: bytes.len() as u64,
         modified: crate::archive::metadata(path).map_or(0, |(_, m)| m),
         animated: false,
+        pages: 1,
+        page: 0,
         histogram: None,
         decode_ms: 0.0,
     };
@@ -423,23 +461,40 @@ pub fn read_wic(path: &Path, bgra: bool) -> Result<(DynamicImage, Meta), String>
 /// side: libheif may then give the file's own smaller thumbnail
 /// (`heif::decode_within`); `Meta` keeps the image's size.
 fn read_wic_icc(path: &Path, bgra: bool, within: Option<u32>) -> Result<WithIcc, String> {
+    read_wic_page(path, bgra, within, 0)
+}
+
+/// `read_wic_icc` of page `page` (`pages`): libheif's top-level image, or
+/// the frame of Windows' decoder that is a TIFF's page.
+fn read_wic_page(path: &Path, bgra: bool, within: Option<u32>, page: usize) -> Result<WithIcc, String> {
     use std::os::windows::fs::MetadataExt;
     let file = std::fs::metadata(path).map_err(|e| e.to_string())?;
+    // A TIFF that `image` cannot read comes here too, and its pages.
+    let tiff = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("tif") || e.eq_ignore_ascii_case("tiff"));
+    let frames = if tiff { crate::pages::tiff_frames_of(path) } else { Vec::new() };
+    let frame = match page {
+        0 => 0,
+        _ if crate::heif::takes(path) => 0,
+        _ => *frames.get(page).ok_or_else(|| format!("there is no page {}", page + 1))?,
+    };
     let heif = match within {
         Some(side) => crate::heif::decode_within(path, side, bgra).map(|r| r.map(|(image, full)| (image, Some(full)))),
-        None => crate::heif::decode(path, bgra).map(|r| r.map(|image| (image, None))),
+        None => crate::heif::decode_page(path, page, bgra).map(|r| r.map(|image| (image, None))),
     };
     let (mut image, full) = match heif {
         Some(Ok(decoded)) => decoded,
+        // Windows' decoder has no pages of a HEIF file.
+        Some(Err(e)) if page > 0 => return Err(e),
         Some(Err(e)) => (crate::wic::decode(path, bgra).map_err(|_| e)?, None),
         None => (
-            crate::wic::decode(path, bgra).map_err(|e| match crate::wic::needs(path) {
+            crate::wic::decode_frame(path, frame, bgra).map_err(|e| match crate::wic::needs(path) {
                 Some(needs) => format!("{e}\n\n{needs}"),
                 None => e,
             })?,
             None,
         ),
     };
+    let pages = if tiff { frames.len().max(1) } else { image.pages };
     // Windows' codecs give none: a JPEG's segments, a TIFF's tags.
     let icc = image.icc.take().or_else(|| crate::info::icc_profile(path));
     let buffer = image::RgbaImage::from_raw(image.width, image.height, image.pixels).ok_or("bad image size")?;
@@ -461,6 +516,8 @@ fn read_wic_icc(path: &Path, bgra: bool, within: Option<u32>) -> Result<WithIcc,
         file_size: file.len(),
         modified: file.last_write_time(),
         animated: false,
+        pages,
+        page,
         histogram: None,
         decode_ms: 0.0,
     };
@@ -470,6 +527,13 @@ fn read_wic_icc(path: &Path, bgra: bool, within: Option<u32>) -> Result<WithIcc,
 /// Read and decode `path` (a file, or an image in an archive) with the
 /// `image` crate, upright, with its ICC profile.
 fn read_image_icc(path: &Path) -> Result<WithIcc, String> {
+    read_image_page(path, 0)
+}
+
+/// `read_image_icc` of page `page`: an icon's image of that place among
+/// its sizes (`pages::ico_single`); a TIFF's pages are counted, only the
+/// first is read here.
+fn read_image_page(path: &Path, page: usize) -> Result<WithIcc, String> {
     // Only what the composite needs: the layers before it may be most of
     // the file.
     if crate::psd::takes(path)
@@ -496,7 +560,13 @@ fn read_image_icc(path: &Path) -> Result<WithIcc, String> {
         return read_psd(path, Cursor::new(&bytes[..]), bytes.len() as u64);
     }
     let modified = crate::archive::metadata(path).map_or(0, |(_, m)| m);
-    let mut reader = ImageReader::new(Cursor::new(&bytes[..])).with_guessed_format().map_err(|e| e.to_string())?;
+    // An icon: the image of the page alone, the largest for the first.
+    let (icon, pages) = match crate::pages::ico_pages(&bytes) {
+        Some(n) => (Some(crate::pages::ico_single(&bytes, page).ok_or_else(|| format!("there is no image {}", page + 1))?), n),
+        None => (None, 1),
+    };
+    let data = icon.as_deref().unwrap_or(&bytes);
+    let mut reader = ImageReader::new(Cursor::new(data)).with_guessed_format().map_err(|e| e.to_string())?;
     if reader.format().is_none()
         && let Ok(format) = ImageFormat::from_path(path)
     {
@@ -509,6 +579,8 @@ fn read_image_icc(path: &Path) -> Result<WithIcc, String> {
     let mut decoder = reader.into_decoder().map_err(|e| e.to_string())?;
     let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
     let bits = decoder.original_color_type().bits_per_pixel();
+    // An icon's images are told apart by their depth too.
+    let bits = icon.as_ref().and_then(|_| crate::pages::ico_bits(&bytes, page)).unwrap_or(bits);
     let alpha = decoder.color_type().has_alpha();
     let icc = decoder.icc_profile().ok().flatten();
     let mut img = DynamicImage::from_decoder(decoder).map_err(|e| e.to_string())?;
@@ -518,6 +590,12 @@ fn read_image_icc(path: &Path) -> Result<WithIcc, String> {
     }
     img.apply_orientation(orientation);
     let animated = crate::anim::is_animated(&bytes, format);
+    // A TIFF's other pages are Windows' to decode, so of a file on disk.
+    let pages = if format == ImageFormat::Tiff && !crate::archive::inside(path) {
+        crate::pages::tiff_frames(&bytes).len().max(1)
+    } else {
+        pages
+    };
     let meta = Meta {
         width: img.width(),
         height: img.height(),
@@ -527,6 +605,8 @@ fn read_image_icc(path: &Path) -> Result<WithIcc, String> {
         file_size: bytes.len() as u64,
         modified,
         animated,
+        pages,
+        page,
         histogram: None,
         decode_ms: 0.0,
     };
@@ -550,6 +630,8 @@ fn read_jxl(path: &Path, bytes: &[u8], bgra: bool) -> Result<WithIcc, String> {
         file_size: bytes.len() as u64,
         modified: crate::archive::metadata(path).map_or(0, |(_, m)| m),
         animated: jxl.animated,
+        pages: 1,
+        page: 0,
         histogram: None,
         decode_ms: 0.0,
     };
@@ -571,6 +653,8 @@ fn read_psd<R: std::io::Read + std::io::Seek>(path: &Path, r: R, file_size: u64)
         file_size,
         modified: crate::archive::metadata(path).map_or(0, |(_, m)| m),
         animated: false,
+        pages: 1,
+        page: 0,
         histogram: None,
         decode_ms: 0.0,
     };
@@ -955,7 +1039,7 @@ mod tests {
             assert_eq!((pixels.width, pixels.height, pixels.levels.len()), (16, 12, 5), "{name}");
             assert_eq!((meta.width, meta.height, meta.bits, meta.alpha, meta.format), (16, 12, 32, Some(true), "JPEG XL"));
             // Straight RGBA, as written: r 16x, g 20y, b 8(x + y), a 255 - 12x.
-            let (img, _) = read(&path).unwrap();
+            let (img, ..) = read(&path, 0).unwrap();
             assert_eq!(img.into_rgba8().get_pixel(3, 2).0, [48, 40, 40, 219], "{name}");
             assert_eq!(crate::header::read(&path).map(crate::header::Size::upright), Some((16, 12)), "{name}");
         }
@@ -981,7 +1065,7 @@ mod tests {
             assert_eq!(meta.file_size, std::fs::metadata(&path).unwrap().len());
             assert_eq!(crate::header::read(&path).map(crate::header::Size::upright), Some((3, 2)), "{name}");
             assert_eq!(crate::info::read(&path).dpi, Some((300.0, 300.0)), "{name}");
-            let decoded = crate::edit::decode(&path, &std::fs::read(&path).unwrap()).unwrap();
+            let decoded = crate::edit::decode(&path, &std::fs::read(&path).unwrap(), 0).unwrap();
             assert_eq!(decoded.img.into_rgba8().get_pixel(2, 1).0, [255, 0, 0, 128], "{name}");
         }
         std::fs::remove_dir_all(&dir).unwrap();

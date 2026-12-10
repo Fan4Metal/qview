@@ -748,6 +748,9 @@ pub struct App {
     cloak: Option<Cloak>,
     /// The animation of the image on screen, while it plays.
     pub player: Option<crate::anim::Player>,
+    /// The pages of the image on screen being turned (`.` and `,`), while
+    /// one is decoded or was last.
+    pager: Option<crate::pages::Pager>,
 }
 
 /// Files being copied by the shell on a thread (see `win::copy_to`).
@@ -878,6 +881,8 @@ pub struct InfoSlot {
 /// The histogram of an image decoded without it (see `App::update_histogram`).
 pub struct HistogramSlot {
     pub path: PathBuf,
+    /// Of a file of several images (`pages`), the one counted.
+    page: usize,
     /// None while it is counted, or when the file could not be read.
     pub histogram: Option<Arc<crate::histogram::Histogram>>,
     rx: Option<mpsc::Receiver<Option<crate::histogram::Histogram>>>,
@@ -887,6 +892,8 @@ pub struct HistogramSlot {
 /// `App::update_colour`).
 pub struct PixelSlot {
     pub path: PathBuf,
+    /// Of a file of several images (`pages`), the one read.
+    page: usize,
     /// None while it is read, or when it could not be.
     pub image: Option<Arc<image::DynamicImage>>,
     rx: Option<mpsc::Receiver<Option<image::DynamicImage>>>,
@@ -1268,6 +1275,7 @@ impl App {
             fullscreen: false,
             cloak,
             player: None,
+            pager: None,
         };
         if let Some(path) = initial {
             app.open(ctx, path);
@@ -2202,20 +2210,23 @@ impl App {
             slot.rx = None;
         }
         let counting = self.histogram.as_ref().is_some_and(|h| h.rx.is_some());
-        let without = matches!(self.cache.get(&path), Some(Slot::Ready(p)) if p.meta.histogram.is_none());
-        if !counting && without && self.histogram.as_ref().is_none_or(|h| h.path != path) {
+        let (without, page) = match self.cache.get(&path) {
+            Some(Slot::Ready(p)) => (p.meta.histogram.is_none(), p.meta.page),
+            _ => (false, 0),
+        };
+        if !counting && without && self.histogram.as_ref().is_none_or(|h| h.path != path || h.page != page) {
             let (tx, rx) = mpsc::channel();
             let (ctx, file) = (ctx.clone(), path.clone());
             std::thread::spawn(move || {
                 let _com = win::com_init();
                 let start = Instant::now();
-                let histogram = crate::loader::read(&file).ok().map(|(img, _)| crate::histogram::Histogram::of_image(&img));
+                let histogram = crate::loader::read(&file, page).ok().map(|(img, ..)| crate::histogram::Histogram::of_image(&img));
                 log::debug!("histogram of {} read again in {:.1} ms", file.display(), start.elapsed().as_secs_f64() * 1e3);
                 if tx.send(histogram).is_ok() {
                     ctx.request_repaint();
                 }
             });
-            self.histogram = Some(HistogramSlot { path, histogram: None, rx: Some(rx) });
+            self.histogram = Some(HistogramSlot { path, page, histogram: None, rx: Some(rx) });
         }
     }
 
@@ -2240,7 +2251,11 @@ impl App {
             slot.rx = None;
         }
         let reading = self.colour_pixels.as_ref().is_some_and(|c| c.rx.is_some());
-        if !reading && self.colour_pixels.as_ref().is_none_or(|c| c.path != path) {
+        let page = match self.cache.get(&path) {
+            Some(Slot::Ready(p)) => p.meta.page,
+            _ => 0,
+        };
+        if !reading && self.colour_pixels.as_ref().is_none_or(|c| c.path != path || c.page != page) {
             // The previous image goes now, not after the next is read.
             self.colour_pixels = None;
             let (tx, rx) = mpsc::channel();
@@ -2248,13 +2263,13 @@ impl App {
             std::thread::spawn(move || {
                 let _com = win::com_init();
                 let start = Instant::now();
-                let image = crate::loader::read(&file).ok().map(|(img, _)| img);
+                let image = crate::loader::read(&file, page).ok().map(|(img, ..)| img);
                 log::debug!("pixels of {} read again in {:.1} ms", file.display(), start.elapsed().as_secs_f64() * 1e3);
                 if tx.send(image).is_ok() {
                     ctx.request_repaint();
                 }
             });
-            self.colour_pixels = Some(PixelSlot { path, image: None, rx: Some(rx) });
+            self.colour_pixels = Some(PixelSlot { path, page, image: None, rx: Some(rx) });
         }
     }
 
@@ -3016,6 +3031,80 @@ impl App {
         }
     }
 
+    /// The image on screen when it is one of a file of several images
+    /// (`pages`), in the viewer: its path, the page shown and how many.
+    pub fn paged(&self) -> Option<(PathBuf, usize, usize)> {
+        let (path, picture) = self.shown.as_ref()?;
+        (picture.meta.pages > 1 && !self.gallery_open && self.current.as_ref() == Some(path) && !self.editing_image())
+            .then(|| (path.clone(), picture.meta.page, picture.meta.pages))
+    }
+
+    /// Show the next page of the image on screen, or the previous one (the
+    /// last before the first): decoded on a thread (`pages::Pager`), it
+    /// takes the place of the page shown when it is ready. Pressed again
+    /// meanwhile, it goes on from the page asked for.
+    fn turn_page(&mut self, ctx: &egui::Context, forward: bool) {
+        let Some((path, shown, pages)) = self.paged() else { return };
+        let from = self.pager.as_ref().filter(|p| p.path == path && p.busy()).map_or(shown, |p| p.wanted);
+        let to = if forward { (from + 1) % pages } else { (from + pages - 1) % pages };
+        if self.pager.as_ref().is_none_or(|p| p.path != path) {
+            self.pager = Some(crate::pages::Pager::new(path, shown, ctx.clone()));
+        }
+        let (max_side, count) = (ctx.input(|i| i.max_texture_side), self.loader.histograms());
+        if let Some(pager) = &mut self.pager {
+            if to == shown && pager.busy() {
+                // Back where it was: what is being decoded is dropped.
+                pager.wanted = to;
+            } else if to != shown || pager.busy() {
+                pager.want(to, max_side, count);
+            }
+        }
+    }
+
+    /// Put the page decoded (`turn_page`) in the place of the picture of
+    /// its file, which then goes on screen (`sync_shown`); one wanted
+    /// meanwhile is asked for next. The pager goes with the image.
+    fn poll_page(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        let Some(pager) = &mut self.pager else { return };
+        let path = pager.path.clone();
+        let shown = match self.cache.get(&path) {
+            Some(Slot::Ready(picture)) if self.current.as_ref() == Some(&path) => picture.meta.page,
+            _ => {
+                self.pager = None;
+                return;
+            }
+        };
+        let Some((page, result)) = pager.poll() else { return };
+        if page != pager.wanted {
+            if pager.wanted != shown {
+                let (max_side, count) = (ctx.input(|i| i.max_texture_side), self.loader.histograms());
+                let wanted = pager.wanted;
+                pager.want(wanted, max_side, count);
+            }
+            return;
+        }
+        match result {
+            Ok((pixels, meta)) => {
+                let level = self.start_level(&path, &pixels, &meta, ctx);
+                match Texture::new(self.gl.clone(), &pixels, level, |t| frame.register_native_glow_texture(t)) {
+                    Ok(texture) => {
+                        // The levels waiting were the other page's.
+                        self.partial.remove(&path);
+                        if texture.base_level() > 0 {
+                            self.partial.insert(path.clone(), pixels);
+                        }
+                        self.cache.insert(path, Slot::Ready(Picture { texture: Rc::new(texture), meta }));
+                    }
+                    Err(e) => self.notice(e),
+                }
+            }
+            Err(e) => {
+                let n = page + 1;
+                self.notice(tr!(format!("Page {n} cannot be shown: {e}"), format!("Страницу {n} не удалось показать: {e}")));
+            }
+        }
+    }
+
     /// Put the current image on screen once it is decoded.
     fn sync_shown(&mut self) {
         // Waited for only while it is current (it blocks saving).
@@ -3033,11 +3122,15 @@ impl App {
                     None => (false, false),
                 };
                 if !same_texture {
+                    let same_page = self.shown.as_ref().is_some_and(|(_, s)| s.meta.page == picture.meta.page);
                     if !same_path {
                         self.view.next_image();
                     } else if self.reloading.as_ref() == Some(current) {
                         self.view.turns = 0;
                         self.view.flip = false;
+                        self.view.offset = Vec2::ZERO;
+                    } else if !same_page {
+                        // Another page, perhaps of another size: from its middle.
                         self.view.offset = Vec2::ZERO;
                     }
                     if self.reloading.as_ref() == Some(current) {
@@ -3462,6 +3555,8 @@ impl App {
             Cmd::NextFrame | Cmd::PrevFrame => {
                 if let Some(player) = &mut self.player {
                     player.step(cmd == Cmd::NextFrame);
+                } else {
+                    self.turn_page(ctx, cmd == Cmd::NextFrame);
                 }
             }
             Cmd::FullScreen | Cmd::WindowFullScreen => ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!Self::is_fullscreen(ctx))),
@@ -4399,7 +4494,8 @@ impl App {
             (Some(_), Some(a)) => a.marks.clone(),
             _ => Vec::new(),
         };
-        edit::Job { src: path, dst: PathBuf::new(), size, turns, flip, crop, marks, resize: None, quality: None, remove: crate::metadata::Kinds::NONE }
+        let page = shown.as_ref().map_or(0, |(_, picture)| picture.meta.page);
+        edit::Job { src: path, page, dst: PathBuf::new(), size, turns, flip, crop, marks, resize: None, quality: None, remove: crate::metadata::Kinds::NONE }
     }
 
     /// Put the images of an archive to copy (`targets`) on the clipboard as
@@ -5059,7 +5155,7 @@ impl App {
         let quality = options.filter(|_| edit::Format::of(&dst) == Some(edit::Format::Jpeg)).map(|o| o.quality);
         let size = [picture.meta.width, picture.meta.height];
         let job =
-            edit::Job { src: path, dst, size, turns: self.view.turns, flip: self.view.flip, crop, marks, resize, quality, remove };
+            edit::Job { src: path, page: picture.meta.page, dst, size, turns: self.view.turns, flip: self.view.flip, crop, marks, resize, quality, remove };
         self.start_save(ctx, vec![job], false);
     }
 
@@ -5129,7 +5225,7 @@ impl App {
                     dir.join(name)
                 };
                 planned.insert(dst.to_string_lossy().to_lowercase());
-                edit::Job { src, dst, size: [0, 0], turns, flip, crop: None, marks: Vec::new(), resize: None, quality: None, remove }
+                edit::Job { src, page: 0, dst, size: [0, 0], turns, flip, crop: None, marks: Vec::new(), resize: None, quality: None, remove }
             })
             .collect();
         let n = jobs.len();
@@ -5319,7 +5415,7 @@ impl App {
             .map(|src| {
                 let dst = settings.destination(&src, &planned);
                 planned.insert(dst.to_string_lossy().to_lowercase());
-                edit::Job { src, dst, size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize, quality: None, remove }
+                edit::Job { src, page: 0, dst, size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize, quality: None, remove }
             })
             .collect();
         let n = jobs.len();
@@ -5354,7 +5450,7 @@ impl App {
         let (turns, flip) = if self.editable().is_some() { (self.view.turns, self.view.flip) } else { (0, false) };
         let dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
         let name = edit::suggested_name(&path, format.extensions()[0], "", |n| dir.join(n).exists());
-        let job = edit::Job { src: path, dst: dir.join(name), size: [0, 0], turns, flip, crop: None, marks: Vec::new(), resize: None, quality: None, remove: crate::metadata::Kinds::NONE };
+        let job = edit::Job { src: path, page: 0, dst: dir.join(name), size: [0, 0], turns, flip, crop: None, marks: Vec::new(), resize: None, quality: None, remove: crate::metadata::Kinds::NONE };
         self.start_save(ctx, vec![job], true);
     }
 
@@ -5373,7 +5469,7 @@ impl App {
                 });
                 let dst = dir.join(name);
                 planned.insert(dst.to_string_lossy().to_lowercase());
-                edit::Job { src, dst, size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: crate::metadata::Kinds::NONE }
+                edit::Job { src, page: 0, dst, size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: crate::metadata::Kinds::NONE }
             })
             .collect();
         let n = jobs.len();
@@ -6228,6 +6324,7 @@ impl eframe::App for App {
         self.poll_favorites_gone();
         self.poll_pinned_gone();
         self.poll_decoded(&ctx, frame);
+        self.poll_page(&ctx, frame);
         self.detail.poll(&ctx, &self.gl, frame);
         if let Some(gallery) = &mut self.gallery {
             gallery.poll(&self.gl, frame, &ctx);

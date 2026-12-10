@@ -60,6 +60,10 @@ struct Lib {
     read_from_memory: unsafe extern "C" fn(Context, *const c_void, usize, *const c_void) -> Error,
     read_from_reader: unsafe extern "C" fn(Context, *const Reader, *mut c_void, *const c_void) -> Error,
     primary_handle: unsafe extern "C" fn(Context, *mut Handle) -> Error,
+    primary_id: unsafe extern "C" fn(Context, *mut u32) -> Error,
+    top_level_count: unsafe extern "C" fn(Context) -> c_int,
+    top_level_ids: unsafe extern "C" fn(Context, *mut u32, c_int) -> c_int,
+    image_handle: unsafe extern "C" fn(Context, u32, *mut Handle) -> Error,
     handle_release: unsafe extern "C" fn(Handle),
     handle_width: unsafe extern "C" fn(Handle) -> c_int,
     handle_height: unsafe extern "C" fn(Handle) -> c_int,
@@ -136,6 +140,10 @@ fn load(path: &Path) -> Option<Lib> {
         read_from_memory: get!("heif_context_read_from_memory_without_copy"),
         read_from_reader: get!("heif_context_read_from_reader"),
         primary_handle: get!("heif_context_get_primary_image_handle"),
+        primary_id: get!("heif_context_get_primary_image_ID"),
+        top_level_count: get!("heif_context_get_number_of_top_level_images"),
+        top_level_ids: get!("heif_context_get_list_of_top_level_image_IDs"),
+        image_handle: get!("heif_context_get_image_handle"),
         handle_release: get!("heif_image_handle_release"),
         handle_width: get!("heif_image_handle_get_width"),
         handle_height: get!("heif_image_handle_get_height"),
@@ -191,30 +199,58 @@ pub fn takes(path: &Path) -> bool {
     }
 }
 
-/// A libheif context with the primary image's handle, freed when dropped.
+/// A libheif context with the primary image's handle, or another top-level
+/// image's (a page, `pages`), freed when dropped.
 struct Primary {
     lib: &'static Lib,
     context: Context,
     handle: Handle,
+    /// The file's top-level images: its pages.
+    pages: usize,
 }
 
 impl Primary {
-    /// `read` fills the context (from memory or through a reader).
-    fn new(lib: &'static Lib, read: impl FnOnce(Context) -> Error) -> Result<Self, String> {
+    /// `read` fills the context (from memory or through a reader); `page`
+    /// is the image whose handle is taken: 0 the primary one, then the
+    /// other top-level images in the file's order.
+    fn new(lib: &'static Lib, read: impl FnOnce(Context) -> Error, page: usize) -> Result<Self, String> {
         let context = unsafe { (lib.context_alloc)() };
         if context.is_null() {
             return Err("libheif: no context".into());
         }
-        let mut primary = Primary { lib, context, handle: null_mut() };
+        let mut primary = Primary { lib, context, handle: null_mut(), pages: 1 };
         // The tiles of a photo decode in parallel: 4 threads by default,
         // 8 took a 12 MP iPhone photo from ~120 to ~95 ms, more gained
         // nothing.
         let threads = std::thread::available_parallelism().map_or(4, |n| n.get().min(8));
         unsafe { (lib.max_threads)(context, threads as c_int) };
         check(read(context))?;
-        check(unsafe { (lib.primary_handle)(context, &mut primary.handle) })?;
+        let ids = top_level(lib, context);
+        primary.pages = ids.len().max(1);
+        if page == 0 {
+            check(unsafe { (lib.primary_handle)(context, &mut primary.handle) })?;
+        } else {
+            let id = *ids.get(page).ok_or_else(|| format!("libheif: no image {}", page + 1))?;
+            check(unsafe { (lib.image_handle)(context, id, &mut primary.handle) })?;
+        }
         Ok(primary)
     }
+}
+
+/// The IDs of the top-level images of `context` (not thumbnails, depth
+/// maps or a grid's tiles), the primary one first.
+fn top_level(lib: &'static Lib, context: Context) -> Vec<u32> {
+    let n = unsafe { (lib.top_level_count)(context) }.clamp(0, 4096);
+    let mut ids = vec![0u32; n as usize];
+    let got = unsafe { (lib.top_level_ids)(context, ids.as_mut_ptr(), n) };
+    ids.truncate(got.clamp(0, n) as usize);
+    let mut primary = 0;
+    if check(unsafe { (lib.primary_id)(context, &mut primary) }).is_ok()
+        && let Some(i) = ids.iter().position(|&id| id == primary)
+    {
+        ids[..=i].rotate_right(1);
+    }
+    ids
 }
 
 impl Drop for Primary {
@@ -228,15 +264,15 @@ impl Drop for Primary {
     }
 }
 
-/// Decode the primary image of `path`, upright: premultiplied BGRA with
-/// `bgra`, otherwise straight RGBA, as `wic::decode`. `None` if heif.dll
-/// does not take it (see [`takes`]).
-pub fn decode(path: &Path, bgra: bool) -> Option<Result<Image, String>> {
+/// Decode the top-level image `page` of `path` (`pages`; 0 the primary
+/// one), upright: premultiplied BGRA with `bgra`, otherwise straight RGBA,
+/// as `wic::decode`. `None` if heif.dll does not take it (see [`takes`]).
+pub fn decode_page(path: &Path, page: usize, bgra: bool) -> Option<Result<Image, String>> {
     if !takes(path) {
         return None;
     }
     let lib = lib()?;
-    Some(decode_with(lib, path, bgra, None).map(|(image, _)| image))
+    Some(decode_with(lib, path, bgra, None, page).map(|(image, _)| image))
 }
 
 /// `decode` for a thumbnail fitted into `side` x `side`: the file's own
@@ -250,7 +286,7 @@ pub fn decode_within(path: &Path, side: u32, bgra: bool) -> Option<Result<WithSi
         return None;
     }
     let lib = lib()?;
-    Some(decode_with(lib, path, bgra, Some(side)))
+    Some(decode_with(lib, path, bgra, Some(side), 0))
 }
 
 /// The smallest of the primary image's thumbnails at least `side` on its
@@ -286,11 +322,13 @@ impl Drop for Thumbnail {
 /// of the primary image.
 pub type WithSize = (Image, (u32, u32));
 
-fn decode_with(lib: &'static Lib, path: &Path, bgra: bool, within: Option<u32>) -> Result<WithSize, String> {
+fn decode_with(lib: &'static Lib, path: &Path, bgra: bool, within: Option<u32>, page: usize) -> Result<WithSize, String> {
     let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
-    let primary = Primary::new(lib, |context| unsafe {
-        (lib.read_from_memory)(context, bytes.as_ptr().cast(), bytes.len(), std::ptr::null())
-    })?;
+    let primary = Primary::new(
+        lib,
+        |context| unsafe { (lib.read_from_memory)(context, bytes.as_ptr().cast(), bytes.len(), std::ptr::null()) },
+        page,
+    )?;
     let alpha = unsafe { (lib.has_alpha)(primary.handle) } != 0;
     let luma = unsafe { (lib.luma_bits)(primary.handle) }.max(8) as u16;
     // libheif's own limit is a gigapixel; its RGBA plane and the copy here
@@ -337,7 +375,7 @@ fn decode_with(lib: &'static Lib, path: &Path, bgra: bool, within: Option<u32>) 
     let bits = luma * if alpha { 4 } else { 3 };
     // The primary image's: a thumbnail has its colours.
     let icc = raw_profile(lib, primary.handle);
-    let image = Image { width: width as u32, height: height as u32, pixels, orientation: 1, bits, alpha: Some(alpha), icc };
+    let image = Image { width: width as u32, height: height as u32, pixels, orientation: 1, bits, alpha: Some(alpha), icc, pages: primary.pages };
     Ok((image, full))
 }
 
@@ -413,9 +451,11 @@ fn with_primary<T>(lib: &'static Lib, path: &Path, f: impl FnOnce(&Primary) -> O
     // libheif reads box by box, a few bytes at a time.
     let mut state: ReaderState = (BufReader::with_capacity(64 * 1024, file), len);
     let reader = Reader { version: 1, get_position, read, seek, wait_for_file_size };
-    let primary = Primary::new(lib, |context| unsafe {
-        (lib.read_from_reader)(context, &reader, (&raw mut state).cast(), std::ptr::null())
-    })
+    let primary = Primary::new(
+        lib,
+        |context| unsafe { (lib.read_from_reader)(context, &reader, (&raw mut state).cast(), std::ptr::null()) },
+        0,
+    )
     .ok()?;
     f(&primary)
 }
@@ -477,7 +517,7 @@ mod tests {
             }
             assert!(takes(&path), "{ext}");
             let (w, h) = size(&path).expect("size");
-            let image = decode(&path, true).expect("taken").expect("decoded");
+            let image = decode_page(&path, 0, true).expect("taken").expect("decoded");
             assert_eq!((image.width, image.height), (w, h), "{ext}");
             assert_eq!(image.pixels.len(), (w * h * 4) as usize);
             assert!(image.pixels.as_chunks::<4>().0.iter().all(|p| p[3] == 255), "{ext}");
@@ -498,7 +538,7 @@ mod tests {
         for name in ["broken.heic", "broken.avif"] {
             let broken = dir.join(name);
             std::fs::write(&broken, b"not an image").unwrap();
-            assert!(decode(&broken, true).unwrap().is_err(), "{name}");
+            assert!(decode_page(&broken, 0, true).unwrap().is_err(), "{name}");
             assert!(size(&broken).is_none(), "{name}");
         }
         std::fs::remove_dir_all(&dir).ok();
@@ -518,7 +558,7 @@ mod tests {
             let size = size(&path);
             let header = t.elapsed();
             let t = std::time::Instant::now();
-            let image = decode(&path, true).expect("taken");
+            let image = decode_page(&path, 0, true).expect("taken");
             let decoded = t.elapsed();
             let t = std::time::Instant::now();
             let wic = crate::wic::decode(&path, true);
@@ -550,7 +590,7 @@ mod tests {
         for entry in std::fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
             if takes(&path) {
-                let result = decode(&path, true).unwrap();
+                let result = decode_page(&path, 0, true).unwrap();
                 println!("{}: {:?} {:?}", path.display(), size(&path), result.map(|i| (i.width, i.height)));
             }
         }

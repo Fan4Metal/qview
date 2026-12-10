@@ -269,7 +269,7 @@ fn png(bytes: &[u8]) -> Option<Image> {
 /// JPEG when it was lossy, else as PNG data.
 fn decoded(path: &Path, bytes: &[u8], dpi: (f64, f64)) -> Result<Image, String> {
     let lossy = lossy(path, bytes);
-    let decoded = crate::edit::decode(path, bytes)?;
+    let decoded = crate::edit::decode(path, bytes, 0)?;
     let eight = crate::edit::eight_bit(&decoded.img);
     let flat = crate::edit::on_white(&eight);
     let mut out = Vec::new();

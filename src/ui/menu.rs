@@ -271,8 +271,25 @@ impl App {
     }
 
     /// The animation's commands as a submenu, disabled while nothing is
-    /// animated.
+    /// animated; for a file of several images (`pages`), turning them.
     fn animation_menu(&mut self, ui: &mut Ui) {
+        if let Some((path, ..)) = self.paged().filter(|_| self.player.is_none()) {
+            let tiff = matches!(&self.shown, Some((p, pic)) if *p == path && pic.meta.format == "TIFF");
+            let (menu, next, previous) = if tiff {
+                (tr!("Pages", "Страницы"), tr!("Next Page", "Следующая страница"), tr!("Previous Page", "Предыдущая страница"))
+            } else {
+                (
+                    tr!("Images in the File", "Изображения файла"),
+                    tr!("Next in the File", "Следующее в файле"),
+                    tr!("Previous in the File", "Предыдущее в файле"),
+                )
+            };
+            ui.menu_button(menu, |ui| {
+                self.item(ui, next.into(), Cmd::NextFrame, true);
+                self.item(ui, previous.into(), Cmd::PrevFrame, true);
+            });
+            return;
+        }
         ui.add_enabled_ui(self.player.is_some(), |ui| {
             ui.menu_button(tr!("Animation", "Анимация"), |ui| self.animation_items(ui))
         });
@@ -788,7 +805,7 @@ impl App {
         if e.edited {
             self.item(ui, tr!("Save", "Сохранить").into(), Cmd::Save, true);
         }
-        if self.player.is_some() {
+        if self.player.is_some() || self.paged().is_some() {
             self.animation_menu(ui);
         }
         if let Some(picked) = self.menu_picked {

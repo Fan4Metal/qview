@@ -98,8 +98,8 @@ fn factory() -> Result<Com, String> {
     Ok(Com(out))
 }
 
-/// The first frame (`IWICBitmapFrameDecode`) of `path`.
-fn first_frame(factory: &Com, path: &Path) -> Result<Com, String> {
+/// The frame `index` (`IWICBitmapFrameDecode`, from 0) of `path`.
+fn frame_of(factory: &Com, path: &Path, index: u32) -> Result<Com, String> {
     const GENERIC_READ: u32 = 0x8000_0000;
     const METADATA_CACHE_ON_DEMAND: i32 = 0;
     type CreateDecoderFromFilename =
@@ -121,7 +121,7 @@ fn first_frame(factory: &Com, path: &Path) -> Result<Com, String> {
     let decoder = Com(decoder);
     keep_codec(factory, &decoder);
     let mut frame = null_mut();
-    check(unsafe { decoder.method::<GetFrame>(13)(decoder.0, 0, &mut frame) }, "GetFrame")?;
+    check(unsafe { decoder.method::<GetFrame>(13)(decoder.0, index, &mut frame) }, "GetFrame")?;
     Ok(Com(frame))
 }
 
@@ -243,18 +243,26 @@ pub struct Image {
     /// The ICC profile, when the decoder gives it (libheif; Windows' is
     /// read from the file by `info` instead).
     pub icc: Option<Vec<u8>>,
+    /// The images of the file (`pages`), when the decoder counts them
+    /// (libheif's top-level images); 1 otherwise.
+    pub pages: usize,
 }
 
 /// Decode the first frame of `path`: premultiplied BGRA with `bgra`,
 /// otherwise straight RGBA. Call it on a thread where COM is initialised
 /// (`win::com_init`), so that the codecs stay loaded between calls.
 pub fn decode(path: &Path, bgra: bool) -> Result<Image, String> {
+    decode_frame(path, 0, bgra)
+}
+
+/// `decode` of the frame `index` (from 0): a TIFF's IFD (`pages`).
+pub fn decode_frame(path: &Path, index: u32, bgra: bool) -> Result<Image, String> {
     type GetPixelFormat = unsafe extern "system" fn(Unknown, *mut GUID) -> HRESULT;
     type Initialize = unsafe extern "system" fn(Unknown, Unknown, *const GUID, i32, Unknown, f64, i32) -> HRESULT;
     type CopyPixels = unsafe extern "system" fn(Unknown, *const c_void, u32, u32, *mut u8) -> HRESULT;
     let _com = crate::win::com_init();
     let factory = factory()?;
-    let frame = first_frame(&factory, path)?;
+    let frame = frame_of(&factory, path, index)?;
     let (width, height) = size_of_source(&frame)?;
     let mut format = GUID::from_u128(0);
     check(unsafe { frame.method::<GetPixelFormat>(4)(frame.0, &mut format) }, "GetPixelFormat")?;
@@ -278,7 +286,7 @@ pub fn decode(path: &Path, bgra: bool) -> Result<Image, String> {
         converter.method::<CopyPixels>(7)(converter.0, std::ptr::null(), stride as u32, len as u32, pixels.as_mut_ptr())
     };
     check(hr, "CopyPixels")?;
-    Ok(Image { width, height, pixels, orientation, bits, alpha, icc: None })
+    Ok(Image { width, height, pixels, orientation, bits, alpha, icc: None, pages: 1 })
 }
 
 /// The size of the image in `path` as stored and its EXIF orientation,
@@ -286,7 +294,7 @@ pub fn decode(path: &Path, bgra: bool) -> Result<Image, String> {
 pub fn size(path: &Path) -> Option<(u32, u32, u16)> {
     let _com = crate::win::com_init();
     let factory = factory().ok()?;
-    let frame = first_frame(&factory, path).ok()?;
+    let frame = frame_of(&factory, path, 0).ok()?;
     let (w, h) = size_of_source(&frame).ok()?;
     Some((w, h, orientation(&frame)))
 }
@@ -526,7 +534,7 @@ pub(crate) mod tests {
             println!("round {round}: decode {}x{} to PBGRA in {:.1} ms", full.width, full.height, ms(t));
             for div in [1u32, 2, 4, 8] {
                 let t = std::time::Instant::now();
-                let frame = first_frame(&factory, &path).unwrap();
+                let frame = frame_of(&factory, &path, 0).unwrap();
                 let Some(transform) = frame.query(&IID_IWIC_BITMAP_SOURCE_TRANSFORM) else {
                     println!("  no IWICBitmapSourceTransform");
                     break;

@@ -84,6 +84,7 @@ impl App {
                         }
                     }
                     None if m.animated => tr!(", animated", ", анимация").into(),
+                    None if m.pages > 1 => page_of(m),
                     None => String::new(),
                 };
                 if m.is_drawing() {
@@ -157,6 +158,17 @@ fn separator(ui: &mut Ui) {
     let height = ui.text_style_height(&egui::TextStyle::Body);
     let (rect, _) = ui.allocate_exact_size(egui::vec2(1.0, height), egui::Sense::hover());
     ui.painter().vline(rect.center().x, rect.y_range(), Stroke::new(1.0, SEPARATOR));
+}
+
+/// Which of a file's images is shown (`pages`): a TIFF's page, an icon's
+/// or a HEIF file's image.
+pub(super) fn page_of(m: &crate::loader::Meta) -> String {
+    let (i, n) = (m.page + 1, m.pages);
+    if m.format == "TIFF" {
+        tr!(format!(", page {i} of {n}"), format!(", страница {i} из {n}"))
+    } else {
+        tr!(format!(", image {i} of {n}"), format!(", изображение {i} из {n}"))
+    }
 }
 
 /// How the view turns and mirrors the image, and the key that saves it.

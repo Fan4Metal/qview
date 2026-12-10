@@ -5,9 +5,10 @@
 The tests and the measurements on real files; add a new ignored test here.
 
 ```
-cargo test                       # unit tests (view geometry, key map, folder order, decoder, mip levels, formats, SVG, thumbnails, folder tree, gallery grid, crop geometry, EXIF, saving, PDF, marks, duplicates, colour management, JPEG XL, PSD, filter queries, ratings, dates)
+cargo test                       # unit tests (view geometry, key map, folder order, decoder, mip levels, formats, SVG, thumbnails, folder tree, gallery grid, crop geometry, EXIF, saving, PDF, marks, duplicates, colour management, JPEG XL, PSD, filter queries, ratings, dates, pages)
 $env:QVIEW_BENCH_FILE="<file>"; cargo test --release phase_timings -- --ignored --nocapture   # decode phases of one file
 $env:QVIEW_BENCH_FILE="<file>"; cargo test --release dates_file -- --ignored --nocapture   # the dates Change Date Taken finds in a file and moves (read only), timed
+$env:QVIEW_BENCH_FILE="<tiff, ico or heic>"; cargo test --release pages_file -- --ignored --nocapture   # every page of a file of several images, its size and time
 $env:QVIEW_BENCH_FILE="<file>"; cargo test --release histogram_timings -- --ignored --nocapture   # histogram counting, decoding with and without it (also read_again_timings, graph_timings)
 $env:QVIEW_ANIM_FILE="<gif, webp or jxl>"; cargo test --release file_frames -- --ignored --nocapture   # frames and delays of an animation
 $env:QVIEW_THUMB_DIR="<folder>"; cargo test --release thumbnail_timings -- --ignored --nocapture   # gallery thumbnails of a folder or an archive, twice: the second pass from qview's own cache

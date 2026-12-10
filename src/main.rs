@@ -34,6 +34,7 @@ mod jxl;
 mod keymap;
 mod loader;
 mod metadata;
+mod pages;
 mod pdf;
 mod print;
 mod psd;

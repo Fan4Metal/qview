@@ -1510,6 +1510,7 @@ mod tests {
         let _com = crate::win::com_init();
         let job = crate::edit::Job {
             src: src.clone(),
+            page: 0,
             dst: Default::default(),
             size: [0, 0],
             turns: 0,

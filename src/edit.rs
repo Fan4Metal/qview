@@ -81,13 +81,15 @@ impl Format {
 
 /// `path` can be saved over in its own format: one of `Format`, and for a
 /// WebP a lossless one (a lossy one would come back several times larger);
-/// never an image in an archive.
+/// never an image in an archive, nor a TIFF of several pages (one would be
+/// left).
 pub fn can_overwrite(path: &Path) -> bool {
     if crate::archive::inside(path) {
         return false;
     }
     match Format::of(path) {
         Some(Format::WebP) => std::fs::read(path).is_ok_and(|b| webp_lossless(&b)),
+        Some(Format::Tiff) => crate::pages::tiff_pages_of(path) == 1,
         Some(_) => true,
         None => false,
     }
@@ -144,6 +146,8 @@ pub fn suggested_name(path: &Path, ext: &str, suffix: &str, taken: impl Fn(&str)
 #[derive(Clone, Debug)]
 pub struct Job {
     pub src: PathBuf,
+    /// The page of `src` (`pages`), from 0: the one on screen.
+    pub page: usize,
     pub dst: PathBuf,
     /// The upright size `crop` was chosen on: a file that has changed since
     /// is not cropped at the wrong place. Unused without a crop.
@@ -214,6 +218,14 @@ pub fn save(job: &Job) -> Result<Saved, String> {
             .to_string()
     })?;
     let bytes = crate::archive::read(&job.src).map_err(|e| e.to_string())?;
+    // Only the page saved would be left of the others.
+    if crate::folder::same_path(&job.src, &job.dst) && crate::pages::tiff_frames(&bytes).len() > 1 {
+        return Err(tr!(
+            "A file of several pages is not saved over; save it as a new file",
+            "Файл из нескольких страниц не перезаписывается; сохраните его в новый файл"
+        )
+        .into());
+    }
     let kept = job.crop.is_none() && job.marks.is_empty() && job.resize.is_none() && job.quality.is_none();
     let lossless = (kept && format == Format::Jpeg && bytes.starts_with(&[0xff, 0xd8]))
         .then(|| {
@@ -470,7 +482,7 @@ fn encode_anew(job: &Job, bytes: &[u8], format: Format) -> Result<Vec<u8>, Strin
     if image::guess_format(bytes).is_ok_and(|f| crate::anim::is_animated(bytes, f)) || (crate::jxl::is_jxl(bytes) && crate::jxl::is_animated(bytes)) {
         return Err(tr!("Animated images cannot be edited", "Анимированные изображения не редактируются").into());
     }
-    let Decoded { img, icc, exif } = decode(&job.src, bytes)?;
+    let Decoded { img, icc, exif } = decode(&job.src, bytes, job.page)?;
     let img = transform(job, img)?;
     // The thumbnail shows the old pixels: it goes whatever is removed.
     let remove = job.remove | Kinds::of(Kind::Embedded);
@@ -516,7 +528,7 @@ pub(crate) fn source_metadata(src: &Path, bytes: &[u8]) -> (Option<Vec<u8>>, Opt
 /// without its metadata (Copy Image). An animation gives its first frame.
 pub fn render(job: &Job) -> Result<DynamicImage, String> {
     let bytes = crate::archive::read(&job.src).map_err(|e| e.to_string())?;
-    transform(job, decode(&job.src, &bytes)?.img)
+    transform(job, decode(&job.src, &bytes, job.page)?.img)
 }
 
 /// `render`'s image as a PNG with the ICC profile of `job.src`, quickly
@@ -524,7 +536,7 @@ pub fn render(job: &Job) -> Result<DynamicImage, String> {
 pub fn render_png(job: &Job) -> Result<Vec<u8>, String> {
     use image::codecs::png::{CompressionType, FilterType, PngEncoder};
     let bytes = crate::archive::read(&job.src).map_err(|e| e.to_string())?;
-    let Decoded { img, icc, .. } = decode(&job.src, &bytes)?;
+    let Decoded { img, icc, .. } = decode(&job.src, &bytes, job.page)?;
     let img = transform(job, img)?;
     let mut out = Vec::new();
     let mut encoder = PngEncoder::new_with_quality(&mut out, CompressionType::Fast, FilterType::Adaptive);
@@ -618,9 +630,15 @@ pub(crate) struct Decoded {
     pub exif: Option<Vec<u8>>,
 }
 
-/// `src` decoded upright, with its ICC profile and EXIF data: by the
-/// `image` crate, or by Windows' codecs (no metadata then).
-pub(crate) fn decode(src: &Path, bytes: &[u8]) -> Result<Decoded, String> {
+/// Page `page` of `src` (`pages`; 0 for any other file) decoded upright,
+/// with its ICC profile and EXIF data: by the `image` crate, or by
+/// Windows' codecs (no metadata then).
+pub(crate) fn decode(src: &Path, bytes: &[u8], page: usize) -> Result<Decoded, String> {
+    // A page, or an icon's image as the viewer chose it (the largest).
+    if page > 0 || crate::pages::ico_pages(bytes).is_some() {
+        let (img, _, icc) = crate::loader::read(src, page)?;
+        return Ok(Decoded { img, icc, exif: None });
+    }
     // A drawing at its size (`svg`), which the crop refers to.
     if crate::svg::is_svg(src, bytes) {
         let svg = crate::svg::Svg::parse(src, bytes, true)?;
@@ -925,7 +943,7 @@ pub(crate) mod tests {
         asymmetric().save(&src).unwrap();
         let original = std::fs::read(&src).unwrap();
         // Turned right the image is 2x3; its middle row.
-        let job = Job { src: src.clone(), dst: src.clone(), size: [3, 2], turns: 1, flip: false, crop: Some([0, 1, 2, 1]), marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
+        let job = Job { src: src.clone(), page: 0, dst: src.clone(), size: [3, 2], turns: 1, flip: false, crop: Some([0, 1, 2, 1]), marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         let saved = save(&job).unwrap();
         assert!(!saved.lossless);
         let expected = asymmetric().rotate90().crop_imm(0, 1, 2, 1);
@@ -939,13 +957,13 @@ pub(crate) mod tests {
 
         // Into a new file, as JPEG: the turn is in the pixels.
         let dst = dir.join("b.jpg");
-        let job = Job { src: src.clone(), dst: dst.clone(), size: [3, 2], turns: 2, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
+        let job = Job { src: src.clone(), page: 0, dst: dst.clone(), size: [3, 2], turns: 2, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         let saved = save(&job).unwrap();
         assert!(saved.before.is_none());
         assert_eq!((image::open(&dst).unwrap().width(), image::open(&dst).unwrap().height()), (3, 2));
 
         // A JPEG only turned stays as it was but for its orientation.
-        let job = Job { src: dst.clone(), dst: dst.clone(), size: [3, 2], turns: 1, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
+        let job = Job { src: dst.clone(), page: 0, dst: dst.clone(), size: [3, 2], turns: 1, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         assert!(save(&job).unwrap().lossless);
         assert_eq!(decoded(&std::fs::read(&dst).unwrap()).width(), 2);
         // Mirrored too.
@@ -955,18 +973,18 @@ pub(crate) mod tests {
         assert_eq!(decoded(&std::fs::read(&dst).unwrap()), before.fliph());
 
         // Mirrored and turned anew: as the view shows it.
-        let job = Job { src: src.clone(), dst: dir.join("m.png"), size: [3, 2], turns: 1, flip: true, crop: None, marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
+        let job = Job { src: src.clone(), page: 0, dst: dir.join("m.png"), size: [3, 2], turns: 1, flip: true, crop: None, marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         save(&job).unwrap();
         let expected = asymmetric().fliph().rotate90();
         assert_eq!(image::open(dir.join("m.png")).unwrap().to_rgb8(), expected.to_rgb8());
         std::fs::remove_file(dir.join("m.png")).unwrap();
 
         // A file changed since the crop was chosen is not cropped.
-        let job = Job { src: src.clone(), dst: src.clone(), size: [30, 20], turns: 0, flip: false, crop: Some([0, 0, 1, 1]), marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
+        let job = Job { src: src.clone(), page: 0, dst: src.clone(), size: [30, 20], turns: 0, flip: false, crop: Some([0, 0, 1, 1]), marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         assert!(save(&job).is_err());
         assert!(save(&Job { dst: dir.join("c.gif"), ..job }).is_err());
         // Without a crop the size is not needed (the gallery has none).
-        let job = Job { src: src.clone(), dst: dir.join("d.bmp"), size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
+        let job = Job { src: src.clone(), page: 0, dst: dir.join("d.bmp"), size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         assert!(save(&job).is_ok());
         std::fs::remove_dir_all(&dir).unwrap();
     }
@@ -977,7 +995,7 @@ pub(crate) mod tests {
         let src = dir.join("a.jpg");
         std::fs::write(&src, turn_jpeg(&jpeg(40, 10), 1, false).unwrap()).unwrap();
         // Upright it is 10x40; its top half.
-        let job = Job { src: src.clone(), dst: src.clone(), size: [10, 40], turns: 0, flip: false, crop: Some([0, 0, 10, 20]), marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
+        let job = Job { src: src.clone(), page: 0, dst: src.clone(), size: [10, 40], turns: 0, flip: false, crop: Some([0, 0, 10, 20]), marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         save(&job).unwrap();
         let bytes = std::fs::read(&src).unwrap();
         let img = decoded(&bytes);
@@ -1010,6 +1028,7 @@ pub(crate) mod tests {
         std::fs::write(&src, &turned).unwrap();
         let strip = |dst: PathBuf, turns: u8, crop: Option<[u32; 4]>| Job {
             src: src.clone(),
+            page: 0,
             dst,
             size: [10, 40],
             turns,
@@ -1063,7 +1082,7 @@ pub(crate) mod tests {
         let src = dir.join("a.jpg");
         let original = jpeg_with(&[segment(0xe1, &exif_payload(false))]);
         std::fs::write(&src, &original).unwrap();
-        let job = Job { src: src.clone(), dst: src.clone(), size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: location };
+        let job = Job { src: src.clone(), page: 0, dst: src.clone(), size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: location };
         let saved = save(&job).unwrap();
         assert!(saved.lossless);
         assert_eq!(saved.before.unwrap().bytes, original);
@@ -1079,7 +1098,7 @@ pub(crate) mod tests {
         assert!(crate::metadata::found(&png, &std::fs::read(&png).unwrap()).has(Kind::Location));
         for name in ["c.png", "c.webp", "c.tiff"] {
             let dst = dir.join(name);
-            let job = Job { src: png.clone(), dst: dst.clone(), remove: location, ..job.clone() };
+            let job = Job { src: png.clone(), page: 0, dst: dst.clone(), remove: location, ..job.clone() };
             save(&job).unwrap();
             let found = crate::metadata::found(&dst, &std::fs::read(&dst).unwrap());
             assert!(!found.has(Kind::Location), "{name}: {found:?}");
@@ -1123,7 +1142,7 @@ pub(crate) mod tests {
         let dir = temp_dir("resize");
         let src = dir.join("a.jpg");
         std::fs::write(&src, jpeg(64, 48)).unwrap();
-        let job = Job { src: src.clone(), dst: dir.join("b.jpg"), size: [64, 48], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: Some(Resize::To([32, 24])), quality: None, remove: Kinds::NONE };
+        let job = Job { src: src.clone(), page: 0, dst: dir.join("b.jpg"), size: [64, 48], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: Some(Resize::To([32, 24])), quality: None, remove: Kinds::NONE };
         let saved = save(&job).unwrap();
         assert!(!saved.lossless);
         let img = decoded(&std::fs::read(dir.join("b.jpg")).unwrap());

@@ -241,6 +241,11 @@ impl App {
                 tr!(format!("{}, {}-bit{animated}", m.format, m.bits), format!("{}, {} бит{animated}", m.format, m.bits))
             };
             image.rows.push((tr!("Format", "Формат"), format));
+            if m.pages > 1 {
+                let (i, n) = (m.page + 1, m.pages);
+                let title = if m.format == "TIFF" { tr!("Page", "Страница") } else { tr!("Image in the file", "Изображение в файле") };
+                image.rows.push((title, tr!(format!("{i} of {n}"), format!("{i} из {n}"))));
+            }
             if let Some(alpha) = m.alpha {
                 image.rows.push((tr!("Alpha channel", "Альфа-канал"), if alpha { tr!("yes", "есть") } else { tr!("no", "нет") }.into()));
             }

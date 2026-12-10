@@ -401,6 +401,11 @@ Save With Options shrinks the image on the saving thread after it is turned, cro
 ## Changing dates
 
 Change Date Taken writes each date over in place, so the work is reading and writing the file (`dates::changed`, `dates_file` with `QVIEW_BENCH_FILE`): an 8 MB Sony JPEG, its four EXIF dates (with the thumbnail IFD's) and an appended preview without dates found and moved in 3.6 ms, the file's length unchanged. The dialog reads only the date taken (`info::taken_and_rating`), not whole files. The exe grew by ~133 KB (18 800 128 to 18 936 320 bytes).
+
+## Pages of a file
+
+Counting the pages costs nothing measurable: a TIFF's IFD chain is walked in the bytes the decoder read anyway, an icon's directory is 16 bytes an entry, a HEIF file's top-level images come with the context libheif makes for the first. Each other page is decoded on a thread when asked for (`pages_file` with `QVIEW_BENCH_FILE`): of a 10-image icon (48, 32 and 16 px at 32, 24, 8 and 4 bits) the first took 3.0 ms with the file read, every other ~0.1 ms; of a 7-image one up to 256 px (PNG) 26 ms and ~0.1-0.3 ms. A TIFF's other pages go through Windows' decoder (`wic::decode_frame`), a HEIF file's through libheif, each at about that decoder's time for an image of its size. The exe grew by ~78 KB (18 936 320 to 19 015 680 bytes, with the layout changes to Change Date Taken between).
+
 ## Measuring
 
 | What | How |

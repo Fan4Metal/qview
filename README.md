@@ -112,6 +112,8 @@ The folder shown is watched: an image added to it by another program (a camera's
 
 Animated GIF, WebP and JPEG XL images are played in the viewer, in a loop or as many times as the file specifies; the gallery shows their first frame, and the status bar marks them as animated. A 24 MP JPEG XL photo is decoded in about 100 ms, about as fast as a JPEG of that size; one compressed without loss takes about 300 ms.
 
+A file of several images opens on the first: the first page of a multi-page TIFF (a scanned document, a fax), the largest image of an icon (ICO), the main photo of a HEIC or AVIF file that holds a series. `.` and `,` (View → Pages, for an icon or a HEIC file View → Images in the File) show the next and the previous one, the last before the first; the status bar says which is shown ("page 2 of 5", for an icon "image 2 of 7" with its size and colour depth). Save As, Convert To, Copy Image, printing and the wallpaper take the image shown. A TIFF of several pages is never saved over, since only one page would be left: Save goes to Save As.
+
 Of a Photoshop document (PSD, and PSB, its format for large documents) qview shows the composite image that Photoshop keeps beside the layers, with its transparency; the layers themselves are not drawn, so a document saved with "Maximize Compatibility" turned off, which has no composite image, is not shown, and a message says why. Documents in RGB, grayscale, indexed colour, CMYK, Lab, duotone and bitmap mode of 8, 16 and 32 bits per channel are read; CMYK and Lab are turned into RGB by formula, without their colour profiles. A 24 MP document is decoded in about 60 ms, and only the composite is read from the disk, not the layers before it.
 
 <details>
@@ -496,7 +498,7 @@ The arrow keys scroll an image that is larger than the window in that direction;
 | Navigator over a zoomed image (on / off) | `N` |
 | Scroll a zoomed image | arrow keys, dragging with the left button |
 | Pause or play an animation | `P` |
-| Previous / next frame of an animation | `,` / `.` |
+| Previous / next frame of an animation, page of a file of several | `,` / `.` |
 | Full screen | `F`, `Ctrl+Shift+F`, middle click |
 | Leave full screen | `Esc` |
 | Slideshow: start / stop; pause | `Shift+F`; `Space` |
