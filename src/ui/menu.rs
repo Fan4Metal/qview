@@ -644,7 +644,7 @@ impl App {
             "Копии, уменьшенные по длинной стороне или в процентах, в выбранном формате и качестве JPEG, с метаданными или без, рядом с файлами или в папку"
         );
         let text = match self.several() {
-            Some(n) => tr!(format!("Save {n} Files With Options…"), format!("Сохранить с параметрами (файлов: {n})…")),
+            Some(n) => tr!(format!("Save {n} Files With Options…"), format!("Сохранить файлы ({n}) с параметрами…")),
             None => tr!("Save With Options…", "Сохранить с параметрами…").into(),
         };
         let enabled = self.can_batch_save();
