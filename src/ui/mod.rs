@@ -21,14 +21,11 @@ mod toolbar;
 
 use egui::{Color32, Frame, Margin, TextureHandle, TextureOptions};
 
-pub use theme::{MENU_BG, STATUS_BG, Shade, TOOLBAR_BG};
+pub use theme::{MENU_BG, STATUS_BG, Shade, TOOLBAR_BG, accent};
 pub const TEXT: Color32 = Color32::from_rgb(0xd8, 0xd8, 0xd8);
 pub const TEXT_WEAK: Color32 = Color32::from_rgb(0x9a, 0x9a, 0x9a);
 /// Fill of the buttons of destructive actions.
 pub const DANGER: Color32 = Color32::from_rgb(200, 40, 40);
-/// The colour of choosing: the outline and the tick of a chosen image,
-/// the frame dragged over the grid, the settings' switches and page mark.
-pub const ACCENT: Color32 = Color32::from_rgb(0x4a, 0x90, 0xe2);
 /// The star of a favourite image.
 pub const STAR: Color32 = Color32::from_rgb(0xf2, 0xc0, 0x3c);
 

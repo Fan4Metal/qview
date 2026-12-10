@@ -469,7 +469,7 @@ The registration refers to the location of `qview.exe`; after the program is mov
 
 File → Settings… (`Ctrl+,`, or the gear button at the right end of the toolbar) opens the settings window, which holds the choices made once; what is switched while viewing (the zoom, the filtering, the background, the panels, the navigator, the sort order, the thumbnails' badges and cells) stays in the menus. A choice takes effect at once and is kept between runs; Reset puts every choice of the window, the keys included, back to its default.
 
-- **General**: the language of the interface ("As in Windows" by default), the theme (the tint of the bars, panels, gallery and windows: Grey by default, Graphite, Midnight blue, Plum, Forest green or Espresso; the background under the image stays as chosen in the View menu), whether `Esc` in the viewer closes the program instead of opening the gallery, and whether deleting files asks first.
+- **General**: the language of the interface ("As in Windows" by default), the theme (the tint of the bars, panels, gallery and windows and the accent colour of the switches and chosen images: Grey by default, Graphite, Midnight blue, Plum, Forest green or Espresso; the background under the image stays as chosen in the View menu), whether `Esc` in the viewer closes the program instead of opening the gallery, and whether deleting files asks first.
 - **Viewing**: colour management, the reduction in linear light (see [Viewing](#viewing)), the interval of the slideshow and whether it starts over after the last image.
 - **Gallery**: qview's own thumbnail cache: on or off, how much of it is used, its limit and Clear.
 - **Editing**: the quality of JPEGs encoded anew (92 by default) and the editor `Ctrl+E` opens.

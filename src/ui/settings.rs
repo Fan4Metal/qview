@@ -240,7 +240,7 @@ impl App {
         if selected {
             // A short accent bar at the left edge marks the page.
             let bar = Rect::from_center_size(pos2(row.left() + 3.0, row.center().y), vec2(3.0, 16.0));
-            ui.painter().rect_filled(bar, 1.5, super::ACCENT);
+            ui.painter().rect_filled(bar, 1.5, super::accent());
         }
         let color = if selected { TEXT_BRIGHT } else { super::TEXT };
         ui.painter().text(pos2(row.left() + 16.0, row.center().y), Align2::LEFT_CENTER, page.title(), FontId::proportional(14.0), color);
@@ -277,8 +277,8 @@ impl App {
                 ui,
                 tr!("Theme", "Тема"),
                 Some(tr!(
-                    "The tint of the bars, the panels, the gallery and the windows. The image's background stays as chosen in the View menu.",
-                    "Оттенок панелей, галереи и окон. Фон под изображением остаётся тем, что выбран в меню «Вид»."
+                    "The tint of the bars, the panels, the gallery and the windows, and the accent colour of the switches and of chosen images. The image's background stays as chosen in the View menu.",
+                    "Оттенок панелей, галереи и окон и акцентный цвет переключателей и выбранных изображений. Фон под изображением остаётся тем, что выбран в меню «Вид»."
                 )),
                 CHOICE_WIDTH,
                 |ui| {
@@ -839,7 +839,7 @@ fn key_chip(ui: &mut Ui, id: (Action, usize), label: &str, waiting: bool) -> Opt
     });
     let hovered = key.hovered() || cross.as_ref().is_some_and(Response::hovered);
     let fill = if waiting {
-        super::ACCENT
+        super::accent()
     } else if hovered {
         KEY_HOVER.get()
     } else {
@@ -974,8 +974,8 @@ fn themes(ui: &mut Ui, theme: Theme) -> Option<Theme> {
     chosen
 }
 
-/// Three stripes of a theme's grounds: the menu bar, the toolbar and the
-/// gallery's grid.
+/// Three stripes of a theme's grounds (the menu bar, the toolbar and the
+/// gallery's grid) with a dot of its accent.
 fn theme_sample(ui: &Ui, rect: Rect, theme: Theme) {
     let painter = ui.painter();
     let third = rect.height() / 3.0;
@@ -990,6 +990,7 @@ fn theme_sample(ui: &Ui, rect: Rect, theme: Theme) {
         painter.rect_filled(stripe, corners, theme.shade(shade.0));
     }
     painter.rect_stroke(rect, 3.0, Stroke::new(1.0, Color32::from_white_alpha(30)), egui::StrokeKind::Inside);
+    painter.circle_filled(pos2(rect.right() - 7.0, rect.center().y), 3.5, theme.accent());
 }
 
 /// An on/off switch, in the accent colour while on.
@@ -1007,7 +1008,7 @@ pub(super) fn switch(ui: &mut Ui, on: &mut bool) -> Response {
         let radius = rect.height() / 2.0;
         let painter = ui.painter();
         let track = if *on {
-            if hovered { super::ACCENT.gamma_multiply(1.15) } else { super::ACCENT }
+            if hovered { super::accent().gamma_multiply(1.15) } else { super::accent() }
         } else {
             TRACK.get()
         };

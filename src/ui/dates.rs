@@ -13,7 +13,7 @@ use std::sync::{Arc, mpsc};
 use egui::{Key, RichText, Ui};
 
 use super::settings::{CARD_BG, TEXT_BRIGHT, divider, note, round_widgets, row, switch};
-use super::{ACCENT, TEXT_WEAK};
+use super::{TEXT_WEAK, accent};
 use crate::app::App;
 use crate::dates::{Change, Survey, seconds, shifted};
 use crate::info::DateTime;
@@ -175,8 +175,8 @@ fn card(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
 
 /// A small label on a tinted ground.
 fn chip(ui: &mut Ui, text: &str) {
-    egui::Frame::new().fill(ACCENT.gamma_multiply(0.22)).corner_radius(10.0).inner_margin(egui::Margin::symmetric(8, 2)).show(ui, |ui| {
-        ui.label(RichText::new(text).size(13.0).color(ACCENT));
+    egui::Frame::new().fill(accent().gamma_multiply(0.22)).corner_radius(10.0).inner_margin(egui::Margin::symmetric(8, 2)).show(ui, |ui| {
+        ui.label(RichText::new(text).size(13.0).color(accent()));
     });
 }
 
@@ -201,13 +201,13 @@ fn summary(ui: &mut Ui, first: Option<DateTime>, last: Option<DateTime>, shift: 
         ui.label(RichText::new(range(a, b)).size(17.0).color(TEXT_BRIGHT));
         ui.end_row();
         let new = (shifted(a, shift), shifted(b, shift));
-        let arrow = if shift != 0 && new.0.is_some() && new.1.is_some() { ACCENT } else { TEXT_WEAK };
+        let arrow = if shift != 0 && new.0.is_some() && new.1.is_some() { accent() } else { TEXT_WEAK };
         ui.label(RichText::new("→").size(17.0).color(arrow));
         ui.horizontal(|ui| {
             ui.set_min_height(24.0);
             match new {
                 (Some(na), Some(nb)) if shift != 0 => {
-                    ui.label(RichText::new(range(na, nb)).size(17.0).color(ACCENT));
+                    ui.label(RichText::new(range(na, nb)).size(17.0).color(accent()));
                     ui.add_space(4.0);
                     chip(ui, &shift_text(shift));
                 }
@@ -411,7 +411,7 @@ impl App {
                 let mut change = egui::Button::new(text(tr!("Change", "Изменить")).color(if can { TEXT_BRIGHT } else { TEXT_WEAK }))
                     .min_size(egui::vec2(150.0, 30.0));
                 if can {
-                    change = change.fill(ACCENT);
+                    change = change.fill(accent());
                 }
                 if ui.add_enabled(can, change).clicked() || (entered && can) {
                     decision = Some(true);

@@ -5,7 +5,7 @@
 use egui::text::{LayoutJob, TextWrapping};
 use egui::{Align, Align2, Color32, FontId, Layout, Margin, Painter, PointerButton, Pos2, Rect, Response, RichText, Sense, Ui, pos2, vec2};
 
-use super::{ACCENT, TEXT, TEXT_WEAK, panel_frame};
+use super::{TEXT, TEXT_WEAK, accent, panel_frame};
 use crate::app::{App, file_name};
 use crate::gallery::{self, ASPECTS, Badge, Cell, HEADER, HOVER_DELAY, LABEL, MAX_COLUMNS_SIZE, MAX_SIZE, MIN_COLUMNS, MIN_SIZE, PAD, Scroll};
 use crate::input::Cmd;
@@ -19,8 +19,10 @@ const CELL_HOVER: super::Shade = super::Shade(0x33);
 const CELL_SELECTED: super::Shade = super::Shade(0x50);
 /// The outline of the current image while images are chosen.
 const CELL_FOCUS: Color32 = Color32::WHITE;
-/// A chosen cell: the accent at 30% over the grid.
-const CELL_CHOSEN: Color32 = Color32::from_rgb(0x2e, 0x42, 0x5d);
+/// A chosen cell: the accent faint over the grid (`Theme::chosen_cell`).
+fn cell_chosen() -> Color32 {
+    super::theme::current().chosen_cell()
+}
 /// How fast the grid scrolls while the frame is dragged past its edge: a
 /// part of the distance, in points per frame.
 const BAND_SCROLL: f32 = 0.3;
@@ -38,8 +40,11 @@ const FOLDER_LINE: Color32 = Color32::from_rgb(0x8a, 0x76, 0x48);
 /// between them.
 const BAR_BG: super::Shade = super::Shade(0x2e);
 const BAR_LINE: super::Shade = super::Shade(0x1e);
-/// The bar of the duplicates' mode: the bars' grey tinted with the accent.
-const DUPS_BG: Color32 = Color32::from_rgb(0x24, 0x34, 0x48);
+/// The bar of the duplicates' mode: the bars' grey tinted with the accent
+/// (`Theme::duplicates_bar`).
+fn dups_bg() -> Color32 {
+    super::theme::current().duplicates_bar()
+}
 const SLIDER_ICON: Color32 = Color32::from_rgb(0xb0, 0xb0, 0xb0);
 /// The slider's rail, darker than the bar, and its part left of the handle.
 const SLIDER_RAIL: super::Shade = super::Shade(0x26);
@@ -191,13 +196,13 @@ impl App {
         };
         let searching = searching.is_some();
         egui::Panel::top("dups_bar")
-            .frame(panel_frame(DUPS_BG, Margin::symmetric(8, 4)))
+            .frame(panel_frame(dups_bg(), Margin::symmetric(8, 4)))
             .show_separator_line(false)
             .show(root_ui, |ui| {
                 ui.horizontal(|ui| {
                     // The mark of the mode: a stripe in the accent.
                     let (stripe, _) = ui.allocate_exact_size(vec2(3.0, 16.0), Sense::hover());
-                    ui.painter().rect_filled(stripe, 1.0, ACCENT);
+                    ui.painter().rect_filled(stripe, 1.0, accent());
                     ui.label(RichText::new(title).strong().color(TEXT));
                     ui.label(RichText::new(detail).color(TEXT_WEAK));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -924,7 +929,7 @@ impl App {
                 // A chosen folder keeps its amber ground, outlined in the
                 // accent.
                 let chosen = selection.contains_folder(path);
-                let outline = if chosen { egui::Stroke::new(2.0, ACCENT) } else { egui::Stroke::NONE };
+                let outline = if chosen { egui::Stroke::new(2.0, accent()) } else { egui::Stroke::NONE };
                 painter.rect(cell.shrink(1.0), 3.0, ground, outline, egui::StrokeKind::Inside);
                 let square = Rect::from_min_size(pos2(cell.center().x - folder_frame.x / 2.0, cell.top() + PAD), folder_frame);
                 // While anything is chosen, its circle in the corner.
@@ -1038,8 +1043,8 @@ impl App {
                 let choosing = selection.choosing();
                 let chosen = selection.contains(path);
                 if chosen {
-                    let outline = egui::Stroke::new(2.0, ACCENT);
-                    painter.rect(cell.shrink(1.0), 3.0, CELL_CHOSEN, outline, egui::StrokeKind::Inside);
+                    let outline = egui::Stroke::new(2.0, accent());
+                    painter.rect(cell.shrink(1.0), 3.0, cell_chosen(), outline, egui::StrokeKind::Inside);
                 } else if !choosing && index == Some(i) {
                     painter.rect_filled(cell.shrink(1.0), 3.0, CELL_SELECTED);
                 } else if response.hovered() {
@@ -1159,7 +1164,7 @@ impl App {
             }
             if let Some((start, pointer)) = band {
                 let r = Rect::from_two_pos(origin + start.to_vec2(), pointer);
-                painter.rect(r, 0.0, ACCENT.gamma_multiply(0.15), egui::Stroke::new(1.0, ACCENT), egui::StrokeKind::Inside);
+                painter.rect(r, 0.0, accent().gamma_multiply(0.15), egui::Stroke::new(1.0, accent()), egui::StrokeKind::Inside);
             }
             visible
         });
@@ -1541,7 +1546,7 @@ const TICK_REACH: f32 = 11.0;
 /// either ticks or unticks the image.
 fn tick(painter: &Painter, c: Pos2, chosen: bool) {
     if chosen {
-        painter.circle(c, 8.0, ACCENT, egui::Stroke::new(1.5, Color32::WHITE));
+        painter.circle(c, 8.0, accent(), egui::Stroke::new(1.5, Color32::WHITE));
         let points = vec![c + vec2(-3.6, 0.2), c + vec2(-1.0, 2.8), c + vec2(3.8, -2.6)];
         painter.add(egui::Shape::line(points, egui::Stroke::new(1.8, Color32::WHITE)));
     } else {
@@ -1625,7 +1630,7 @@ fn label(painter: &Painter, name: &str, cell: Rect, top: f32) {
 fn duplicate_badge(painter: &Painter, corner: Pos2, kind: crate::duplicates::Kind) {
     use crate::duplicates::Kind;
     let (text, n, fill) = match kind {
-        Kind::Original(n) => (tr!("Original", "Оригинал"), n, ACCENT),
+        Kind::Original(n) => (tr!("Original", "Оригинал"), n, accent()),
         Kind::Copy(n) => (tr!("Copy", "Копия"), n, COPY_BADGE),
         Kind::Alike => return,
     };
@@ -1767,7 +1772,7 @@ fn columns_button(ui: &mut Ui, on: bool) -> Response {
     // CLICK without FOCUSABLE: Space and Enter belong to the grid.
     let (rect, response) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::CLICK);
     let colour = if on {
-        ACCENT
+        accent()
     } else if response.hovered() {
         TEXT
     } else {
