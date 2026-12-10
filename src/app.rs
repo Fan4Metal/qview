@@ -247,14 +247,25 @@ pub struct EditRequest {
 /// Files sent to the Recycle Bin, and how it went (see `App::delete`).
 type Deleted = (Vec<PathBuf>, Result<(), String>);
 
+/// What a run of `Saving` jobs makes, as the notices say it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Batch {
+    /// Copies in another format (Convert To).
+    Convert,
+    /// Metadata removed (Remove Metadata), from copies or the files
+    /// themselves.
+    Metadata,
+    /// Copies shrunk or converted (Save With Options for several).
+    Options,
+}
+
 /// Images being saved on a thread, one after another (see `edit::save`).
 struct Saving {
     jobs: Vec<edit::Job>,
     /// Copies in another format (Convert To): the originals stay current.
     convert: bool,
-    /// Metadata removed (Remove Metadata), from copies or the files
-    /// themselves: `convert`, said so in the notices.
-    stripped: bool,
+    /// What the copies are, for the notices.
+    batch: Batch,
     done: mpsc::Receiver<Result<edit::Saved, String>>,
     /// The outcomes so far, in the order of `jobs`.
     results: Vec<Result<edit::Saved, String>>,
@@ -503,6 +514,10 @@ pub struct App {
     pub save_quality: u8,
     /// Remove Metadata's dialog, while it is open.
     pub remove_metadata: Option<crate::ui::remove_metadata::RemoveMetadata>,
+    /// Save With Options for the images chosen in the gallery, while open.
+    pub batch_save: Option<crate::ui::batch_save::BatchSave>,
+    /// Its choices, kept for the session.
+    pub batch_settings: crate::ui::batch_save::BatchSettings,
     /// The kinds Remove Metadata removed last, kept as `metadata_remove`.
     pub metadata_remove: Kinds,
     saving: Option<Saving>,
@@ -783,6 +798,7 @@ fn acts_on_files(cmd: Cmd) -> bool {
             | Cmd::CopyImage
             | Cmd::ConvertTo(_)
             | Cmd::RemoveMetadata
+            | Cmd::SaveWithOptions
             | Cmd::Edit
             | Cmd::EditWith(_)
             | Cmd::EditWithOther
@@ -1111,6 +1127,8 @@ impl App {
                 .filter(|q| (1..=100).contains(q))
                 .unwrap_or(edit::JPEG_QUALITY),
             remove_metadata: None,
+            batch_save: None,
+            batch_settings: Default::default(),
             metadata_remove: cc
                 .storage
                 .and_then(|s| s.get_string(METADATA_REMOVE_KEY))
@@ -1908,6 +1926,7 @@ impl App {
             || self.confirm_edit.is_some()
             || self.save_options.is_some()
             || self.remove_metadata.is_some()
+            || self.batch_save.is_some()
             || self.dialog.is_some()
             || self.confirm_clear_favorites
             || self.confirm_unpin_all
@@ -3753,8 +3772,8 @@ impl App {
             | Cmd::FlipVertical
             | Cmd::Crop
             | Cmd::Save
-            | Cmd::SaveAs
-            | Cmd::SaveWithOptions => {}
+            | Cmd::SaveAs => {}
+            Cmd::SaveWithOptions => self.ask_batch_save(),
             Cmd::Gallery => self.leave_gallery(),
             // F shows the image in full screen; Ctrl+Shift+F
             // (`WindowFullScreen`) turns the gallery's window, as in the viewer.
@@ -4962,7 +4981,7 @@ impl App {
             self.notice(tr!("The image has changed; choose the options again".into(), "Изображение изменилось; задайте параметры заново".into()));
             return;
         }
-        let resize = options.as_ref().and_then(|o| o.resize()).filter(|s| s[0] <= full[0] && s[1] <= full[1]);
+        let resize = options.as_ref().and_then(|o| o.resize()).filter(|s| s[0] <= full[0] && s[1] <= full[1]).map(edit::Resize::To);
         // Text being typed is a mark.
         if let Some(a) = &mut self.annotating {
             a.finish_typing();
@@ -5079,7 +5098,66 @@ impl App {
         }
         self.start_save(ctx, jobs, true);
         if let Some(saving) = &mut self.saving {
-            saving.stripped = true;
+            saving.batch = Batch::Metadata;
+        }
+    }
+
+    /// Save With Options can be opened in the gallery: unlike Convert To,
+    /// in an archive too (the copies go beside it).
+    pub fn can_batch_save(&self) -> bool {
+        self.current.is_some() && !self.editing_image() && self.saving.is_none()
+    }
+
+    /// Open Save With Options for the images chosen in the gallery, or the
+    /// current one, with the choices made last.
+    fn ask_batch_save(&mut self) {
+        if !self.can_batch_save() || self.still_saving() {
+            return;
+        }
+        let paths: Vec<PathBuf> = self.targets().into_iter().filter(|p| p.is_file() || crate::archive::inside(p)).collect();
+        if paths.is_empty() {
+            return;
+        }
+        let settings = self.batch_settings.clone();
+        self.batch_save = Some(crate::ui::batch_save::BatchSave { paths, settings, quality: self.save_quality });
+    }
+
+    /// Save `dialog`'s images as it chose, one after another: shrunk, in
+    /// their format or its, beside them with `_resized` (or the metadata's
+    /// suffix) or into its folder under their own names, numbered past
+    /// those taken; the originals stay as they are, and current. A JPEG
+    /// neither shrunk nor converted is copied without recompression.
+    pub(crate) fn save_batch(&mut self, ctx: &egui::Context, dialog: crate::ui::batch_save::BatchSave) {
+        let crate::ui::batch_save::BatchSave { paths, settings, quality } = dialog;
+        self.batch_settings = settings.clone();
+        self.save_quality = quality;
+        if self.still_saving() {
+            return;
+        }
+        if let Some(folder) = &settings.folder
+            && let Err(e) = std::fs::create_dir_all(folder)
+        {
+            self.notice(tr!(format!("Cannot save into {}: {e}", folder.display()), format!("Не удалось сохранить в {}: {e}", folder.display())));
+            return;
+        }
+        let (resize, remove) = (settings.resize(), settings.remove);
+        let mut planned = std::collections::HashSet::new();
+        let jobs: Vec<edit::Job> = paths
+            .into_iter()
+            .filter(|p| p.is_file() || crate::archive::inside(p))
+            .map(|src| {
+                let dst = settings.destination(&src, &planned);
+                planned.insert(dst.to_string_lossy().to_lowercase());
+                edit::Job { src, dst, size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize, quality: None, remove }
+            })
+            .collect();
+        let n = jobs.len();
+        if n > 1 {
+            self.notice(batch_progress(Batch::Options, 0, n));
+        }
+        self.start_save(ctx, jobs, true);
+        if let Some(saving) = &mut self.saving {
+            saving.batch = Batch::Options;
         }
     }
 
@@ -5151,7 +5229,7 @@ impl App {
                 ctx.request_repaint();
             }
         });
-        self.saving = Some(Saving { jobs, convert, stripped: false, done, results: Vec::new() });
+        self.saving = Some(Saving { jobs, convert, batch: Batch::Convert, done, results: Vec::new() });
     }
 
     /// The format `path` is saved in by default: its own if it can be saved
@@ -5201,20 +5279,16 @@ impl App {
         let Some(saving) = &mut self.saving else { return };
         let before = saving.results.len();
         saving.results.extend(saving.done.try_iter());
-        let (done, total, stripped) = (saving.results.len(), saving.jobs.len(), saving.stripped);
+        let (done, total, batch) = (saving.results.len(), saving.jobs.len(), saving.batch);
         if done < total {
             if done > before && total > 1 {
-                self.notice(if stripped {
-                    tr!(format!("Removing metadata: {done} of {total}…"), format!("Удаление метаданных: {done} из {total}…"))
-                } else {
-                    tr!(format!("Converting {done} of {total}…"), format!("Конвертирование: {done} из {total}…"))
-                });
+                self.notice(batch_progress(batch, done, total));
             }
             return;
         }
-        let Saving { jobs, convert, stripped, results, .. } = self.saving.take().expect("checked above");
+        let Saving { jobs, convert, batch, results, .. } = self.saving.take().expect("checked above");
         if jobs.len() > 1 {
-            self.converted_all(ctx, &jobs, results, stripped);
+            self.converted_all(ctx, &jobs, results, batch);
             return;
         }
         let (Some(job), Some(result)) = (jobs.into_iter().next(), results.into_iter().next()) else { return };
@@ -5229,7 +5303,7 @@ impl App {
                     self.end_annotate();
                 }
                 self.written(ctx, std::slice::from_ref(&job.dst));
-                if stripped {
+                if batch == Batch::Metadata {
                     self.notice(if folder::same_path(&job.src, &job.dst) {
                         tr!(format!("Metadata removed: {name}"), format!("Метаданные удалены: {name}"))
                     } else {
@@ -5238,7 +5312,11 @@ impl App {
                     return;
                 }
                 if convert {
-                    self.notice(tr!(format!("Converted: {name}"), format!("Сконвертировано: {name}")));
+                    self.notice(if batch == Batch::Options {
+                        tr!(format!("Saved: {name}"), format!("Сохранено: {name}"))
+                    } else {
+                        tr!(format!("Converted: {name}"), format!("Сконвертировано: {name}"))
+                    });
                     return;
                 }
                 if !folder::same_path(&job.src, &job.dst) {
@@ -5254,10 +5332,10 @@ impl App {
         }
     }
 
-    /// The outcome of converting several (or saving them without metadata,
-    /// `stripped`): the copies listed, one Ctrl+Z for them all, and how
-    /// many failed.
-    fn converted_all(&mut self, ctx: &egui::Context, jobs: &[edit::Job], results: Vec<Result<edit::Saved, String>>, stripped: bool) {
+    /// The outcome of converting several (or removing their metadata, or
+    /// saving them with options, `batch`): the copies listed, one Ctrl+Z
+    /// for them all, and how many failed.
+    fn converted_all(&mut self, ctx: &egui::Context, jobs: &[edit::Job], results: Vec<Result<edit::Saved, String>>, batch: Batch) {
         let total = jobs.len();
         let (mut saved, mut failed) = (Vec::new(), Vec::new());
         for (job, result) in jobs.iter().zip(results) {
@@ -5272,17 +5350,19 @@ impl App {
             self.push_undo(Undo::Save(saved));
         }
         self.written(ctx, &paths);
-        self.notice(match (failed.first(), stripped) {
-            (None, false) => tr!(format!("Converted: {n} files"), format!("Сконвертировано файлов: {n}")),
-            (None, true) => tr!(format!("Metadata removed: {n} files"), format!("Метаданные удалены, файлов: {n}")),
-            (Some(e), false) => tr!(
+        self.notice(match (failed.first(), batch) {
+            (None, Batch::Convert) => tr!(format!("Converted: {n} files"), format!("Сконвертировано файлов: {n}")),
+            (None, Batch::Metadata) => tr!(format!("Metadata removed: {n} files"), format!("Метаданные удалены, файлов: {n}")),
+            (None, Batch::Options) => tr!(format!("Saved: {n} files"), format!("Сохранено файлов: {n}")),
+            (Some(e), Batch::Convert) => tr!(
                 format!("Converted {n} of {total}; {e}"),
                 format!("Сконвертировано {n} из {total}; {e}")
             ),
-            (Some(e), true) => tr!(
+            (Some(e), Batch::Metadata) => tr!(
                 format!("Metadata removed from {n} of {total}; {e}"),
                 format!("Метаданные удалены у {n} из {total}; {e}")
             ),
+            (Some(e), Batch::Options) => tr!(format!("Saved {n} of {total}; {e}"), format!("Сохранено {n} из {total}; {e}")),
         });
     }
 
@@ -5907,6 +5987,15 @@ fn texel_scale(scale: f32, width: u32, texture_width: u32) -> f32 {
 }
 
 /// The file name of `path` for display.
+/// The notice of `done` of `total` saved so far.
+fn batch_progress(batch: Batch, done: usize, total: usize) -> String {
+    match batch {
+        Batch::Convert => tr!(format!("Converting {done} of {total}…"), format!("Конвертирование: {done} из {total}…")),
+        Batch::Metadata => tr!(format!("Removing metadata: {done} of {total}…"), format!("Удаление метаданных: {done} из {total}…")),
+        Batch::Options => tr!(format!("Saving {done} of {total}…"), format!("Сохранение: {done} из {total}…")),
+    }
+}
+
 pub fn file_name(path: &Path) -> String {
     path.file_name().unwrap_or(path.as_os_str()).to_string_lossy().into_owned()
 }

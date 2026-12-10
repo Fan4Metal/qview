@@ -10,6 +10,7 @@ pub mod icons;
 mod info;
 pub mod licenses;
 mod menu;
+pub mod batch_save;
 pub mod remove_metadata;
 pub mod save_options;
 pub mod settings;

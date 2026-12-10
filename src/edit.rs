@@ -153,8 +153,8 @@ pub struct Job {
     pub crop: Option<[u32; 4]>,
     /// Drawn over it last (see `annotate`), in pixels of the image turned.
     pub marks: Vec<crate::annotate::Mark>,
-    /// The size it is shrunk to after all that (Save With Options).
-    pub resize: Option<[u32; 2]>,
+    /// What it is shrunk to after all that (Save With Options).
+    pub resize: Option<Resize>,
     /// The quality of a JPEG, the settings' (`set_quality`) when None; a JPEG given one
     /// is encoded anew even when only turned.
     pub quality: Option<u8>,
@@ -163,6 +163,33 @@ pub struct Job {
     /// without every kind but the profile has an orientation tag alone,
     /// when it is not upright. What is written is checked for them.
     pub remove: Kinds,
+}
+
+/// What an image is shrunk to; never enlarged.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Resize {
+    /// This size: of the one image Save With Options was shown, whose size
+    /// it knew (`Job::size`).
+    To([u32; 2]),
+    /// Its longer side at most this many pixels, its proportions kept
+    /// (several images at once).
+    LongSide(u32),
+    /// This share of its sides, in percent.
+    Percent(f64),
+}
+
+impl Resize {
+    /// The size an image of `w` x `h` is shrunk to: at least a pixel, at
+    /// most its own.
+    pub fn of(self, w: u32, h: u32) -> [u32; 2] {
+        let scaled = |k: f64| [w, h].map(|v| ((f64::from(v) * k).round() as u32).clamp(1, v.max(1)));
+        match self {
+            Resize::To([tw, th]) => [tw.min(w), th.min(h)],
+            Resize::LongSide(side) if w.max(h) > side => scaled(f64::from(side.max(1)) / f64::from(w.max(h))),
+            Resize::LongSide(_) => [w, h],
+            Resize::Percent(p) => scaled((p / 100.0).clamp(0.0, 1.0)),
+        }
+    }
 }
 
 /// The contents of a file before it was saved over, for Ctrl+Z.
@@ -511,7 +538,8 @@ pub fn render_png(job: &Job) -> Result<Vec<u8>, String> {
 /// `img`, decoded upright from `job.src`, mirrored, turned, cropped,
 /// marked and shrunk.
 fn transform(job: &Job, img: DynamicImage) -> Result<DynamicImage, String> {
-    if (job.crop.is_some() || !job.marks.is_empty() || job.resize.is_some()) && [img.width(), img.height()] != job.size {
+    let exact = matches!(job.resize, Some(Resize::To(_)));
+    if (job.crop.is_some() || !job.marks.is_empty() || exact) && [img.width(), img.height()] != job.size {
         return Err(tr!("The file has changed on disk; open it again", "Файл изменился на диске; откройте его заново").into());
     }
     let img = if job.flip { img.fliph() } else { img };
@@ -528,7 +556,10 @@ fn transform(job: &Job, img: DynamicImage) -> Result<DynamicImage, String> {
     };
     let img = crate::annotate::draw(img, &job.marks)?;
     Ok(match job.resize {
-        Some(size) => resized(img, size),
+        Some(resize) => {
+            let size = resize.of(img.width(), img.height());
+            resized(img, size)
+        }
         None => img,
     })
 }
@@ -1092,7 +1123,7 @@ pub(crate) mod tests {
         let dir = temp_dir("resize");
         let src = dir.join("a.jpg");
         std::fs::write(&src, jpeg(64, 48)).unwrap();
-        let job = Job { src: src.clone(), dst: dir.join("b.jpg"), size: [64, 48], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: Some([32, 24]), quality: None, remove: Kinds::NONE };
+        let job = Job { src: src.clone(), dst: dir.join("b.jpg"), size: [64, 48], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: Some(Resize::To([32, 24])), quality: None, remove: Kinds::NONE };
         let saved = save(&job).unwrap();
         assert!(!saved.lossless);
         let img = decoded(&std::fs::read(dir.join("b.jpg")).unwrap());
@@ -1104,6 +1135,16 @@ pub(crate) mod tests {
         save(&high).unwrap();
         let size = |n: &str| std::fs::metadata(dir.join(n)).unwrap().len();
         assert!(size("c.jpg") < size("d.jpg"), "{} {}", size("c.jpg"), size("d.jpg"));
+        // As Save With Options for several gives them: no size chosen on.
+        let batch = |name: &str, resize: Resize| {
+            let job = Job { dst: dir.join(name), size: [0, 0], resize: Some(resize), ..job.clone() };
+            save(&job).unwrap();
+            let img = image::open(dir.join(name)).unwrap();
+            (img.width(), img.height())
+        };
+        assert_eq!(batch("e.png", Resize::LongSide(16)), (16, 12));
+        assert_eq!(batch("f.jpg", Resize::Percent(25.0)), (16, 12));
+        assert_eq!(batch("g.jpg", Resize::LongSide(100)), (64, 48));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

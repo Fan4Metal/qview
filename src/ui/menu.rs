@@ -82,6 +82,8 @@ impl App {
             self.item(ui, tr!("Save", "Сохранить").into(), Cmd::Save, e.edited);
             self.item(ui, tr!("Save As…", "Сохранить как…").into(), Cmd::SaveAs, e.edit);
             self.item(ui, tr!("Save With Options…", "Сохранить с параметрами…").into(), Cmd::SaveWithOptions, e.edit);
+        } else {
+            self.batch_save_item(ui);
         }
         self.convert_menu(ui);
         self.remove_metadata_item(ui);
@@ -634,6 +636,21 @@ impl App {
         self.item_explained(ui, text, Cmd::RemoveMetadata, self.can_convert(), tip);
     }
 
+    /// Save With Options in the gallery, for the images chosen or the
+    /// current one: shrunk, converted, without metadata, into a folder.
+    pub(super) fn batch_save_item(&mut self, ui: &mut Ui) {
+        let tip = tr!(
+            "Copies shrunk to a longer side or by a percent, in a format, a JPEG at a quality, with or without metadata, beside the files or into a folder",
+            "Копии, уменьшенные по длинной стороне или в процентах, в выбранном формате и качестве JPEG, с метаданными или без, рядом с файлами или в папку"
+        );
+        let text = match self.several() {
+            Some(n) => tr!(format!("Save {n} Files With Options…"), format!("Сохранить с параметрами (файлов: {n})…")),
+            None => tr!("Save With Options…", "Сохранить с параметрами…").into(),
+        };
+        let enabled = self.can_batch_save();
+        self.item_explained(ui, text, Cmd::SaveWithOptions, enabled, tip);
+    }
+
     /// Save as PDF: the images chosen, or all those listed; in a context
     /// menu (`of_targets`) the images chosen, or the one clicked. Stop
     /// Making PDF while one is made.
@@ -801,6 +818,9 @@ impl App {
             self.open_in_editor_item(ui, file);
             ui.separator();
             self.transfer_menu(ui, true, file);
+            if self.gallery_open {
+                self.batch_save_item(ui);
+            }
             self.convert_menu(ui);
             self.remove_metadata_item(ui);
             self.pdf_item(ui, true);
