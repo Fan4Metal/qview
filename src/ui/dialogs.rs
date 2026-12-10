@@ -77,6 +77,7 @@ fn about_links(ui: &mut Ui) -> Option<AboutLink> {
 impl App {
     pub(crate) fn dialogs(&mut self, ctx: &egui::Context, frame: &eframe::Frame) {
         self.save_options_dialog(ctx, frame);
+        self.remove_metadata_dialog(ctx);
         self.confirm_delete_dialog(ctx);
         self.confirm_clear_favorites_dialog(ctx);
         self.confirm_unpin_all_dialog(ctx);

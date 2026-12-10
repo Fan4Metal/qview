@@ -5,7 +5,8 @@
 //! nothing is lost. Anything else is decoded, turned, cropped and encoded
 //! anew by the `image` crate, with the ICC profile and the EXIF data of the
 //! original (the orientation reset, the dimensions updated, the thumbnail
-//! dropped). A file is never written in place: the new data goes to a
+//! dropped). Kinds of metadata can be left out (`Job::remove`, see
+//! `metadata`). A file is never written in place: the new data goes to a
 //! temporary file, which then replaces the old one (`ReplaceFileW`, which
 //! keeps its creation date and permissions). The old contents come back so
 //! that Ctrl+Z can restore them.
@@ -16,6 +17,8 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use image::{DynamicImage, ImageEncoder, ImageFormat, ImageReader, metadata::Orientation};
+
+use crate::metadata::{Kind, Kinds};
 
 /// Quality of JPEGs encoded anew: little visible loss, files about the size
 /// of a camera's.
@@ -155,11 +158,11 @@ pub struct Job {
     /// The quality of a JPEG, the settings' (`set_quality`) when None; a JPEG given one
     /// is encoded anew even when only turned.
     pub quality: Option<u8>,
-    /// Without its metadata: no EXIF, XMP, IPTC or comment (the ICC
-    /// profile stays, being the colours' meaning, not information about
-    /// the picture); a JPEG only turned keeps its pixels, with an
-    /// orientation tag alone when it is not upright.
-    pub strip: bool,
+    /// The kinds of metadata left out (see `metadata`): a JPEG only turned
+    /// keeps its pixels, the rest of its metadata where it was; one
+    /// without every kind but the profile has an orientation tag alone,
+    /// when it is not upright. What is written is checked for them.
+    pub remove: Kinds,
 }
 
 /// The contents of a file before it was saved over, for Ctrl+Z.
@@ -186,12 +189,29 @@ pub fn save(job: &Job) -> Result<Saved, String> {
     let bytes = crate::archive::read(&job.src).map_err(|e| e.to_string())?;
     let kept = job.crop.is_none() && job.marks.is_empty() && job.resize.is_none() && job.quality.is_none();
     let lossless = (kept && format == Format::Jpeg && bytes.starts_with(&[0xff, 0xd8]))
-        .then(|| if job.strip { strip_jpeg(&bytes, job.turns, job.flip) } else { turn_jpeg(&bytes, job.turns, job.flip) })
+        .then(|| {
+            if job.remove.is_empty() {
+                return turn_jpeg(&bytes, job.turns, job.flip);
+            }
+            let turned = if !job.turns.is_multiple_of(4) || job.flip {
+                std::borrow::Cow::Owned(turn_jpeg(&bytes, job.turns, job.flip)?)
+            } else {
+                std::borrow::Cow::Borrowed(&bytes[..])
+            };
+            crate::metadata::jpeg_without(&turned, job.remove)
+        })
         .flatten();
     let (out, lossless) = match lossless {
         Some(out) => (out, true),
         None => (encode_anew(job, &bytes, format)?, false),
     };
+    let left = if job.remove.is_empty() { Kinds::NONE } else { crate::metadata::found(&job.dst, &out) & job.remove };
+    if !left.is_empty() {
+        return Err(tr!(
+            format!("the metadata could not be removed: {}", left.names()),
+            format!("не удалось удалить метаданные: {}", left.names())
+        ));
+    }
     let before = if crate::folder::same_path(&job.src, &job.dst) {
         Some(Before { bytes, modified: modified(&job.src) })
     } else if job.dst.exists() {
@@ -343,45 +363,10 @@ pub fn turn_jpeg(jpeg: &[u8], turns: u8, flip: bool) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// `jpeg` without its metadata, mirrored if `flip` and turned `turns` as
-/// `turn_jpeg` does: the APP1 (EXIF, XMP), APP13 (Photoshop, IPTC) and
-/// comment segments are left out, and an EXIF of the orientation alone put
-/// after APP0 when it is not upright; JFIF, the ICC profile (APP2), Adobe's
-/// APP14 and the compressed data stay. What follows the image's end is
-/// dropped too (a phone's appended images, each with an EXIF of its own,
-/// a camera maker's trailer), with the APP2 MPF segment that points to
-/// those images. None if the segments cannot be read.
-pub fn strip_jpeg(jpeg: &[u8], turns: u8, flip: bool) -> Option<Vec<u8>> {
-    let segments = jpeg_segments(jpeg)?;
-    let exif = segments.iter().find(|&&(code, _, p, e)| code == 0xe1 && jpeg[p..e].starts_with(EXIF_HEADER));
-    let orientation = exif.and_then(|&(_, _, p, e)| crate::exif::orientation(&jpeg[p + EXIF_HEADER.len()..e])).unwrap_or(1);
-    let value = turned_orientation(orientation, turns, flip);
-    let mut out = Vec::with_capacity(jpeg.len());
-    out.extend(&jpeg[..2]);
-    let mut placed = value == 1;
-    for &(code, s, p, e) in &segments {
-        // After APP0 (JFIF), which must come first.
-        if !placed && code != 0xe0 {
-            push_app1(&mut out, &crate::exif::minimal(value))?;
-            placed = true;
-        }
-        let mpf = code == 0xe2 && jpeg[p..e].starts_with(b"MPF\0");
-        if !matches!(code, 0xe1 | 0xed | 0xfe) && !mpf {
-            out.extend(&jpeg[s..e]);
-        }
-    }
-    if !placed {
-        push_app1(&mut out, &crate::exif::minimal(value))?;
-    }
-    let data = segments.last().map_or(2, |s| s.3);
-    out.extend(&jpeg[data..jpeg_end(jpeg, data).unwrap_or(jpeg.len())]);
-    Some(out)
-}
-
 /// The offset past the JPEG's EOI marker, walking from `from` (the first
 /// marker after the segments `jpeg_segments` gives) over the scans and the
 /// segments between them (a progressive JPEG's); None if it is not found.
-fn jpeg_end(b: &[u8], from: usize) -> Option<usize> {
+pub(crate) fn jpeg_end(b: &[u8], from: usize) -> Option<usize> {
     let mut i = from;
     loop {
         if *b.get(i)? != 0xff {
@@ -460,8 +445,44 @@ fn encode_anew(job: &Job, bytes: &[u8], format: Format) -> Result<Vec<u8>, Strin
     }
     let Decoded { img, icc, exif } = decode(&job.src, bytes)?;
     let img = transform(job, img)?;
-    let exif = exif.filter(|_| !job.strip).and_then(|e| crate::exif::for_new_pixels(&e, img.width(), img.height()));
+    // The thumbnail shows the old pixels: it goes whatever is removed.
+    let remove = job.remove | Kinds::of(Kind::Embedded);
+    let exif = exif
+        .filter(|_| !remove.contains(Kinds::TEXT))
+        .and_then(|e| crate::exif::without(&e, remove))
+        .and_then(|e| crate::exif::for_new_pixels(&e, img.width(), img.height()));
+    let icc = icc.filter(|_| !job.remove.has(Kind::Profile));
     encode(&img, format, icc, exif, job.quality.unwrap_or_else(quality)).map_err(|e| e.to_string())
+}
+
+/// The EXIF and ICC profile `decode` would give with `src`'s pixels (from
+/// `bytes`), read without decoding them.
+pub(crate) fn source_metadata(src: &Path, bytes: &[u8]) -> (Option<Vec<u8>>, Option<Vec<u8>>) {
+    if crate::svg::is_svg(src, bytes) {
+        return (None, None);
+    }
+    if crate::jxl::is_jxl(bytes) {
+        return crate::jxl::metadata(Cursor::new(bytes));
+    }
+    if crate::psd::is_psd(bytes) {
+        return crate::psd::metadata(Cursor::new(bytes));
+    }
+    if !crate::wic::takes(src)
+        && let Ok(mut reader) = ImageReader::new(Cursor::new(bytes)).with_guessed_format()
+    {
+        if reader.format().is_none()
+            && let Ok(format) = ImageFormat::from_path(src)
+        {
+            reader.set_format(format);
+        }
+        if let Ok(mut decoder) = reader.into_decoder() {
+            let icc = image::ImageDecoder::icc_profile(&mut decoder).ok().flatten();
+            let exif = image::ImageDecoder::exif_metadata(&mut decoder).ok().flatten();
+            return (exif, icc);
+        }
+    }
+    let icc = if crate::heif::takes(src) { crate::heif::metadata(src).and_then(|(_, icc)| icc) } else { None };
+    (None, icc)
 }
 
 /// `job.src` decoded, mirrored, turned and cropped: what would be saved,
@@ -873,7 +894,7 @@ pub(crate) mod tests {
         asymmetric().save(&src).unwrap();
         let original = std::fs::read(&src).unwrap();
         // Turned right the image is 2x3; its middle row.
-        let job = Job { src: src.clone(), dst: src.clone(), size: [3, 2], turns: 1, flip: false, crop: Some([0, 1, 2, 1]), marks: Vec::new(), resize: None, quality: None, strip: false };
+        let job = Job { src: src.clone(), dst: src.clone(), size: [3, 2], turns: 1, flip: false, crop: Some([0, 1, 2, 1]), marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         let saved = save(&job).unwrap();
         assert!(!saved.lossless);
         let expected = asymmetric().rotate90().crop_imm(0, 1, 2, 1);
@@ -887,13 +908,13 @@ pub(crate) mod tests {
 
         // Into a new file, as JPEG: the turn is in the pixels.
         let dst = dir.join("b.jpg");
-        let job = Job { src: src.clone(), dst: dst.clone(), size: [3, 2], turns: 2, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, strip: false };
+        let job = Job { src: src.clone(), dst: dst.clone(), size: [3, 2], turns: 2, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         let saved = save(&job).unwrap();
         assert!(saved.before.is_none());
         assert_eq!((image::open(&dst).unwrap().width(), image::open(&dst).unwrap().height()), (3, 2));
 
         // A JPEG only turned stays as it was but for its orientation.
-        let job = Job { src: dst.clone(), dst: dst.clone(), size: [3, 2], turns: 1, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, strip: false };
+        let job = Job { src: dst.clone(), dst: dst.clone(), size: [3, 2], turns: 1, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         assert!(save(&job).unwrap().lossless);
         assert_eq!(decoded(&std::fs::read(&dst).unwrap()).width(), 2);
         // Mirrored too.
@@ -903,18 +924,18 @@ pub(crate) mod tests {
         assert_eq!(decoded(&std::fs::read(&dst).unwrap()), before.fliph());
 
         // Mirrored and turned anew: as the view shows it.
-        let job = Job { src: src.clone(), dst: dir.join("m.png"), size: [3, 2], turns: 1, flip: true, crop: None, marks: Vec::new(), resize: None, quality: None, strip: false };
+        let job = Job { src: src.clone(), dst: dir.join("m.png"), size: [3, 2], turns: 1, flip: true, crop: None, marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         save(&job).unwrap();
         let expected = asymmetric().fliph().rotate90();
         assert_eq!(image::open(dir.join("m.png")).unwrap().to_rgb8(), expected.to_rgb8());
         std::fs::remove_file(dir.join("m.png")).unwrap();
 
         // A file changed since the crop was chosen is not cropped.
-        let job = Job { src: src.clone(), dst: src.clone(), size: [30, 20], turns: 0, flip: false, crop: Some([0, 0, 1, 1]), marks: Vec::new(), resize: None, quality: None, strip: false };
+        let job = Job { src: src.clone(), dst: src.clone(), size: [30, 20], turns: 0, flip: false, crop: Some([0, 0, 1, 1]), marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         assert!(save(&job).is_err());
         assert!(save(&Job { dst: dir.join("c.gif"), ..job }).is_err());
         // Without a crop the size is not needed (the gallery has none).
-        let job = Job { src: src.clone(), dst: dir.join("d.bmp"), size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, strip: false };
+        let job = Job { src: src.clone(), dst: dir.join("d.bmp"), size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         assert!(save(&job).is_ok());
         std::fs::remove_dir_all(&dir).unwrap();
     }
@@ -925,7 +946,7 @@ pub(crate) mod tests {
         let src = dir.join("a.jpg");
         std::fs::write(&src, turn_jpeg(&jpeg(40, 10), 1, false).unwrap()).unwrap();
         // Upright it is 10x40; its top half.
-        let job = Job { src: src.clone(), dst: src.clone(), size: [10, 40], turns: 0, flip: false, crop: Some([0, 0, 10, 20]), marks: Vec::new(), resize: None, quality: None, strip: false };
+        let job = Job { src: src.clone(), dst: src.clone(), size: [10, 40], turns: 0, flip: false, crop: Some([0, 0, 10, 20]), marks: Vec::new(), resize: None, quality: None, remove: Kinds::NONE };
         save(&job).unwrap();
         let bytes = std::fs::read(&src).unwrap();
         let img = decoded(&bytes);
@@ -966,7 +987,7 @@ pub(crate) mod tests {
             marks: Vec::new(),
             resize: None,
             quality: None,
-            strip: true,
+            remove: Kinds::DEFAULT,
         };
         let kinds = |bytes: &[u8]| -> Vec<u8> { jpeg_segments(bytes).unwrap().iter().map(|s| s.0).collect() };
 
@@ -1000,6 +1021,47 @@ pub(crate) mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// Kinds removed one by one: a JPEG saved over in place keeps its
+    /// pixels and the other kinds; formats encoded anew carry the EXIF
+    /// without them; what is written is checked.
+    #[test]
+    fn removing_kinds_of_metadata() {
+        use crate::metadata::tests::{exif_payload, jpeg_with, segment};
+        let dir = temp_dir("kinds");
+        let location = Kinds::of(Kind::Location);
+        let src = dir.join("a.jpg");
+        let original = jpeg_with(&[segment(0xe1, &exif_payload(false))]);
+        std::fs::write(&src, &original).unwrap();
+        let job = Job { src: src.clone(), dst: src.clone(), size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: location };
+        let saved = save(&job).unwrap();
+        assert!(saved.lossless);
+        assert_eq!(saved.before.unwrap().bytes, original);
+        let bytes = std::fs::read(&src).unwrap();
+        let found = crate::metadata::found(&src, &bytes);
+        assert!(!found.has(Kind::Location) && found.has(Kind::Date) && found.has(Kind::Camera), "{found:?}");
+        assert_eq!(decoded(&bytes).to_rgb8(), decoded(&original).to_rgb8());
+
+        // A PNG with the same EXIF, into PNG, WebP and TIFF.
+        let png = dir.join("b.png");
+        let tiff = exif_payload(true)[EXIF_HEADER.len()..].to_vec();
+        std::fs::write(&png, encode(&asymmetric(), Format::Png, None, Some(tiff), JPEG_QUALITY).unwrap()).unwrap();
+        assert!(crate::metadata::found(&png, &std::fs::read(&png).unwrap()).has(Kind::Location));
+        for name in ["c.png", "c.webp", "c.tiff"] {
+            let dst = dir.join(name);
+            let job = Job { src: png.clone(), dst: dst.clone(), remove: location, ..job.clone() };
+            save(&job).unwrap();
+            let found = crate::metadata::found(&dst, &std::fs::read(&dst).unwrap());
+            assert!(!found.has(Kind::Location), "{name}: {found:?}");
+            if name != "c.tiff" {
+                assert!(found.has(Kind::Date), "{name}: {found:?}");
+            }
+            let job = Job { remove: Kinds::DEFAULT, ..job };
+            save(&job).unwrap();
+            assert_eq!(crate::metadata::found(&dst, &std::fs::read(&dst).unwrap()), Kinds::NONE, "{name}");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     /// Shrinking keeps the kind of image and the colour of what is opaque
     /// beside what is transparent; it never enlarges. A JPEG given a
     /// quality is encoded anew, smaller at a lower one.
@@ -1030,7 +1092,7 @@ pub(crate) mod tests {
         let dir = temp_dir("resize");
         let src = dir.join("a.jpg");
         std::fs::write(&src, jpeg(64, 48)).unwrap();
-        let job = Job { src: src.clone(), dst: dir.join("b.jpg"), size: [64, 48], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: Some([32, 24]), quality: None, strip: false };
+        let job = Job { src: src.clone(), dst: dir.join("b.jpg"), size: [64, 48], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: Some([32, 24]), quality: None, remove: Kinds::NONE };
         let saved = save(&job).unwrap();
         assert!(!saved.lossless);
         let img = decoded(&std::fs::read(dir.join("b.jpg")).unwrap());

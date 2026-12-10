@@ -10,6 +10,7 @@ use egui::{Key, RichText};
 
 use crate::app::App;
 use crate::edit::Format;
+use crate::metadata::{Kind, Kinds};
 
 /// What Save With Options asks for.
 pub struct SaveOptions {
@@ -25,14 +26,29 @@ pub struct SaveOptions {
     pub format: Format,
     /// Of a JPEG, 1 to 100.
     pub quality: u8,
-    /// Without the metadata (see `edit::Job::strip`).
-    pub strip: bool,
+    /// The metadata left out (see `edit::Job::remove`).
+    pub remove: Kinds,
+}
+
+/// The metadata Save With Options offers to leave out: none, the
+/// location, or everything but the profile (Remove Metadata chooses kind
+/// by kind).
+const REMOVE_CHOICES: [Kinds; 3] = [Kinds::NONE, Kinds::of(Kind::Location), Kinds::DEFAULT];
+
+fn remove_label(remove: Kinds) -> &'static str {
+    if remove.is_empty() {
+        tr!("All kept", "Все сохраняются")
+    } else if remove == Kinds::of(Kind::Location) {
+        tr!("Without the location", "Без места съёмки")
+    } else {
+        tr!("Without metadata", "Без метаданных")
+    }
 }
 
 impl SaveOptions {
     pub fn new(path: PathBuf, full: [u32; 2], format: Format, quality: u8) -> Self {
         let full = full.map(|v| v.max(1));
-        SaveOptions { path, full, size: full, keep: true, format, quality: quality.clamp(1, 100), strip: false }
+        SaveOptions { path, full, size: full, keep: true, format, quality: quality.clamp(1, 100), remove: crate::metadata::Kinds::NONE }
     }
 
     /// The width `w` (within the image); the height follows if kept.
@@ -160,12 +176,21 @@ impl App {
                     ui.add(egui::Slider::new(&mut o.quality, 1..=100)).on_hover_text(tip);
                     ui.end_row();
                 }
-                ui.label("");
+                ui.label(tr!("Metadata", "Метаданные"));
                 let tip = tr!(
-                    "No EXIF (camera, date, GPS position), XMP, IPTC or comment; the ICC colour profile is kept",
-                    "Без EXIF (камера, дата, координаты GPS), XMP, IPTC и комментария; цветовой профиль ICC сохраняется"
+                    "Without metadata: no location, date, camera, author, software or thumbnail; the colour profile is kept. Kind by kind: File → Remove Metadata…",
+                    "Без метаданных: без места, даты, камеры, автора, программы и миниатюры; цветовой профиль сохраняется. По видам — Файл → Удалить метаданные…"
                 );
-                ui.checkbox(&mut o.strip, tr!("Without metadata", "Без метаданных")).on_hover_text(tip);
+                egui::ComboBox::from_id_salt("save_options_metadata")
+                    .selected_text(remove_label(o.remove))
+                    .width(180.0)
+                    .show_ui(ui, |ui| {
+                        for choice in REMOVE_CHOICES {
+                            ui.selectable_value(&mut o.remove, choice, remove_label(choice));
+                        }
+                    })
+                    .response
+                    .on_hover_text(tip);
                 ui.end_row();
             });
             if o.format == Format::Jpeg && Format::of(&o.path) == Some(Format::Jpeg) && o.resize().is_none() {

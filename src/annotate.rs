@@ -1518,7 +1518,7 @@ mod tests {
             marks: Vec::new(),
             resize: None,
             quality: None,
-            strip: false,
+            remove: crate::metadata::Kinds::NONE,
         };
         let t = std::time::Instant::now();
         let img = crate::edit::render(&job).unwrap();

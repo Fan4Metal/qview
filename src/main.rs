@@ -32,6 +32,7 @@ mod instance;
 mod jxl;
 mod keymap;
 mod loader;
+mod metadata;
 mod pdf;
 mod print;
 mod psd;

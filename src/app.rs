@@ -30,6 +30,7 @@ use crate::i18n::LangChoice;
 use crate::input::{Arrow, Cmd, Mode, Move, RightClick, Wheel};
 use crate::query::{self, Query};
 use crate::loader::{Decoded, Loader, Meta, Pixels};
+use crate::metadata::Kinds;
 use crate::selection::Selection;
 use crate::texture::Texture;
 use crate::view::{self, View, Zoom};
@@ -115,6 +116,7 @@ const THUMB_SIZE_KEY: &str = "thumb_size";
 const MARK_PRESETS_KEY: &str = "mark_presets";
 const MARK_LIST_KEY: &str = "mark_list";
 const SAVE_QUALITY_KEY: &str = "save_quality";
+const METADATA_REMOVE_KEY: &str = "metadata_remove";
 const THUMB_COLUMNS_KEY: &str = "thumb_columns";
 const TREE_WIDTH_KEY: &str = "tree_width";
 const INFO_KEY: &str = "info_panel";
@@ -250,8 +252,8 @@ struct Saving {
     jobs: Vec<edit::Job>,
     /// Copies in another format (Convert To): the originals stay current.
     convert: bool,
-    /// Copies without their metadata (Save Without Metadata): `convert`,
-    /// said so in the notices.
+    /// Metadata removed (Remove Metadata), from copies or the files
+    /// themselves: `convert`, said so in the notices.
     stripped: bool,
     done: mpsc::Receiver<Result<edit::Saved, String>>,
     /// The outcomes so far, in the order of `jobs`.
@@ -499,6 +501,10 @@ pub struct App {
     /// The quality of JPEGs encoded anew, chosen in the settings or last in
     /// Save With Options, kept as `save_quality`.
     pub save_quality: u8,
+    /// Remove Metadata's dialog, while it is open.
+    pub remove_metadata: Option<crate::ui::remove_metadata::RemoveMetadata>,
+    /// The kinds Remove Metadata removed last, kept as `metadata_remove`.
+    pub metadata_remove: Kinds,
     saving: Option<Saving>,
     /// Save as PDF under way.
     pdf: Option<Pdfing>,
@@ -750,7 +756,7 @@ fn changes_files(cmd: Cmd) -> bool {
         Cmd::Delete
             | Cmd::Rename
             | Cmd::ConvertTo(_)
-            | Cmd::SaveWithoutMetadata
+            | Cmd::RemoveMetadata
             | Cmd::Edit
             | Cmd::EditWith(_)
             | Cmd::EditWithOther
@@ -776,7 +782,7 @@ fn acts_on_files(cmd: Cmd) -> bool {
         Cmd::Copy
             | Cmd::CopyImage
             | Cmd::ConvertTo(_)
-            | Cmd::SaveWithoutMetadata
+            | Cmd::RemoveMetadata
             | Cmd::Edit
             | Cmd::EditWith(_)
             | Cmd::EditWithOther
@@ -1104,6 +1110,13 @@ impl App {
                 .and_then(|q| q.parse::<u8>().ok())
                 .filter(|q| (1..=100).contains(q))
                 .unwrap_or(edit::JPEG_QUALITY),
+            remove_metadata: None,
+            metadata_remove: cc
+                .storage
+                .and_then(|s| s.get_string(METADATA_REMOVE_KEY))
+                .map(|text| Kinds::from_setting(&text))
+                .filter(|k| !k.is_empty())
+                .unwrap_or(Kinds::DEFAULT),
             saving: None,
             reloading: None,
             watcher: None,
@@ -1894,6 +1907,7 @@ impl App {
             || self.batch_rename.is_some()
             || self.confirm_edit.is_some()
             || self.save_options.is_some()
+            || self.remove_metadata.is_some()
             || self.dialog.is_some()
             || self.confirm_clear_favorites
             || self.confirm_unpin_all
@@ -3431,7 +3445,7 @@ impl App {
             Cmd::Save => self.save(ctx, frame, false),
             Cmd::SaveAs => self.save(ctx, frame, true),
             Cmd::SaveWithOptions => self.ask_save_options(),
-            Cmd::SaveWithoutMetadata => self.strip_metadata(ctx),
+            Cmd::RemoveMetadata => self.ask_remove_metadata(ctx),
             Cmd::ConvertTo(format) => self.convert(ctx, format),
             Cmd::SavePdf => self.save_pdf(ctx, frame, false),
             Cmd::SavePdfOfTargets => self.save_pdf(ctx, frame, true),
@@ -4334,7 +4348,7 @@ impl App {
             (Some(_), Some(a)) => a.marks.clone(),
             _ => Vec::new(),
         };
-        edit::Job { src: path, dst: PathBuf::new(), size, turns, flip, crop, marks, resize: None, quality: None, strip: false }
+        edit::Job { src: path, dst: PathBuf::new(), size, turns, flip, crop, marks, resize: None, quality: None, remove: crate::metadata::Kinds::NONE }
     }
 
     /// Put the images of an archive to copy (`targets`) on the clipboard as
@@ -4938,7 +4952,7 @@ impl App {
     /// file, shrunk, in their format first in Save As's list, a JPEG at
     /// their quality, without the metadata when so chosen.
     pub(crate) fn save_with(&mut self, ctx: &egui::Context, frame: &eframe::Frame, as_new: bool, options: Option<crate::ui::save_options::SaveOptions>) {
-        let strip = options.as_ref().is_some_and(|o| o.strip);
+        let remove = options.as_ref().map_or(Kinds::NONE, |o| o.remove);
         let Some((path, picture)) = self.saveable() else { return };
         let turned = self.view.rotated(picture.size());
         let crop = self.save_crop(turned);
@@ -4970,8 +4984,8 @@ impl App {
                 "_crop"
             } else if resize.is_some() {
                 "_resized"
-            } else if strip {
-                "_nometa"
+            } else if !remove.is_empty() {
+                remove.suffix()
             } else if self.view.turns != 0 {
                 "_rotate"
             } else if self.view.flip {
@@ -4986,7 +5000,7 @@ impl App {
         let quality = options.filter(|_| edit::Format::of(&dst) == Some(edit::Format::Jpeg)).map(|o| o.quality);
         let size = [picture.meta.width, picture.meta.height];
         let job =
-            edit::Job { src: path, dst, size, turns: self.view.turns, flip: self.view.flip, crop, marks, resize, quality, strip };
+            edit::Job { src: path, dst, size, turns: self.view.turns, flip: self.view.flip, crop, marks, resize, quality, remove };
         self.start_save(ctx, vec![job], false);
     }
 
@@ -5007,42 +5021,61 @@ impl App {
         self.current.is_some() && !self.editing_image() && self.saving.is_none() && !self.archive
     }
 
-    /// Save the current image, or those chosen in the gallery, beside their
-    /// files without their metadata (`edit::Job::strip`): `_nometa` copies
-    /// in their own format (JPEG for what only Windows' codecs or libheif
-    /// decode and for a lossy WebP, PNG for a drawing), the image on screen
-    /// turned as it is shown; the originals stay as they are, and current.
-    fn strip_metadata(&mut self, ctx: &egui::Context) {
+    /// Open Remove Metadata's dialog for the current image, or those chosen
+    /// in the gallery, with the kinds removed last.
+    fn ask_remove_metadata(&mut self, ctx: &egui::Context) {
         if !self.can_convert() || self.still_saving() {
             return;
         }
-        let targets = self.targets();
+        let targets: Vec<PathBuf> = self.targets().into_iter().filter(|p| p.is_file()).collect();
         let one = targets.len() == 1;
         if one && self.editable().is_none() && self.shown.as_ref().is_some_and(|(p, pic)| self.current.as_ref() == Some(p) && pic.meta.animated) {
             self.notice(tr!("Animated images cannot be edited".into(), "Анимированные изображения не редактируются".into()));
             return;
         }
+        if targets.is_empty() {
+            return;
+        }
         // The view's turn counts only for the image it shows.
         let (turns, flip) = if one && self.editable().is_some() { (self.view.turns, self.view.flip) } else { (0, false) };
+        self.remove_metadata = Some(crate::ui::remove_metadata::RemoveMetadata::new(ctx, targets, self.metadata_remove, turns, flip));
+    }
+
+    /// Remove the kinds `dialog` chose (`edit::Job::remove`) from its
+    /// files: from the files themselves when so chosen and qview can save
+    /// over them, otherwise into copies beside them (`_nogps`, `_nometa`)
+    /// in their own format (JPEG for what only Windows' codecs or libheif
+    /// decode and for a lossy WebP, PNG for a drawing), the originals
+    /// staying current. The image on screen is turned as it is shown, as
+    /// Save turns it.
+    pub(crate) fn remove_metadata_from(&mut self, ctx: &egui::Context, mut dialog: crate::ui::remove_metadata::RemoveMetadata) {
+        if !self.can_convert() || self.still_saving() {
+            return;
+        }
+        let (remove, in_place, turns, flip) = (dialog.remove, dialog.in_place, dialog.turns, dialog.flip);
         let mut planned = std::collections::HashSet::new();
-        let jobs: Vec<edit::Job> = targets
+        let jobs: Vec<edit::Job> = std::mem::take(&mut dialog.paths)
             .into_iter()
             .filter(|p| p.is_file())
             .map(|src| {
-                let format = Self::save_format(&src);
-                let dir = src.parent().map(Path::to_path_buf).unwrap_or_default();
-                let name = edit::suggested_name(&src, format.extensions()[0], "_nometa", |n| {
-                    let dst = dir.join(n);
-                    dst.exists() || planned.contains(&dst.to_string_lossy().to_lowercase())
-                });
-                let dst = dir.join(name);
+                let dst = if in_place && edit::can_overwrite(&src) {
+                    src.clone()
+                } else {
+                    let format = Self::save_format(&src);
+                    let dir = src.parent().map(Path::to_path_buf).unwrap_or_default();
+                    let name = edit::suggested_name(&src, format.extensions()[0], remove.suffix(), |n| {
+                        let dst = dir.join(n);
+                        dst.exists() || planned.contains(&dst.to_string_lossy().to_lowercase())
+                    });
+                    dir.join(name)
+                };
                 planned.insert(dst.to_string_lossy().to_lowercase());
-                edit::Job { src, dst, size: [0, 0], turns, flip, crop: None, marks: Vec::new(), resize: None, quality: None, strip: true }
+                edit::Job { src, dst, size: [0, 0], turns, flip, crop: None, marks: Vec::new(), resize: None, quality: None, remove }
             })
             .collect();
         let n = jobs.len();
         if n > 1 {
-            self.notice(tr!(format!("Saving without metadata: 0 of {n}…"), format!("Сохранение без метаданных: 0 из {n}…")));
+            self.notice(tr!(format!("Removing metadata: 0 of {n}…"), format!("Удаление метаданных: 0 из {n}…")));
         }
         self.start_save(ctx, jobs, true);
         if let Some(saving) = &mut self.saving {
@@ -5072,7 +5105,7 @@ impl App {
         let (turns, flip) = if self.editable().is_some() { (self.view.turns, self.view.flip) } else { (0, false) };
         let dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
         let name = edit::suggested_name(&path, format.extensions()[0], "", |n| dir.join(n).exists());
-        let job = edit::Job { src: path, dst: dir.join(name), size: [0, 0], turns, flip, crop: None, marks: Vec::new(), resize: None, quality: None, strip: false };
+        let job = edit::Job { src: path, dst: dir.join(name), size: [0, 0], turns, flip, crop: None, marks: Vec::new(), resize: None, quality: None, remove: crate::metadata::Kinds::NONE };
         self.start_save(ctx, vec![job], true);
     }
 
@@ -5091,7 +5124,7 @@ impl App {
                 });
                 let dst = dir.join(name);
                 planned.insert(dst.to_string_lossy().to_lowercase());
-                edit::Job { src, dst, size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, strip: false }
+                edit::Job { src, dst, size: [0, 0], turns: 0, flip: false, crop: None, marks: Vec::new(), resize: None, quality: None, remove: crate::metadata::Kinds::NONE }
             })
             .collect();
         let n = jobs.len();
@@ -5124,7 +5157,7 @@ impl App {
     /// The format `path` is saved in by default: its own if it can be saved
     /// in it, otherwise JPEG, PNG for a drawing or a Photoshop document
     /// (kept without loss, often with transparency).
-    fn save_format(path: &Path) -> edit::Format {
+    pub(crate) fn save_format(path: &Path) -> edit::Format {
         let png = crate::svg::takes(path) || crate::psd::takes(path);
         Self::own_format(path).unwrap_or(if png { edit::Format::Png } else { edit::Format::Jpeg })
     }
@@ -5172,7 +5205,7 @@ impl App {
         if done < total {
             if done > before && total > 1 {
                 self.notice(if stripped {
-                    tr!(format!("Saving without metadata: {done} of {total}…"), format!("Сохранение без метаданных: {done} из {total}…"))
+                    tr!(format!("Removing metadata: {done} of {total}…"), format!("Удаление метаданных: {done} из {total}…"))
                 } else {
                     tr!(format!("Converting {done} of {total}…"), format!("Конвертирование: {done} из {total}…"))
                 });
@@ -5197,7 +5230,11 @@ impl App {
                 }
                 self.written(ctx, std::slice::from_ref(&job.dst));
                 if stripped {
-                    self.notice(tr!(format!("Saved without metadata: {name}"), format!("Сохранено без метаданных: {name}")));
+                    self.notice(if folder::same_path(&job.src, &job.dst) {
+                        tr!(format!("Metadata removed: {name}"), format!("Метаданные удалены: {name}"))
+                    } else {
+                        tr!(format!("Saved without metadata: {name}"), format!("Сохранено без метаданных: {name}"))
+                    });
                     return;
                 }
                 if convert {
@@ -5237,14 +5274,14 @@ impl App {
         self.written(ctx, &paths);
         self.notice(match (failed.first(), stripped) {
             (None, false) => tr!(format!("Converted: {n} files"), format!("Сконвертировано файлов: {n}")),
-            (None, true) => tr!(format!("Saved without metadata: {n} files"), format!("Сохранено без метаданных файлов: {n}")),
+            (None, true) => tr!(format!("Metadata removed: {n} files"), format!("Метаданные удалены, файлов: {n}")),
             (Some(e), false) => tr!(
                 format!("Converted {n} of {total}; {e}"),
                 format!("Сконвертировано {n} из {total}; {e}")
             ),
             (Some(e), true) => tr!(
-                format!("Saved {n} of {total} without metadata; {e}"),
-                format!("Сохранено без метаданных {n} из {total}; {e}")
+                format!("Metadata removed from {n} of {total}; {e}"),
+                format!("Метаданные удалены у {n} из {total}; {e}")
             ),
         });
     }
@@ -6085,6 +6122,7 @@ impl eframe::App for App {
         storage.set_string(MARK_PRESETS_KEY, presets.join("\n"));
         storage.set_string(MARK_LIST_KEY, self.mark_list.to_string());
         storage.set_string(SAVE_QUALITY_KEY, self.save_quality.to_string());
+        storage.set_string(METADATA_REMOVE_KEY, self.metadata_remove.to_setting());
         storage.set_string(THUMB_COLUMNS_KEY, self.thumb_columns.unwrap_or(0).to_string());
         storage.set_string(TREE_WIDTH_KEY, self.tree_width.round().to_string());
         storage.set_string(INFO_KEY, self.show_info.to_string());

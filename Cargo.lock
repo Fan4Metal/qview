@@ -2377,6 +2377,7 @@ dependencies = [
  "raw-window-handle",
  "resvg",
  "rfd",
+ "roxmltree 0.21.1",
  "unrar-ng-sys",
  "windows-sys 0.61.2",
  "winresource",

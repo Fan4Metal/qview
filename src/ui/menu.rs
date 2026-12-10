@@ -84,6 +84,7 @@ impl App {
             self.item(ui, tr!("Save With Options…", "Сохранить с параметрами…").into(), Cmd::SaveWithOptions, e.edit);
         }
         self.convert_menu(ui);
+        self.remove_metadata_item(ui);
         self.pdf_item(ui, false);
         // The file waits while its image is cropped or marked.
         let file = e.file && !self.editing_image();
@@ -618,19 +619,19 @@ impl App {
         self.item_explained(ui, tr!("Copy Image", "Копировать картинку").into(), Cmd::CopyImage, enabled, tip);
     }
 
-    /// Copies without the metadata beside the files (the current image, or
-    /// those chosen in the gallery), as Convert To makes its copies: for
-    /// sharing photos without where and when they were taken.
-    pub(super) fn save_without_metadata_item(&mut self, ui: &mut Ui) {
+    /// Remove Metadata's dialog for the current image, or those chosen in
+    /// the gallery: for sharing photos without where and when they were
+    /// taken.
+    pub(super) fn remove_metadata_item(&mut self, ui: &mut Ui) {
         let tip = tr!(
-            "A copy beside each file, named _nometa, without EXIF (camera, date, GPS position), XMP, IPTC or comment; a JPEG keeps its pixels as they are",
-            "Копия рядом с каждым файлом, с _nometa в имени, без EXIF (камера, дата, координаты GPS), XMP, IPTC и комментария; пиксели JPEG не пересжимаются"
+            "Choose what to remove: the location, the date, the camera, the author…; into a copy or the file itself. A JPEG keeps its pixels as they are",
+            "Выбрать, что удалить: место съёмки, дату, камеру, автора…; в копии или в самом файле. Пиксели JPEG не пересжимаются"
         );
         let text = match self.several() {
-            Some(n) => tr!(format!("Save {n} Files Without Metadata"), format!("Сохранить файлы ({n}) без метаданных")),
-            None => tr!("Save Without Metadata", "Сохранить без метаданных").into(),
+            Some(n) => tr!(format!("Remove Metadata From {n} Files…"), format!("Удалить метаданные файлов ({n})…")),
+            None => tr!("Remove Metadata…", "Удалить метаданные…").into(),
         };
-        self.item_explained(ui, text, Cmd::SaveWithoutMetadata, self.can_convert(), tip);
+        self.item_explained(ui, text, Cmd::RemoveMetadata, self.can_convert(), tip);
     }
 
     /// Save as PDF: the images chosen, or all those listed; in a context
@@ -801,7 +802,7 @@ impl App {
             ui.separator();
             self.transfer_menu(ui, true, file);
             self.convert_menu(ui);
-            self.save_without_metadata_item(ui);
+            self.remove_metadata_item(ui);
             self.pdf_item(ui, true);
             self.print_item(ui, enabled);
             self.wallpaper_item(ui, enabled);
