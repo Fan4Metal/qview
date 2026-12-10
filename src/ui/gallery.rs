@@ -526,8 +526,9 @@ impl App {
             response
         } else {
             response.on_hover_text(tr!(
-                "Words of the names, masks with * and ?, and properties: type:png, >5mb, taken:2024, portrait, rating:>=3 (ⓘ). Esc clears it",
-                "Слова имён, маски с * и ?, свойства: type:png, >5mb, taken:2024, portrait, rating:>=3 (ⓘ). Esc очищает"
+                // Not the ⓘ itself: no font of egui has it.
+                "Words of the names, masks with * and ?, and properties: type:png, >5mb, taken:2024, portrait, rating:>=3; the whole syntax under the i on the right. Esc clears it",
+                "Слова имён, маски с * и ?, свойства: type:png, >5mb, taken:2024, portrait, rating:>=3; весь синтаксис — под значком i справа. Esc очищает"
             ))
         };
         // egui takes the focus away on Esc (before the frame: see
