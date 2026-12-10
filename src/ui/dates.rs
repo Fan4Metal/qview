@@ -193,26 +193,33 @@ fn summary(ui: &mut Ui, first: Option<DateTime>, last: Option<DateTime>, shift: 
         });
         return;
     };
-    ui.horizontal(|ui| {
+    // The new dates under the old, in the same size, the captions in a
+    // column of their own; the second line always there, so that the
+    // window does not jump.
+    egui::Grid::new("dates_summary").num_columns(2).spacing([12.0, 2.0]).show(ui, |ui| {
         caption(ui, if total == 1 { tr!("Taken", "Снято") } else { tr!("Taken", "Сняты") });
         ui.label(RichText::new(range(a, b)).size(17.0).color(TEXT_BRIGHT));
-    });
-    // Always as tall, shifted or not, so that the window does not jump.
-    ui.horizontal(|ui| {
-        ui.set_min_height(22.0);
-        match (shifted(a, shift), shifted(b, shift)) {
-            (Some(na), Some(nb)) if shift != 0 => {
-                ui.label(RichText::new(format!("→ {}", range(na, nb))).size(15.0).color(ACCENT));
-                ui.add_space(4.0);
-                chip(ui, &shift_text(shift));
+        ui.end_row();
+        let new = (shifted(a, shift), shifted(b, shift));
+        let arrow = if shift != 0 && new.0.is_some() && new.1.is_some() { ACCENT } else { TEXT_WEAK };
+        ui.label(RichText::new("→").size(17.0).color(arrow));
+        ui.horizontal(|ui| {
+            ui.set_min_height(24.0);
+            match new {
+                (Some(na), Some(nb)) if shift != 0 => {
+                    ui.label(RichText::new(range(na, nb)).size(17.0).color(ACCENT));
+                    ui.add_space(4.0);
+                    chip(ui, &shift_text(shift));
+                }
+                (Some(_), Some(_)) => {
+                    ui.label(RichText::new(tr!("not shifted yet", "пока без сдвига")).size(15.0).color(TEXT_WEAK));
+                }
+                _ => {
+                    ui.label(RichText::new(tr!("past the year 9999", "за пределами 9999 года")).size(15.0).color(ui.visuals().warn_fg_color));
+                }
             }
-            (Some(_), Some(_)) => {
-                ui.label(RichText::new(tr!("→ not shifted yet", "→ пока без сдвига")).size(15.0).color(TEXT_WEAK));
-            }
-            _ => {
-                ui.label(RichText::new(tr!("→ past the year 9999", "→ за пределами 9999 года")).size(15.0).color(ui.visuals().warn_fg_color));
-            }
-        }
+        });
+        ui.end_row();
     });
     if total > 1 {
         let dated = total - undated;
