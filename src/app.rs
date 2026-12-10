@@ -4403,6 +4403,14 @@ impl App {
             self.notice(tr!("Still copying…".into(), "Копирование ещё идёт…".into()));
             return;
         }
+        // The clipboard holds one picture; several go as files (Ctrl+C).
+        if self.targets().len() > 1 {
+            self.notice(tr!(
+                "One image at a time can be copied as a picture; Ctrl+C copies the files".into(),
+                "Картинкой копируется только одно изображение; файлы копирует Ctrl+C".into()
+            ));
+            return;
+        }
         // The file may be the old one or the new one: the view's turns
         // cannot be composed with it until it is on screen again.
         if self.still_saving() {

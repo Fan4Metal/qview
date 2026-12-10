@@ -618,6 +618,14 @@ impl App {
             "The picture as shown (rotated, cropped), to paste into an editor or a document",
             "Картинка в показанном виде (с поворотом и обрезкой) — для вставки в редактор или документ"
         );
+        // The clipboard holds one picture; several go as files.
+        let (enabled, tip) = match self.several() {
+            Some(_) => (false, tr!(
+                "One image at a time: the clipboard holds one picture. Copy Files copies them all",
+                "Только одно изображение: в буфере обмена помещается одна картинка. Все копирует «Копировать файлы»"
+            )),
+            None => (enabled, tip),
+        };
         self.item_explained(ui, tr!("Copy Image", "Копировать картинку").into(), Cmd::CopyImage, enabled, tip);
     }
 

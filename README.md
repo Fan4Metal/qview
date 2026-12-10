@@ -412,7 +412,7 @@ View → Slideshow (`Shift+F`, also from the gallery) shows the images of the fo
 <details>
 <summary>Clipboard</summary>
 
-File → Copy Image (`Ctrl+Shift+C`) puts the image on the clipboard as it is shown, rotated, flipped and, while cropping, cropped, at the full size of the file, for pasting into other programs; an image with transparency is also put there as PNG. Anything copied meanwhile, in qview or in another program, is left on the clipboard. File → Paste (`Ctrl+V`) opens what the clipboard holds: a file copied in Explorer, a path copied as text, or an image, such as a screenshot, which is saved as a PNG file named `Clipboard <date> <time>.png` in the `qview` folder of the temporary folder and can then be cropped and saved elsewhere with Save As.
+File → Copy Image (`Ctrl+Shift+C`) puts the image on the clipboard as it is shown, rotated, flipped and, while cropping, cropped, at the full size of the file, for pasting into other programs; an image with transparency is also put there as PNG. The clipboard holds one picture, so with several images chosen in the gallery the item is off; Copy Files (`Ctrl+C`) copies them all. Anything copied meanwhile, in qview or in another program, is left on the clipboard. File → Paste (`Ctrl+V`) opens what the clipboard holds: a file copied in Explorer, a path copied as text, or an image, such as a screenshot, which is saved as a PNG file named `Clipboard <date> <time>.png` in the `qview` folder of the temporary folder and can then be cropped and saved elsewhere with Save As.
 
 </details>
 
