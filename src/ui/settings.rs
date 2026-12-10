@@ -1078,6 +1078,20 @@ pub(super) fn divider(ui: &mut Ui) {
 /// what `control` adds right-aligned in `control_width` points on the
 /// right, centred vertically; in a narrow window, under the text.
 pub(super) fn row<R>(ui: &mut Ui, title: &str, hint: Option<&str>, control_width: f32, control: impl FnOnce(&mut Ui) -> R) -> R {
+    row_steady(ui, title, hint, &[], control_width, control)
+}
+
+/// A `row` whose hint is one of several (`others` the ones not shown),
+/// as tall as the tallest of them: a dialog keeps its height when another
+/// choice changes the hint.
+pub(super) fn row_steady<R>(
+    ui: &mut Ui,
+    title: &str,
+    hint: Option<&str>,
+    others: &[&str],
+    control_width: f32,
+    control: impl FnOnce(&mut Ui) -> R,
+) -> R {
     const PAD: f32 = 8.0;
     /// Less room for the text than this puts the control under it.
     const MIN_TEXT: f32 = 160.0;
@@ -1085,8 +1099,11 @@ pub(super) fn row<R>(ui: &mut Ui, title: &str, hint: Option<&str>, control_width
     let beside = width - control_width - 24.0 >= MIN_TEXT;
     let text_width = if beside { width - control_width - 24.0 } else { width };
     let title = ui.painter().layout(title.to_owned(), FontId::proportional(14.0), super::TEXT, text_width);
-    let hint = hint.map(|h| ui.painter().layout(h.to_owned(), FontId::proportional(12.5), super::TEXT_WEAK, text_width));
-    let text_height = title.size().y + hint.as_ref().map_or(0.0, |h| 2.0 + h.size().y);
+    let layout = |h: &str| ui.painter().layout(h.to_owned(), FontId::proportional(12.5), super::TEXT_WEAK, text_width);
+    let hint = hint.map(layout);
+    // The title stays where it is: a shorter hint leaves room under it.
+    let hint_height = hint.as_ref().map(|h| h.size().y).into_iter().chain(others.iter().map(|h| layout(h).size().y)).reduce(f32::max);
+    let text_height = title.size().y + hint_height.map_or(0.0, |h| 2.0 + h);
     let control_height = ui.spacing().interact_size.y;
     let height = if beside { text_height.max(control_height) } else { text_height + PAD + control_height } + 2.0 * PAD;
     let (rect, _) = ui.allocate_exact_size(vec2(width, height), Sense::hover());

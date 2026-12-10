@@ -8,10 +8,10 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
 
-use egui::{Key, RichText};
+use egui::{Color32, Key, RichText};
 
 use super::form::{self, Main, card};
-use super::settings::{divider, note, row, switch};
+use super::settings::{divider, note, row, row_steady, switch};
 use super::{TEXT, TEXT_WEAK};
 
 use crate::app::App;
@@ -154,40 +154,38 @@ impl App {
                     }
                 }
             });
-            if d.remove.has(Kind::Profile) {
-                ui.add_space(4.0);
-                ui.label(RichText::new(tr!(
-                    "⚠ Without the profile, the colours of a wide-gamut picture change",
-                    "⚠ Без профиля цвета снимков широкого охвата изменятся"
-                )).color(ui.visuals().warn_fg_color));
-            }
+            // Its line is kept, empty, without the profile: the window
+            // keeps its height as kinds are switched.
+            let warn = if d.remove.has(Kind::Profile) { ui.visuals().warn_fg_color } else { Color32::TRANSPARENT };
+            ui.add_space(4.0);
+            ui.label(RichText::new(tr!(
+                "⚠ Without the profile, the colours of a wide-gamut picture change",
+                "⚠ Без профиля цвета снимков широкого охвата изменятся"
+            )).color(warn));
             note(ui, tr!("The picture's orientation is always kept.", "Ориентация снимка сохраняется всегда."));
             ui.add_space(8.0);
             card(ui, |ui| {
-                let hint = if d.in_place {
-                    let mut hint = tr!("Ctrl+Z puts the metadata back.", "Ctrl+Z вернёт метаданные.").to_string();
-                    if overwritable < d.paths.len() {
-                        let n = d.paths.len() - overwritable;
-                        hint += &tr!(
-                            format!(" {n} in formats qview does not save over (HEIC, a lossy WebP…) get copies."),
-                            format!(" Файлы в форматах, которые qview не перезаписывает (HEIC, WebP с потерями…), сохраняются копией: {n}.")
-                        );
+                let mut in_place = tr!("Ctrl+Z puts the metadata back.", "Ctrl+Z вернёт метаданные.").to_string();
+                if overwritable < d.paths.len() {
+                    let n = d.paths.len() - overwritable;
+                    in_place += &tr!(
+                        format!(" {n} in formats qview does not save over (HEIC, a lossy WebP…) get copies."),
+                        format!(" Файлы в форматах, которые qview не перезаписывает (HEIC, WebP с потерями…), сохраняются копией: {n}.")
+                    );
+                }
+                let copy = |suffix: &str| match (one, d.paths.first()) {
+                    (true, Some(p)) => {
+                        let name = crate::edit::suggested_name(p, App::save_format(p).extensions()[0], suffix, |_| false);
+                        tr!(format!("Beside the file: {name}"), format!("Рядом с файлом: {name}"))
                     }
-                    hint
-                } else {
-                    match (one, d.paths.first()) {
-                        (true, Some(p)) => {
-                            let name = crate::edit::suggested_name(p, App::save_format(p).extensions()[0], d.remove.suffix(), |_| false);
-                            tr!(format!("Beside the file: {name}"), format!("Рядом с файлом: {name}"))
-                        }
-                        _ => tr!(
-                            format!("Beside the files, with {} in their names", d.remove.suffix()),
-                            format!("Рядом с файлами, с {} в имени", d.remove.suffix())
-                        ),
-                    }
+                    _ => tr!(format!("Beside the files, with {suffix} in their names"), format!("Рядом с файлами, с {suffix} в имени")),
                 };
+                let hint = if d.in_place { in_place.clone() } else { copy(d.remove.suffix()) };
+                // As tall as the tallest it may be: the suffixes differ in length.
+                let others = [in_place, copy(Kinds::of(Kind::Location).suffix()), copy(Kinds::ALL.suffix())];
+                let others: Vec<&str> = others.iter().map(String::as_str).collect();
                 let none = tr!("qview does not save over this format; a copy is made", "qview не перезаписывает этот формат; будет сделана копия");
-                row(ui, tr!("Where", "Куда"), Some(&hint), 260.0, |ui| {
+                row_steady(ui, tr!("Where", "Куда"), Some(&hint), &others, 260.0, |ui| {
                     let itself = if one { tr!("The file itself", "Сам файл") } else { tr!("The files themselves", "Сами файлы") };
                     let choices = [(false, if one { tr!("A copy", "Копия") } else { tr!("Copies", "Копии") }, None), (true, itself, (overwritable == 0).then_some(none))];
                     form::segmented(ui, &mut d.in_place, &choices);

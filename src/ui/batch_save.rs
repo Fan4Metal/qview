@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use egui::Key;
 
 use super::form::{self, CHOICE, Main, SLIDER, card};
-use super::settings::{divider, row};
+use super::settings::{divider, row, row_steady};
 
 use crate::app::App;
 use crate::edit::{Format, Resize};
@@ -177,11 +177,16 @@ impl App {
                         }
                     });
                 });
-                if s.format.is_none() || s.format == Some(Format::Jpeg) {
-                    divider(ui);
-                    let hint = tr!("Lower: a smaller file, more visible loss; 92 is the usual", "Ниже — файл меньше, потери заметнее; обычно 92");
-                    row(ui, tr!("JPEG quality", "Качество JPEG"), Some(hint), SLIDER, |ui| ui.add(egui::Slider::new(&mut d.quality, 1..=100)));
-                }
+                // Off rather than gone for the other formats: the window
+                // keeps its height.
+                divider(ui);
+                let jpeg = s.format.is_none() || s.format == Some(Format::Jpeg);
+                let hint = if jpeg {
+                    tr!("Lower: a smaller file, more visible loss; 92 is the usual", "Ниже — файл меньше, потери заметнее; обычно 92")
+                } else {
+                    tr!("Of JPEG only; the others lose nothing", "Только для JPEG; остальные форматы без потерь")
+                };
+                row(ui, tr!("JPEG quality", "Качество JPEG"), Some(hint), SLIDER, |ui| ui.add_enabled(jpeg, egui::Slider::new(&mut d.quality, 1..=100)));
                 divider(ui);
                 row(ui, tr!("Metadata", "Метаданные"), None, CHOICE, |ui| {
                     egui::ComboBox::from_id_salt("batch_save_metadata").selected_text(remove_label(s.remove)).width(CHOICE - 10.0).show_ui(ui, |ui| {
@@ -195,19 +200,19 @@ impl App {
             card(ui, |ui| {
                 // Where they go: an example name beside the files, or the
                 // folder chosen.
-                let hint = match &s.folder {
-                    Some(folder) => folder.display().to_string(),
-                    None => match d.paths.first() {
-                        Some(p) => {
-                            let ext = s.format.unwrap_or_else(|| App::save_format(p)).extensions()[0];
-                            let name = crate::edit::suggested_name(p, ext, s.suffix(), |_| false);
-                            tr!(format!("Beside the files: {name}"), format!("Рядом с файлами: {name}"))
-                        }
-                        None => String::new(),
-                    },
+                let beside = match d.paths.first() {
+                    Some(p) => {
+                        let ext = s.format.unwrap_or_else(|| App::save_format(p)).extensions()[0];
+                        let name = crate::edit::suggested_name(p, ext, s.suffix(), |_| false);
+                        tr!(format!("Beside the files: {name}"), format!("Рядом с файлами: {name}"))
+                    }
+                    None => String::new(),
                 };
-                let hint = (!hint.is_empty()).then_some(hint);
-                row(ui, tr!("Save to", "Куда"), hint.as_deref(), 300.0, |ui| {
+                let folder = s.folder.as_ref().map(|f| f.display().to_string());
+                let hint = folder.clone().unwrap_or_else(|| beside.clone());
+                // As tall as either, so that choosing does not move the buttons.
+                let others: Vec<&str> = [Some(beside.as_str()), folder.as_deref()].into_iter().flatten().collect();
+                row_steady(ui, tr!("Save to", "Куда"), Some(&hint), &others, 300.0, |ui| {
                     let mut into = s.folder.is_some();
                     let choices = [(false, tr!("Beside the files", "Рядом с файлами"), None), (true, tr!("Into a folder", "В папку"), None)];
                     if form::segmented(ui, &mut into, &choices) {

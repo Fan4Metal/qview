@@ -6,10 +6,11 @@
 
 use std::path::PathBuf;
 
-use egui::Key;
+use egui::{Key, RichText};
 
 use super::form::{self, CHOICE, FIELD, Main, SLIDER, SWITCH, card};
-use super::settings::{divider, note, row, switch};
+use super::TEXT_WEAK;
+use super::settings::{divider, row, switch};
 
 use crate::app::App;
 use crate::edit::Format;
@@ -168,11 +169,16 @@ impl App {
                         }
                     });
                 });
-                if o.format == Format::Jpeg {
-                    divider(ui);
-                    let hint = tr!("Lower: a smaller file, more visible loss; 92 is the usual", "Ниже — файл меньше, потери заметнее; обычно 92");
-                    row(ui, tr!("Quality", "Качество"), Some(hint), SLIDER, |ui| ui.add(egui::Slider::new(&mut o.quality, 1..=100)));
-                }
+                // Off rather than gone for the other formats: the window
+                // keeps its height.
+                divider(ui);
+                let jpeg = o.format == Format::Jpeg;
+                let hint = if jpeg {
+                    tr!("Lower: a smaller file, more visible loss; 92 is the usual", "Ниже — файл меньше, потери заметнее; обычно 92")
+                } else {
+                    tr!("Of JPEG only; the others lose nothing", "Только для JPEG; остальные форматы без потерь")
+                };
+                row(ui, tr!("JPEG quality", "Качество JPEG"), Some(hint), SLIDER, |ui| ui.add_enabled(jpeg, egui::Slider::new(&mut o.quality, 1..=100)));
                 divider(ui);
                 let hint = tr!(
                     "Without metadata: no location, date, camera, author, software or thumbnail; the colour profile is kept. Kind by kind: File → Remove Metadata…",
@@ -186,9 +192,11 @@ impl App {
                     });
                 });
             });
-            if o.format == Format::Jpeg && Format::of(&o.path) == Some(Format::Jpeg) && o.resize().is_none() {
-                note(ui, tr!("The JPEG is encoded anew at this quality.", "JPEG будет закодирован заново с этим качеством."));
-            }
+            // Its line is kept, empty, when it does not apply.
+            let anew = o.format == Format::Jpeg && Format::of(&o.path) == Some(Format::Jpeg) && o.resize().is_none();
+            ui.add_space(4.0);
+            let text = tr!("The JPEG is encoded anew at this quality.", "JPEG будет закодирован заново с этим качеством.");
+            ui.label(RichText::new(text).size(12.5).color(if anew { TEXT_WEAK } else { egui::Color32::TRANSPARENT }));
             ui.add_space(12.0);
             decision = form::buttons(ui, tr!("Save As…", "Сохранить как…"), Main::Go, None, |_| {});
         });
