@@ -2,7 +2,8 @@
 //! icons drawn as vector shapes, so they are crisp at any display scaling
 //! and need no icon font. In the gallery: back, forward and up through the
 //! folders instead, the gallery button and delete staying where they are.
-//! At the right end, over the panel it opens, the information button.
+//! At the right end, over the panel it opens, the information button, and
+//! the settings' left of it.
 
 use std::f32::consts::{FRAC_PI_2, PI};
 
@@ -40,6 +41,8 @@ enum Icon {
     Delete,
     /// The information panel (I): an "i" in a circle.
     Info,
+    /// The settings window (Ctrl+,): the catalogue's gear.
+    Settings,
 }
 
 impl App {
@@ -123,12 +126,16 @@ impl App {
                         }
                     }
                     // At the right end, over the panel: the information,
-                    // and a newer release found by the update check left
-                    // of it.
+                    // the settings left of it, and a newer release found by
+                    // the update check left of them.
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let tip = with_key(tr!("Information", "Сведения"), Cmd::Info);
                         if icon_button(ui, Icon::Info, &tip, true, self.show_info).clicked() {
                             self.clicked.push(Cmd::Info);
+                        }
+                        let tip = with_key(tr!("Settings", "Настройки"), Cmd::Settings);
+                        if icon_button(ui, Icon::Settings, &tip, true, false).clicked() {
+                            self.clicked.push(Cmd::Settings);
                         }
                         if self.updates.newer().is_some() {
                             divider(ui);
@@ -196,12 +203,17 @@ fn icon_button(ui: &mut Ui, icon: Icon, tip: &str, enabled: bool, on: bool) -> e
     let sense = if enabled { Sense::CLICK } else { Sense::hover() };
     let (rect, response) = ui.allocate_exact_size(vec2(32.0, 28.0), sense);
     let painter = ui.painter();
-    if enabled && (on || response.is_pointer_button_down_on()) {
-        painter.rect_filled(rect, 3.0, PRESSED);
+    let fill = if enabled && (on || response.is_pointer_button_down_on()) {
+        PRESSED
     } else if enabled && response.hovered() {
-        painter.rect_filled(rect, 3.0, HOVER);
+        HOVER
+    } else {
+        TOOLBAR_BG
+    };
+    if fill != TOOLBAR_BG {
+        painter.rect_filled(rect, 3.0, fill);
     }
-    paint_icon(painter, icon, rect.center(), if enabled { ICON } else { ICON_DISABLED });
+    paint_icon(painter, icon, rect.center(), if enabled { ICON } else { ICON_DISABLED }, fill);
     response.on_hover_text(tip)
 }
 
@@ -223,7 +235,8 @@ fn mirror(points: &mut [Pos2], x: f32) {
     }
 }
 
-fn paint_icon(painter: &Painter, icon: Icon, c: Pos2, color: Color32) {
+/// `fill` is the button's colour under the icon, for the parts cut out.
+fn paint_icon(painter: &Painter, icon: Icon, c: Pos2, color: Color32, fill: Color32) {
     let stroke = Stroke::new(1.8, color);
     match icon {
         Icon::Gallery => {
@@ -304,6 +317,8 @@ fn paint_icon(painter: &Painter, icon: Icon, c: Pos2, color: Color32) {
             painter.circle_filled(c + vec2(0.0, -4.0), 1.3, color);
             painter.line_segment([c + vec2(0.0, -1.0), c + vec2(0.0, 4.8)], Stroke::new(2.0, color));
         }
+        // As wide as the information's circle.
+        Icon::Settings => crate::ui::icons::paint(painter, crate::ui::icons::Icon::Settings, c, 17.0, color, fill),
         Icon::Delete => {
             // A bin: the handle, the lid, the body narrowing downwards and
             // two ribs.

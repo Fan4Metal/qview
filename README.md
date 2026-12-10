@@ -463,7 +463,7 @@ The registration refers to the location of `qview.exe`; after the program is mov
 
 ### Settings
 
-File → Settings… (`Ctrl+,`) opens the settings window, which holds the choices made once; what is switched while viewing (the zoom, the filtering, the background, the panels, the navigator, the sort order, the thumbnails' badges and cells) stays in the menus. A choice takes effect at once and is kept between runs; Reset puts every choice of the window, the keys included, back to its default.
+File → Settings… (`Ctrl+,`, or the gear button at the right end of the toolbar) opens the settings window, which holds the choices made once; what is switched while viewing (the zoom, the filtering, the background, the panels, the navigator, the sort order, the thumbnails' badges and cells) stays in the menus. A choice takes effect at once and is kept between runs; Reset puts every choice of the window, the keys included, back to its default.
 
 - **General**: the language of the interface ("As in Windows" by default), whether `Esc` in the viewer closes the program instead of opening the gallery, and whether deleting files asks first.
 - **Viewing**: colour management, the reduction in linear light (see [Viewing](#viewing)), the interval of the slideshow and whether it starts over after the last image.
@@ -562,7 +562,7 @@ The arrow keys scroll an image that is larger than the window in that direction;
 |---|---|
 | Show or hide the menu bar / toolbar / status bar | `M` / `T` / `B` |
 | Show or hide the information panel | `I`, the button at the right end of the toolbar |
-| Settings | `Ctrl+,` |
+| Settings | `Ctrl+,`, the gear button of the toolbar |
 | Keyboard shortcuts (in the settings) | `K` |
 | About the program | `F1` |
 | Close | `Ctrl+W`, `Alt+F4`; `Esc` in the gallery, and in the viewer with "Esc closes qview" |
