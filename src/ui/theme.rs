@@ -173,11 +173,12 @@ pub fn apply(ctx: &egui::Context) {
         tint(&mut v.extreme_bg_color);
         tint(&mut v.code_bg_color);
         tint(&mut v.window_stroke.color);
-        // Selected text and list rows in the accent; Grey keeps egui's.
-        if theme != Theme::Grey {
-            v.selection.bg_fill = mix(theme.shade(0x20), theme.accent(), 0.55);
-            v.selection.stroke.color = mix(theme.accent(), Color32::WHITE, 0.6);
-        }
+        // Selected text, list rows and the chosen of several buttons in a
+        // light grey of the theme, not the accent: an accent dimmed to sit
+        // under text looked muddy, and the accent stays for what acts (the
+        // main buttons, switches, chosen cells).
+        v.selection.bg_fill = theme.shade(0x5c);
+        v.selection.stroke.color = Color32::from_gray(0xf2);
         let w = &mut v.widgets;
         for state in [&mut w.noninteractive, &mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
             tint(&mut state.bg_fill);

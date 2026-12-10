@@ -719,7 +719,7 @@ fn size_slider(ui: &mut Ui, value: &mut f32, range: std::ops::RangeInclusive<f32
     let x = rail.left() + t * rail.width();
     let painter = ui.painter();
     painter.rect_filled(rail, 2.5, Color32::from_gray(100));
-    painter.rect_filled(Rect::from_min_max(rail.min, pos2(x, rail.max.y)), 2.5, ui.visuals().selection.bg_fill);
+    painter.rect_filled(Rect::from_min_max(rail.min, pos2(x, rail.max.y)), 2.5, super::accent());
     let hot = response.hovered() || response.dragged();
     painter.circle(pos2(x, rect.center().y), if hot { 8.0 } else { 7.0 }, Color32::WHITE, Stroke::new(1.0, Color32::from_black_alpha(160)));
     response
@@ -1205,7 +1205,7 @@ pub fn overlay(a: &mut Annotating, response: &Response, painter: &Painter, place
     if let Some(i) = a.hovered.take().filter(|&i| i < a.marks.len() && a.selected != Some(i)) {
         let r = on_screen(a.marks[i].bounds(boxes.get(i).copied().flatten())).expand(4.0);
         painter.rect_stroke(r, 2.0, Stroke::new(4.0, Color32::from_black_alpha(110)), StrokeKind::Outside);
-        painter.rect_stroke(r, 2.0, Stroke::new(2.0, ctx.global_style().visuals.selection.bg_fill), StrokeKind::Outside);
+        painter.rect_stroke(r, 2.0, Stroke::new(2.0, super::accent()), StrokeKind::Outside);
     }
 
     // The mark chosen: its handles.
