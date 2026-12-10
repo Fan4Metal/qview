@@ -24,7 +24,7 @@ const RADIUS: u8 = 10;
 /// The width of a list or a slider at a row's right.
 const CHOICE_WIDTH: f32 = 230.0;
 /// The width of a switch's column.
-pub(super) const SWITCH_WIDTH: f32 = 50.0;
+const SWITCH_WIDTH: f32 = 50.0;
 
 /// The category column's ground, darker than the window's
 /// (`visuals.window_fill`).
