@@ -233,7 +233,10 @@ impl App {
             // Files only: folders are always asked about.
             if folders == 0 {
                 ui.add_space(6.0);
-                let tip = tr!("File → Confirm Deletion asks again", "«Файл» → «Подтверждать удаление» включает вопрос снова");
+                let tip = tr!(
+                    "Confirm deletion on the General page of the settings asks again",
+                    "«Подтверждать удаление» на странице «Общие» настроек включает вопрос снова"
+                );
                 ui.checkbox(&mut self.dont_ask_delete, tr!("Don't ask again", "Больше не спрашивать")).on_hover_text(tip);
             }
             ui.add_space(10.0);

@@ -656,7 +656,7 @@ impl App {
             "Выбрать, что удалить: место съёмки, дату, камеру, автора…; в копии или в самом файле. Пиксели JPEG не пересжимаются"
         );
         let text = match self.several() {
-            Some(n) => tr!(format!("Remove Metadata From {n} Files…"), format!("Удалить метаданные файлов ({n})…")),
+            Some(n) => tr!(format!("Remove Metadata from {n} Files…"), format!("Удалить метаданные файлов ({n})…")),
             None => tr!("Remove Metadata…", "Удалить метаданные…").into(),
         };
         self.item_explained(ui, text, Cmd::RemoveMetadata, self.can_convert(), tip);

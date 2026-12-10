@@ -694,15 +694,15 @@ pub struct App {
     /// What the gallery's cells show over their thumbnails (View →
     /// Thumbnail Badges), persisted as `thumb_badges`.
     pub thumb_badges: gallery::Badges,
-    /// qview's own cache of the thumbnails it decodes itself (View →
-    /// Thumbnail Cache, `thumbcache`), persisted as `thumb_cache`.
+    /// qview's own cache of the thumbnails it decodes itself (the settings'
+    /// Gallery page, `thumbcache`), persisted as `thumb_cache`.
     pub thumb_cache: bool,
     /// Its limit in megabytes, persisted as `thumb_cache_mb`.
     pub thumb_cache_mb: u32,
     /// Proportions of the gallery's cells, one of `gallery::ASPECTS`;
     /// `None`: Auto, those of most images of the folder.
     pub thumb_aspect: Option<f32>,
-    /// Interface language, chosen in About.
+    /// Interface language, chosen in the settings.
     pub lang: LangChoice,
     /// The tint of the window's grounds, chosen in the settings.
     pub theme: crate::ui::theme::Theme,
@@ -2134,7 +2134,7 @@ impl App {
             Some(Undo::Save(_)) => tr!("Undo Save", "Отменить сохранение"),
             Some(Undo::Move { .. }) => tr!("Undo Move", "Отменить перемещение"),
             Some(Undo::Copy { .. }) => tr!("Undo Copy", "Отменить копирование"),
-            Some(Undo::Rating(_)) => tr!("Undo Rating", "Отменить оценку"),
+            Some(Undo::Rating(_)) => tr!("Undo Rating", "Отменить изменение рейтинга"),
             Some(Undo::Dates(_)) => tr!("Undo Date Change", "Отменить изменение дат"),
             _ => tr!("Undo Rename", "Отменить переименование"),
         }
@@ -4121,12 +4121,12 @@ impl App {
                 }
                 crate::rating::Error::Failed(e) => {
                     let name = file_name(path);
-                    tr!(format!("Cannot rate {name}: {e}"), format!("Не удалось оценить {name}: {e}"))
+                    tr!(format!("Cannot rate {name}: {e}"), format!("Не удалось поставить рейтинг {name}: {e}"))
                 }
             };
-            if n > 0 { tr!(format!("Rated: {n}. {why}"), format!("Оценено: {n}. {why}")) } else { why }
+            if n > 0 { tr!(format!("Rated: {n}. {why}"), format!("Рейтинг поставлен файлам: {n}. {why}")) } else { why }
         } else if undo {
-            tr!("Rating undone".into(), "Оценка отменена".into())
+            tr!("Rating undone".into(), "Изменение рейтинга отменено".into())
         } else if n == 1 && stars == 0 {
             tr!(format!("Rating removed: {}", file_name(&rated[0])), format!("Рейтинг снят: {}", file_name(&rated[0])))
         } else if n == 1 {

@@ -63,7 +63,7 @@ Measured for a 14.7 MP JPEG on a decoder thread, with the `image` crate's decode
 | Decoding | ~80 ms |
 | Conversion to premultiplied BGRA | ~14 ms |
 | All mip levels, in linear light (sRGB decoded through a table, averaged, encoded again; the default) | ~12 ms |
-| All mip levels, of the stored values (2x2 box, packed-byte averages; View → Filtering → Reduce in Linear Light off) | ~4 ms |
+| All mip levels, of the stored values (2x2 box, packed-byte averages; Reduce in linear light off on the settings' Viewing page) | ~4 ms |
 
 - Two or three worker threads take files from a priority queue that the UI replaces as a whole, so files the user has skipped are never decoded.
 - Everything the GPU needs (BGRA in the driver's native order and every mip level) is prepared on the worker; the UI thread converts nothing.

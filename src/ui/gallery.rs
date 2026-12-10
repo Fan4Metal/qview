@@ -607,7 +607,7 @@ impl App {
                 ],
             ),
             (
-                tr!("Rating", "Оценка"),
+                tr!("Rating", "Рейтинг"),
                 (1..=5u32)
                     .map(|n| (format!("{n}★"), format!("rating:>={n}")))
                     .chain([(tr!("none", "нет").to_string(), "rating:0".to_string())])
@@ -1705,7 +1705,7 @@ fn filter_syntax(ui: &mut Ui, unknown: &[String]) {
         (tr!("Created", "Создано"), &["created:2024.."], None),
         (tr!("Shape", "Форма"), &["portrait", "landscape", "square"], None),
         (tr!("Pixels", "Пиксели"), &["width:>=1920", "height:<1000", "mp:>12"], None),
-        (tr!("Rating", "Оценка"), &["rating:>=3", "rating:0"], Some(tr!("0: none", "0 — без оценки"))),
+        (tr!("Rating", "Рейтинг"), &["rating:>=3", "rating:0"], Some(tr!("0: none", "0 — без рейтинга"))),
         (tr!("Not", "Кроме"), &["-copy", "-type:gif"], None),
     ];
     egui::Grid::new("gallery_filter_syntax").num_columns(2).spacing(vec2(12.0, 5.0)).show(ui, |ui| {

@@ -84,8 +84,8 @@ impl Page {
                 "Язык, тема, действие Esc и вопрос перед удалением. Масштаб, фильтрация, фон и панели переключаются в меню «Вид»."
             ),
             Page::Viewing => tr!(
-                "How reduced images are averaged; the slideshow.",
-                "Как усредняются уменьшенные изображения; слайд-шоу."
+                "The colours of images with a profile, how reduced images are averaged; the slideshow.",
+                "Цвета изображений с профилем, усреднение уменьшенных изображений; слайд-шоу."
             ),
             Page::Gallery => tr!(
                 "The thumbnails qview makes itself, kept on disk.",

@@ -524,7 +524,7 @@ The arrow keys scroll an image that is larger than the window in that direction;
 | Rename the file | `F2` (`Enter` renames, `Esc` cancels) |
 | Move the file, or the chosen files, into the pinned folder with that key / copy them there | `Alt+1`–`Alt+9` / `Shift+Alt+1`–`9` |
 | Move the file, or the chosen files, into a new folder / copy them there | `Alt+N` / `Shift+Alt+N` (`Enter` confirms, `Esc` cancels) |
-| Undo the last rename, move, copy, save or rating (up to 20 in a session) | `Ctrl+Z` |
+| Undo the last rename, move, copy, save, rating or date change (up to 20 in a session) | `Ctrl+Z` |
 | Copy the file to the clipboard | `Ctrl+C` |
 | Copy the image as shown to the clipboard | `Ctrl+Shift+C` |
 | Print the image as shown, or the chosen images | `Ctrl+P` |

@@ -682,8 +682,8 @@ pub fn to_pixels_with(img: DynamicImage, t: Option<&qcms::Transform>) -> Pixels 
 static LINEAR_MIPS: AtomicBool = AtomicBool::new(true);
 
 /// Average the mip levels of the images decoded from now on in linear
-/// light (sRGB decoded, averaged, encoded again; View → Filtering → Reduce
-/// in Linear Light), or as stored. Averaging sRGB values as they are
+/// light (sRGB decoded, averaged, encoded again; the settings' Viewing
+/// page, Reduce in linear light), or as stored. Averaging sRGB values as they are
 /// darkens thin bright lines and fine texture in a reduced image.
 pub fn set_linear_mips(on: bool) {
     LINEAR_MIPS.store(on, Relaxed);
