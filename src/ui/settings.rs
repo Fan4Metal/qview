@@ -676,7 +676,15 @@ impl App {
         }
         ui.add_space(12.0);
         ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut self.key_page.filter).hint_text(tr!("Find an action or a key", "Найти действие или клавишу")).desired_width(260.0));
+            let field = ui.add(egui::TextEdit::singleline(&mut self.key_page.filter).hint_text(tr!("Find an action or a key", "Найти действие или клавишу")).desired_width(260.0));
+            // Esc clears the field first, as in the Licenses window; the
+            // window closes on the next Esc.
+            let escape = (field.has_focus() || field.lost_focus()) && ui.input(|i| i.key_pressed(egui::Key::Escape));
+            if escape && !self.key_page.filter.is_empty() {
+                ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+                self.key_page.filter.clear();
+                field.surrender_focus();
+            }
             if !self.key_page.filter.is_empty() && ui.small_button("×").clicked() {
                 self.key_page.filter.clear();
             }
