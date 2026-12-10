@@ -409,14 +409,14 @@ impl App {
                 ui.spacing_mut().item_spacing.x = 10.0;
                 let text = |s: &str| RichText::new(s).size(16.0);
                 let mut change = egui::Button::new(text(tr!("Change", "Изменить")).color(if can { TEXT_BRIGHT } else { TEXT_WEAK }))
-                    .min_size(egui::vec2(150.0, 30.0));
+                    .min_size(egui::vec2(160.0, 34.0));
                 if can {
                     change = change.fill(accent());
                 }
                 if ui.add_enabled(can, change).clicked() || (entered && can) {
                     decision = Some(true);
                 }
-                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 30.0))).clicked() {
+                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 34.0))).clicked() {
                     decision = Some(false);
                 }
             });
