@@ -165,12 +165,12 @@ impl App {
     /// them all at the top level. The viewer's and the gallery's menus
     /// differ: the gallery has the thumbnails' items (badges, the cell
     /// size) and none of the image's (zoom, turns, crop, marks, animation,
-    /// background, filtering), which did nothing there.
+    /// background, filtering), which did nothing there. The gallery itself
+    /// is not in it: G, its toolbar button and the image's context
+    /// menu open it, and a ticked row naming the view in use said nothing.
     fn view_menu(&mut self, ui: &mut Ui) {
         let e = self.enabled();
         let gallery = self.gallery_open;
-        self.check_item(ui, tr!("Gallery", "Галерея").into(), Cmd::Gallery, gallery);
-        ui.separator();
         ui.menu_button(tr!("Go", "Переход"), |ui| {
             self.item(ui, tr!("Previous", "Предыдущее").into(), Cmd::Prev, e.prev);
             self.item(ui, tr!("Next", "Следующее").into(), Cmd::Next, e.next);
