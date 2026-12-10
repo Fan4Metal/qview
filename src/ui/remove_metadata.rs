@@ -13,6 +13,24 @@ use egui::{Key, RichText};
 use crate::app::App;
 use crate::metadata::{Kind, Kinds, Survey};
 
+/// A ready set of kinds: what it removes, its name and its tooltip.
+type Preset = (Kinds, fn() -> &'static str, fn() -> &'static str);
+
+/// The ready sets above the check boxes.
+const PRESETS: [Preset; 3] = [
+    (
+        Kinds::of(Kind::Location),
+        || tr!("Location only", "Только место съёмки"),
+        || tr!("Where it was taken; everything else stays", "Где сделан снимок; всё остальное остаётся"),
+    ),
+    (
+        Kinds::DEFAULT,
+        || tr!("All but the profile", "Всё, кроме профиля"),
+        || tr!("For sharing: the colours stay as they are", "Для отправки: цвета остаются прежними"),
+    ),
+    (Kinds::ALL, || tr!("Everything", "Всё"), || tr!("The colour profile too", "Вместе с цветовым профилем")),
+];
+
 pub struct RemoveMetadata {
     pub paths: Vec<PathBuf>,
     /// The view's turn and mirror, for the one image on screen.
@@ -100,7 +118,20 @@ impl App {
                 paths => tr!(format!("Images: {}", paths.len()), format!("Изображений: {}", paths.len())),
             };
             ui.label(RichText::new(what).weak());
-            ui.add_space(8.0);
+            ui.add_space(10.0);
+            // The ready sets first, as buttons, the one in effect lit.
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 8.0;
+                for (kinds, name, hint) in PRESETS {
+                    let on = d.remove == kinds;
+                    let text = RichText::new(name()).size(15.0);
+                    let button = egui::Button::new(if on { text.strong() } else { text }).selected(on).min_size(egui::vec2(0.0, 30.0));
+                    if ui.add(button).on_hover_text(hint()).clicked() {
+                        d.remove = kinds;
+                    }
+                }
+            });
+            ui.add_space(10.0);
             egui::Grid::new("remove_metadata_grid").num_columns(2).spacing([16.0, 6.0]).show(ui, |ui| {
                 for kind in Kind::ALL {
                     let mut on = d.remove.has(kind);
@@ -121,14 +152,6 @@ impl App {
                 )).color(ui.visuals().warn_fg_color));
             }
             ui.add_space(6.0);
-            ui.horizontal(|ui| {
-                if ui.selectable_label(d.remove == Kinds::of(Kind::Location), tr!("Location only", "Только место съёмки")).clicked() {
-                    d.remove = Kinds::of(Kind::Location);
-                }
-                if ui.selectable_label(d.remove == Kinds::DEFAULT, tr!("All but the profile", "Всё, кроме профиля")).clicked() {
-                    d.remove = Kinds::DEFAULT;
-                }
-            });
             ui.label(RichText::new(tr!(
                 "The picture's orientation is always kept.",
                 "Ориентация снимка сохраняется всегда."
