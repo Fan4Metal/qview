@@ -10,9 +10,9 @@ use crate::app::App;
 use crate::format;
 use crate::histogram::{BLUE, Channels, GREEN, Histogram, LUMA, RED};
 
-const INFO_BG: egui::Color32 = egui::Color32::from_rgb(0x2b, 0x2b, 0x2b);
+const INFO_BG: super::Shade = super::Shade(0x2b);
 const HEADING: egui::Color32 = egui::Color32::from_rgb(0xb8, 0xb8, 0xb8);
-const GRAPH_BG: Color32 = Color32::from_rgb(0x1e, 0x1e, 0x1e);
+const GRAPH_BG: super::Shade = super::Shade(0x1e);
 const GRAPH_HEIGHT: f32 = 96.0;
 const LEVEL_LINE: Color32 = Color32::from_rgba_premultiplied(0x80, 0x80, 0x80, 0x80);
 /// The colours of red, green, blue and luma: lines, and under them the

@@ -7,7 +7,7 @@ use super::{STATUS_BG, TEXT, TEXT_WEAK, panel_frame};
 use crate::app::{App, Slot};
 use crate::format;
 
-const SEPARATOR: egui::Color32 = egui::Color32::from_rgb(0x4a, 0x4a, 0x4a);
+const SEPARATOR: super::Shade = super::Shade(0x4a);
 
 impl App {
     /// The status bar's fields, left to right.

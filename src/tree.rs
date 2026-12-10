@@ -23,8 +23,8 @@ const ICON_WIDTH: f32 = 22.0;
 /// out which of those have sub-folders (their arrows show until expanded).
 const PEEK_LIMIT: usize = 500;
 
-const SELECTED: Color32 = Color32::from_rgb(0x4a, 0x4a, 0x4a);
-const HOVER: Color32 = Color32::from_rgb(0x36, 0x36, 0x36);
+const SELECTED: crate::ui::Shade = crate::ui::Shade(0x4a);
+const HOVER: crate::ui::Shade = crate::ui::Shade(0x36);
 const FOLDER: Color32 = Color32::from_rgb(0xdc, 0xb4, 0x5a);
 const FOLDER_BACK: Color32 = Color32::from_rgb(0xb8, 0x92, 0x40);
 const DRIVE: Color32 = Color32::from_rgb(0xa8, 0xa8, 0xa8);

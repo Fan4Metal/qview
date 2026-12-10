@@ -18,9 +18,9 @@ use crate::keymap::with_key;
 
 const ICON: Color32 = Color32::from_rgb(0xe0, 0xe0, 0xe0);
 const ICON_DISABLED: Color32 = Color32::from_rgb(0x74, 0x74, 0x74);
-const HOVER: Color32 = Color32::from_rgb(0x55, 0x55, 0x55);
-const PRESSED: Color32 = Color32::from_rgb(0x2e, 0x2e, 0x2e);
-const DIVIDER: Color32 = Color32::from_rgb(0x2a, 0x2a, 0x2a);
+const HOVER: super::Shade = super::Shade(0x55);
+const PRESSED: super::Shade = super::Shade(0x2e);
+const DIVIDER: super::Shade = super::Shade(0x2a);
 
 #[derive(Clone, Copy)]
 enum Icon {
@@ -250,7 +250,7 @@ fn icon_button(ui: &mut Ui, icon: Icon, tip: &str, enabled: bool, on: bool) -> e
     if fill != TOOLBAR_BG {
         painter.rect_filled(rect, 3.0, fill);
     }
-    paint_icon(painter, icon, rect.center(), if enabled { ICON } else { ICON_DISABLED }, fill);
+    paint_icon(painter, icon, rect.center(), if enabled { ICON } else { ICON_DISABLED }, fill.get());
     response.on_hover_text(tip)
 }
 

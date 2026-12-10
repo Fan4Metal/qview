@@ -167,7 +167,7 @@ fn shift_text(s: i64) -> String {
 
 /// A card without a title: the lighter rounded ground of the settings.
 fn card(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
-    egui::Frame::new().fill(CARD_BG).corner_radius(8.0).inner_margin(egui::Margin::symmetric(14, 10)).show(ui, |ui| {
+    egui::Frame::new().fill(CARD_BG.get()).corner_radius(8.0).inner_margin(egui::Margin::symmetric(14, 10)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         add(ui);
     });

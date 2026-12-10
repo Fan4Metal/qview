@@ -13,10 +13,10 @@ use crate::query;
 use crate::thumbs::Request;
 use crate::tree::Action;
 
-const TREE_BG: Color32 = Color32::from_rgb(0x2a, 0x2a, 0x2a);
-pub const GRID_BG: Color32 = Color32::from_rgb(0x22, 0x22, 0x22);
-const CELL_HOVER: Color32 = Color32::from_rgb(0x33, 0x33, 0x33);
-const CELL_SELECTED: Color32 = Color32::from_rgb(0x50, 0x50, 0x50);
+const TREE_BG: super::Shade = super::Shade(0x2a);
+pub const GRID_BG: super::Shade = super::Shade(0x22);
+const CELL_HOVER: super::Shade = super::Shade(0x33);
+const CELL_SELECTED: super::Shade = super::Shade(0x50);
 /// The outline of the current image while images are chosen.
 const CELL_FOCUS: Color32 = Color32::WHITE;
 /// A chosen cell: the accent at 30% over the grid.
@@ -25,7 +25,7 @@ const CELL_CHOSEN: Color32 = Color32::from_rgb(0x2e, 0x42, 0x5d);
 /// part of the distance, in points per frame.
 const BAND_SCROLL: f32 = 0.3;
 /// The frame of a thumbnail still being made.
-const CELL_EMPTY: Color32 = Color32::from_rgb(0x2a, 0x2a, 0x2a);
+const CELL_EMPTY: super::Shade = super::Shade(0x2a);
 /// A sub-folder's cell: a dim amber ground (lighter under the pointer and
 /// with the cursor), and the places of its pictures with none to show.
 const FOLDER_CELL: Color32 = Color32::from_rgb(0x3a, 0x32, 0x20);
@@ -36,18 +36,18 @@ const FOLDER_SLOT: Color32 = Color32::from_rgb(0x2c, 0x27, 0x1b);
 const FOLDER_LINE: Color32 = Color32::from_rgb(0x8a, 0x76, 0x48);
 /// The bar above the grid: darker than the toolbar above it, with a line
 /// between them.
-const BAR_BG: Color32 = Color32::from_rgb(0x2e, 0x2e, 0x2e);
-const BAR_LINE: Color32 = Color32::from_rgb(0x1e, 0x1e, 0x1e);
+const BAR_BG: super::Shade = super::Shade(0x2e);
+const BAR_LINE: super::Shade = super::Shade(0x1e);
 /// The bar of the duplicates' mode: the bars' grey tinted with the accent.
 const DUPS_BG: Color32 = Color32::from_rgb(0x24, 0x34, 0x48);
 const SLIDER_ICON: Color32 = Color32::from_rgb(0xb0, 0xb0, 0xb0);
 /// The slider's rail, darker than the bar, and its part left of the handle.
-const SLIDER_RAIL: Color32 = Color32::from_rgb(0x26, 0x26, 0x26);
+const SLIDER_RAIL: super::Shade = super::Shade(0x26);
 const SLIDER_FILL: Color32 = Color32::from_rgb(0x80, 0x80, 0x80);
 /// The line between groups of controls in the bar.
-const BAR_SEPARATOR: Color32 = Color32::from_rgb(0x50, 0x50, 0x50);
+const BAR_SEPARATOR: super::Shade = super::Shade(0x50);
 /// The line of a folder's header in the grid.
-const HEADER_LINE: Color32 = Color32::from_rgb(0x48, 0x48, 0x48);
+const HEADER_LINE: super::Shade = super::Shade(0x48);
 
 /// The filter's text field (Ctrl+F); while it has the focus, the keys are
 /// its own (`App::ui`).
@@ -58,7 +58,7 @@ const FILTER_WIDTH: f32 = 170.0;
 /// under it.
 const FILTER_UNKNOWN: Color32 = Color32::from_rgb(0xff, 0x8a, 0x80);
 /// The plate under the syntax's examples and their letters.
-const CODE_BG: Color32 = Color32::from_rgb(0x38, 0x38, 0x38);
+const CODE_BG: super::Shade = super::Shade(0x38);
 const CODE_TEXT: Color32 = Color32::from_rgb(0xe8, 0xd2, 0x9c);
 /// The syntax's width in points, its notes wrapped to it.
 const SYNTAX_WIDTH: f32 = 440.0;
@@ -248,7 +248,7 @@ impl App {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     ui.spacing_mut().slider_width = 150.0;
                     let visuals = ui.visuals_mut();
-                    visuals.widgets.inactive.bg_fill = SLIDER_RAIL;
+                    visuals.widgets.inactive.bg_fill = SLIDER_RAIL.get();
                     visuals.selection.bg_fill = SLIDER_FILL;
                     let tip = match self.thumb_columns {
                         Some(n) => tr!(
@@ -502,7 +502,7 @@ impl App {
         } else {
             SLIDER_ICON
         };
-        crate::ui::icons::paint(ui.painter(), crate::ui::icons::Icon::Info, rect.center(), 13.0, colour, BAR_BG);
+        crate::ui::icons::paint(ui.painter(), crate::ui::icons::Icon::Info, rect.center(), 13.0, colour, BAR_BG.get());
         info.on_hover_ui(|ui| filter_syntax(ui, &unknown));
         if !self.name_filter.is_empty() {
             let clear = ui.add(egui::Button::new(RichText::new("×").color(TEXT_WEAK)).frame(false));
@@ -1737,7 +1737,7 @@ fn filter_syntax(ui: &mut Ui, unknown: &[String]) {
 
 /// A piece of the filter's syntax, as code on a darker plate.
 fn code(ui: &mut Ui, text: &str, colour: Color32) {
-    egui::Frame::new().fill(CODE_BG).corner_radius(3.0).inner_margin(Margin::symmetric(4, 1)).show(ui, |ui| {
+    egui::Frame::new().fill(CODE_BG.get()).corner_radius(3.0).inner_margin(Margin::symmetric(4, 1)).show(ui, |ui| {
         ui.label(RichText::new(text).monospace().size(12.0).color(colour));
     });
 }

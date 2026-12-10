@@ -16,13 +16,12 @@ pub mod remove_metadata;
 pub mod save_options;
 pub mod settings;
 mod status;
+pub mod theme;
 mod toolbar;
 
 use egui::{Color32, Frame, Margin, TextureHandle, TextureOptions};
 
-pub const MENU_BG: Color32 = Color32::from_rgb(0x30, 0x30, 0x30);
-pub const TOOLBAR_BG: Color32 = Color32::from_rgb(0x3e, 0x3e, 0x3e);
-pub const STATUS_BG: Color32 = Color32::from_rgb(0x26, 0x26, 0x26);
+pub use theme::{MENU_BG, STATUS_BG, Shade, TOOLBAR_BG};
 pub const TEXT: Color32 = Color32::from_rgb(0xd8, 0xd8, 0xd8);
 pub const TEXT_WEAK: Color32 = Color32::from_rgb(0x9a, 0x9a, 0x9a);
 /// Fill of the buttons of destructive actions.
@@ -101,7 +100,7 @@ pub fn paint_star(painter: &egui::Painter, c: egui::Pos2, r: f32, fill: Option<C
     painter.add(egui::Shape::closed_line(points, egui::Stroke::new(1.3, outline)));
 }
 
-/// The dark style of the whole window.
+/// The dark style of the whole window, in the theme in use.
 pub fn style(ctx: &egui::Context) {
     // The proportional font and its emoji fallbacks have no arrows (← → ↑
     // in the tooltips); the monospace one, loaded anyway, has them.
@@ -113,12 +112,7 @@ pub fn style(ctx: &egui::Context) {
     }
     ctx.set_fonts(fonts);
     ctx.set_theme(egui::Theme::Dark);
-    ctx.style_mut_of(egui::Theme::Dark, |s| {
-        s.visuals.panel_fill = MENU_BG;
-        s.visuals.window_fill = Color32::from_rgb(0x2b, 0x2b, 0x2b);
-        s.visuals.widgets.noninteractive.fg_stroke.color = TEXT;
-        s.visuals.widgets.inactive.fg_stroke.color = TEXT;
-    });
+    theme::apply(ctx);
 }
 
 /// The app icon as a texture drawn `points` wide: the smallest of the
@@ -155,8 +149,8 @@ pub fn icon_button(ui: &mut egui::Ui, icon: icons::Icon, selected: bool, tip: &s
 }
 
 /// Frame of a panel filled with `fill`.
-fn panel_frame(fill: Color32, margin: Margin) -> Frame {
-    Frame::NONE.fill(fill).inner_margin(margin)
+fn panel_frame(fill: impl Into<Color32>, margin: Margin) -> Frame {
+    Frame::NONE.fill(fill.into()).inner_margin(margin)
 }
 
 /// Installing the newer release `version`, for the update button's menu

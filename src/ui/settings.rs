@@ -3,7 +3,7 @@
 //! column on the left with Reset and Close under them, the page of the
 //! chosen category on the right in cards of rows (the name and a hint on
 //! the left, the control on the right). It holds what is chosen once and
-//! left (the language, Esc, the deletion's question, the thumbnail cache,
+//! left (the language, the theme, Esc, the deletion's question, the thumbnail cache,
 //! the editor, the file types, the keys, the update check); what is
 //! switched while viewing stays in the menus.
 
@@ -14,6 +14,8 @@ use crate::editors::Editor;
 use crate::i18n::LangChoice;
 use crate::input::Cmd;
 use crate::keymap::{self, Action, Chord, Group, Keymap};
+
+use super::theme::Theme;
 
 /// The size of the window's content in points, less in a smaller window.
 const SIZE: egui::Vec2 = vec2(820.0, 580.0);
@@ -28,16 +30,16 @@ const SWITCH_WIDTH: f32 = 50.0;
 
 /// The category column's ground, darker than the window's
 /// (`visuals.window_fill`).
-const SIDEBAR_BG: Color32 = Color32::from_rgb(0x24, 0x24, 0x24);
+const SIDEBAR_BG: super::Shade = super::Shade(0x24);
 /// A card's ground, lighter than the window's.
-pub(super) const CARD_BG: Color32 = Color32::from_rgb(0x35, 0x35, 0x35);
+pub(super) const CARD_BG: super::Shade = super::Shade(0x35);
 /// Lines between the rows of a card.
-const LINE: Color32 = Color32::from_rgb(0x42, 0x42, 0x42);
+const LINE: super::Shade = super::Shade(0x42);
 /// A switch's track while off.
-const TRACK: Color32 = Color32::from_rgb(0x55, 0x55, 0x55);
+const TRACK: super::Shade = super::Shade(0x55);
 /// A key's ground on the Keyboard shortcuts page, and under the pointer.
-const KEY_BG: Color32 = Color32::from_rgb(0x48, 0x48, 0x48);
-const KEY_HOVER: Color32 = Color32::from_rgb(0x58, 0x58, 0x58);
+const KEY_BG: super::Shade = super::Shade(0x48);
+const KEY_HOVER: super::Shade = super::Shade(0x58);
 /// A message about the keys that may not have been meant.
 const KEY_NOTE: Color32 = Color32::from_rgb(0xf2, 0xc0, 0x3c);
 /// The width of the keys of a row, at least.
@@ -78,8 +80,8 @@ impl Page {
     fn summary(self) -> &'static str {
         match self {
             Page::General => tr!(
-                "The language, what Esc does and whether deleting asks first. The zoom, the filtering, the background and the panels are switched in the View menu.",
-                "Язык, действие Esc и вопрос перед удалением. Масштаб, фильтрация, фон и панели переключаются в меню «Вид»."
+                "The language, the theme, what Esc does and whether deleting asks first. The zoom, the filtering, the background and the panels are switched in the View menu.",
+                "Язык, тема, действие Esc и вопрос перед удалением. Масштаб, фильтрация, фон и панели переключаются в меню «Вид»."
             ),
             Page::Viewing => tr!(
                 "How reduced images are averaged; the slideshow.",
@@ -163,7 +165,7 @@ impl App {
                     ))
                     .clicked()
                 {
-                    self.reset_settings();
+                    self.reset_settings(ctx);
                 }
                 close |= child(ui, close_rect).add_sized(close_rect.size(), egui::Button::new(tr!("Close", "Закрыть"))).clicked();
 
@@ -267,6 +269,22 @@ impl App {
                     if choice != self.lang {
                         self.lang = choice;
                         crate::i18n::set_lang(choice.resolve());
+                    }
+                },
+            );
+            divider(ui);
+            row(
+                ui,
+                tr!("Theme", "Тема"),
+                Some(tr!(
+                    "The tint of the bars, the panels, the gallery and the windows. The image's background stays as chosen in the View menu.",
+                    "Оттенок панелей, галереи и окон. Фон под изображением остаётся тем, что выбран в меню «Вид»."
+                )),
+                CHOICE_WIDTH,
+                |ui| {
+                    if let Some(theme) = themes(ui, self.theme) {
+                        self.theme = theme;
+                        super::theme::set(ui.ctx(), theme);
                     }
                 },
             );
@@ -541,7 +559,11 @@ impl App {
 
     /// Put the settings of this window back to their defaults, the keys
     /// too; what has to be done besides goes through `clicked`.
-    fn reset_settings(&mut self) {
+    fn reset_settings(&mut self, ctx: &egui::Context) {
+        if self.theme != Theme::default() {
+            self.theme = Theme::default();
+            super::theme::set(ctx, self.theme);
+        }
         if self.lang != LangChoice::System {
             self.lang = LangChoice::System;
             crate::i18n::set_lang(LangChoice::System.resolve());
@@ -819,9 +841,9 @@ fn key_chip(ui: &mut Ui, id: (Action, usize), label: &str, waiting: bool) -> Opt
     let fill = if waiting {
         super::ACCENT
     } else if hovered {
-        KEY_HOVER
+        KEY_HOVER.get()
     } else {
-        KEY_BG
+        KEY_BG.get()
     };
     let painter = ui.painter();
     painter.rect_filled(rect, 5.0, fill);
@@ -928,6 +950,48 @@ fn update_status(ui: &mut Ui, updates: &mut crate::update::Updates) {
     }
 }
 
+/// The list of themes, each with a sample; the one chosen when it changes.
+fn themes(ui: &mut Ui, theme: Theme) -> Option<Theme> {
+    let mut chosen = None;
+    egui::ComboBox::from_id_salt("settings_theme").selected_text(theme.label()).width(CHOICE_WIDTH - 10.0).show_ui(ui, |ui| {
+        for t in Theme::ALL {
+            let id = ui.id().with(("theme_sample", t));
+            let sample = egui::Atom::custom(id, vec2(26.0, 14.0));
+            let label = if t == Theme::default() {
+                format!("{} {}", t.label(), tr!("(default)", "(по умолчанию)"))
+            } else {
+                t.label().to_owned()
+            };
+            let shown = egui::Button::selectable(theme == t, (sample, label)).atom_ui(ui);
+            if let Some(rect) = shown.rect(id) {
+                theme_sample(ui, rect, t);
+            }
+            if shown.response.clicked() && t != theme {
+                chosen = Some(t);
+            }
+        }
+    });
+    chosen
+}
+
+/// Three stripes of a theme's grounds: the menu bar, the toolbar and the
+/// gallery's grid.
+fn theme_sample(ui: &Ui, rect: Rect, theme: Theme) {
+    let painter = ui.painter();
+    let third = rect.height() / 3.0;
+    let stripes = [super::MENU_BG, super::TOOLBAR_BG, super::gallery::GRID_BG];
+    for (k, shade) in stripes.into_iter().enumerate() {
+        let corners = match k {
+            0 => CornerRadius { nw: 3, ne: 3, sw: 0, se: 0 },
+            2 => CornerRadius { nw: 0, ne: 0, sw: 3, se: 3 },
+            _ => CornerRadius::ZERO,
+        };
+        let stripe = Rect::from_min_size(rect.min + vec2(0.0, third * k as f32), vec2(rect.width(), third));
+        painter.rect_filled(stripe, corners, theme.shade(shade.0));
+    }
+    painter.rect_stroke(rect, 3.0, Stroke::new(1.0, Color32::from_white_alpha(30)), egui::StrokeKind::Inside);
+}
+
 /// An on/off switch, in the accent colour while on.
 pub(super) fn switch(ui: &mut Ui, on: &mut bool) -> Response {
     let size = vec2(40.0, 20.0);
@@ -945,7 +1009,7 @@ pub(super) fn switch(ui: &mut Ui, on: &mut bool) -> Response {
         let track = if *on {
             if hovered { super::ACCENT.gamma_multiply(1.15) } else { super::ACCENT }
         } else {
-            TRACK
+            TRACK.get()
         };
         painter.rect_filled(rect, radius, track);
         let knob = if *on || hovered { TEXT_BRIGHT } else { super::TEXT_WEAK };
@@ -983,7 +1047,7 @@ pub(super) fn section(ui: &mut Ui, title: &str, add: impl FnOnce(&mut Ui)) {
     ui.add_space(16.0);
     ui.label(RichText::new(title).strong().color(TEXT_BRIGHT));
     ui.add_space(4.0);
-    egui::Frame::new().fill(CARD_BG).corner_radius(8.0).inner_margin(Margin::symmetric(16, 4)).show(ui, |ui| {
+    egui::Frame::new().fill(CARD_BG.get()).corner_radius(8.0).inner_margin(Margin::symmetric(16, 4)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         add(ui);
     });

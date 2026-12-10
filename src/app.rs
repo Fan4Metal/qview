@@ -145,6 +145,7 @@ const THUMB_ASPECT_KEY: &str = "thumb_aspect";
 /// `thumb_aspect` in the settings when it is Auto.
 const AUTO: &str = "auto";
 const LANGUAGE_KEY: &str = "language";
+const THEME_KEY: &str = "theme";
 const SORT_KEY: &str = "sort";
 const SORT_DESCENDING_KEY: &str = "sort_descending";
 const FAVORITES_SORT_KEY: &str = "favorites_sort";
@@ -703,6 +704,8 @@ pub struct App {
     pub thumb_aspect: Option<f32>,
     /// Interface language, chosen in About.
     pub lang: LangChoice,
+    /// The tint of the window's grounds, chosen in the settings.
+    pub theme: crate::ui::theme::Theme,
     /// The update check (off unless enabled in the settings).
     pub updates: crate::update::Updates,
     /// The page the settings window shows; kept while the program runs.
@@ -1012,6 +1015,12 @@ impl App {
             o.input_options.max_double_click_delay = win::double_click_time();
             o.input_options.line_scroll_speed = 100.0;
         });
+        let theme = cc
+            .storage
+            .and_then(|s| s.get_string(THEME_KEY))
+            .and_then(|v| crate::ui::theme::Theme::from_name(&v))
+            .unwrap_or_default();
+        crate::ui::theme::set(ctx, theme);
         crate::ui::style(ctx);
         // The window is created with the Windows theme and egui turns it
         // dark only at the end of the first frame; Windows 10 would then
@@ -1244,6 +1253,7 @@ impl App {
                 v => Some(v.and_then(|v| gallery::ASPECTS.iter().find(|(n, _)| *n == v)).map_or(1.0, |(_, a)| *a)),
             },
             lang,
+            theme,
             updates: crate::update::Updates::new(
                 cc.storage.and_then(|s| s.get_string(CHECK_UPDATES_KEY)).as_deref() == Some("true"),
                 cc.storage.and_then(|s| s.get_string(LAST_UPDATE_CHECK_KEY)).and_then(|v| v.parse().ok()).unwrap_or(0),
@@ -6516,6 +6526,7 @@ impl eframe::App for App {
         let aspect = self.thumb_aspect.map_or(AUTO, gallery::aspect_name);
         storage.set_string(THUMB_ASPECT_KEY, aspect.to_string());
         storage.set_string(LANGUAGE_KEY, self.lang.name().to_string());
+        storage.set_string(THEME_KEY, self.theme.name().to_string());
         storage.set_string(KEYS_KEY, self.keys.to_setting());
         storage.set_string(SORT_KEY, self.sort.key.name().to_string());
         storage.set_string(SORT_DESCENDING_KEY, self.sort.descending.to_string());
@@ -6535,7 +6546,7 @@ impl eframe::App for App {
     fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
         // The image area has no frame: this is its background. In the
         // gallery, the grid's: it shows through between the panels.
-        let color = if self.gallery_open { crate::ui::gallery::GRID_BG } else { self.background };
+        let color = if self.gallery_open { crate::ui::gallery::GRID_BG.get() } else { self.background };
         color.to_normalized_gamma_f32()
     }
 
