@@ -8,7 +8,10 @@
 
 use std::path::{Path, PathBuf};
 
-use egui::{Key, RichText};
+use egui::Key;
+
+use super::form::{self, CHOICE, Main, SLIDER, card};
+use super::settings::{divider, row};
 
 use crate::app::App;
 use crate::edit::{Format, Resize};
@@ -111,124 +114,121 @@ impl App {
         let mut decision = None;
         let mut pick_folder = false;
         let modal = egui::Modal::new(egui::Id::new("batch_save")).show(ctx, |ui| {
-            ui.set_width(440.0);
-            ui.heading(tr!("Save With Options", "Сохранение с параметрами"));
-            ui.add_space(4.0);
+            ui.set_width(540.0);
             let what = match d.paths.as_slice() {
                 [path] => crate::app::file_name(path),
                 paths => tr!(format!("Images: {}", paths.len()), format!("Изображений: {}", paths.len())),
             };
-            ui.label(RichText::new(what).weak());
-            ui.add_space(8.0);
+            form::header(ui, tr!("Save With Options", "Сохранение с параметрами"), &what);
             let s = &mut d.settings;
-            egui::Grid::new("batch_save_grid").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
-                ui.label(tr!("Size", "Размер"));
-                ui.vertical(|ui| {
-                    ui.horizontal(|ui| {
-                        ui.radio_value(&mut s.size, SizeMode::LongSide, tr!("Longer side", "Длинная сторона"));
-                        let field = egui::DragValue::new(&mut s.long_side).range(16..=65535).speed(8.0).suffix(" px");
-                        if ui.add(field).changed() {
-                            s.size = SizeMode::LongSide;
-                        }
-                        for side in [1280, 1920, 2560, 3840] {
-                            let on = s.size == SizeMode::LongSide && s.long_side == side;
-                            if ui.selectable_label(on, side.to_string()).clicked() {
-                                (s.size, s.long_side) = (SizeMode::LongSide, side);
-                            }
-                        }
-                    });
-                    ui.horizontal(|ui| {
-                        ui.radio_value(&mut s.size, SizeMode::Percent, tr!("Scale", "Масштаб"));
-                        let field = egui::DragValue::new(&mut s.percent).range(1.0..=99.0).speed(0.5).max_decimals(1).suffix(" %");
-                        if ui.add(field).changed() {
-                            s.size = SizeMode::Percent;
-                        }
-                        for p in [25.0, 50.0, 75.0] {
-                            let on = s.size == SizeMode::Percent && s.percent == p;
-                            if ui.selectable_label(on, format!("{p} %")).clicked() {
-                                (s.size, s.percent) = (SizeMode::Percent, p);
-                            }
-                        }
-                    });
-                    ui.radio_value(&mut s.size, SizeMode::Keep, tr!("As it is", "Не менять"));
-                    ui.label(RichText::new(tr!("Images are never enlarged", "Изображения не увеличиваются")).weak());
+            card(ui, |ui| {
+                let hint = tr!("Images are never enlarged.", "Изображения не увеличиваются.");
+                row(ui, tr!("Size", "Размер"), Some(hint), 300.0, |ui| {
+                    let choices = [
+                        (SizeMode::LongSide, tr!("Longer side", "Длинная сторона"), None),
+                        (SizeMode::Percent, tr!("Scale", "Масштаб"), None),
+                        (SizeMode::Keep, tr!("As it is", "Не менять"), None),
+                    ];
+                    form::segmented(ui, &mut s.size, &choices);
                 });
-                ui.end_row();
-
-                ui.label(tr!("Format", "Формат"));
-                let name = |f: Option<Format>| f.map_or(tr!("Each its own", "Как у исходных"), Format::name);
-                egui::ComboBox::from_id_salt("batch_save_format").selected_text(name(s.format)).width(180.0).show_ui(ui, |ui| {
-                    for f in std::iter::once(None).chain(Format::ALL.map(Some)) {
-                        ui.selectable_value(&mut s.format, f, name(f));
+                divider(ui);
+                // The second row is always there, so that the window keeps
+                // its height.
+                match s.size {
+                    SizeMode::LongSide => {
+                        row(ui, tr!("Longer side", "Длинная сторона"), None, 320.0, |ui| {
+                            // Right to left: the steps from the last, then the field.
+                            ui.spacing_mut().item_spacing.x = 4.0;
+                            for side in [3840, 2560, 1920, 1280] {
+                                if ui.selectable_label(s.long_side == side, side.to_string()).clicked() {
+                                    s.long_side = side;
+                                }
+                            }
+                            ui.add(egui::DragValue::new(&mut s.long_side).range(16..=65535).speed(8.0).suffix(" px"));
+                        });
                     }
-                }).response.on_hover_text(tr!(
-                    "Each its own: JPEG for HEIC, AVIF, JPEG XL, RAW and a lossy WebP, PNG for a drawing and a Photoshop document",
-                    "Как у исходных: JPEG для HEIC, AVIF, JPEG XL, RAW и WebP с потерями, PNG для рисунка и документа Photoshop"
-                ));
-                ui.end_row();
-
-                if s.format.is_none() || s.format == Some(Format::Jpeg) {
-                    ui.label(tr!("JPEG quality", "Качество JPEG"));
-                    let tip = tr!(
-                        "Lower: a smaller file, more visible loss; 92 is the usual",
-                        "Ниже — файл меньше, потери заметнее; обычно 92"
-                    );
-                    ui.add(egui::Slider::new(&mut d.quality, 1..=100)).on_hover_text(tip);
-                    ui.end_row();
+                    SizeMode::Percent => {
+                        row(ui, tr!("Scale", "Масштаб"), None, 320.0, |ui| {
+                            ui.spacing_mut().item_spacing.x = 4.0;
+                            for p in [75.0, 50.0, 25.0] {
+                                if ui.selectable_label(s.percent == p, format!("{p} %")).clicked() {
+                                    s.percent = p;
+                                }
+                            }
+                            ui.add(egui::DragValue::new(&mut s.percent).range(1.0..=99.0).speed(0.5).max_decimals(1).suffix(" %"));
+                        });
+                    }
+                    SizeMode::Keep => {
+                        row(ui, tr!("Each keeps its size", "Каждое сохраняет свой размер"), None, 0.0, |_| {});
+                    }
                 }
-
-                ui.label(tr!("Metadata", "Метаданные"));
-                egui::ComboBox::from_id_salt("batch_save_metadata").selected_text(remove_label(s.remove)).width(180.0).show_ui(ui, |ui| {
-                    for choice in REMOVE_CHOICES {
-                        ui.selectable_value(&mut s.remove, choice, remove_label(choice));
-                    }
-                });
-                ui.end_row();
-
-                ui.label(tr!("Save to", "Куда"));
-                ui.vertical(|ui| {
-                    let example = d.paths.first().map(|p| {
-                        let ext = s.format.unwrap_or_else(|| App::save_format(p)).extensions()[0];
-                        crate::edit::suggested_name(p, ext, s.suffix(), |_| false)
-                    });
-                    let beside = match example {
-                        Some(name) => tr!(format!("Beside the files: {name}"), format!("Рядом с файлами: {name}")),
-                        None => tr!("Beside the files".to_string(), "Рядом с файлами".to_string()),
-                    };
-                    if ui.radio(s.folder.is_none(), beside).clicked() {
-                        s.folder = None;
-                    }
-                    ui.horizontal(|ui| {
-                        if ui.radio(s.folder.is_some(), tr!("Into a folder", "В папку")).clicked() && s.folder.is_none() {
-                            pick_folder = true;
-                        }
-                        if ui.button(tr!("Choose…", "Выбрать…")).clicked() {
-                            pick_folder = true;
+            });
+            ui.add_space(8.0);
+            card(ui, |ui| {
+                let name = |f: Option<Format>| f.map_or(tr!("Each its own", "Как у исходных"), Format::name);
+                let hint = tr!(
+                    "Each its own: JPEG for HEIC, AVIF, JPEG XL, RAW and a lossy WebP, PNG for a drawing and a Photoshop document.",
+                    "Как у исходных: JPEG для HEIC, AVIF, JPEG XL, RAW и WebP с потерями, PNG для рисунка и документа Photoshop."
+                );
+                row(ui, tr!("Format", "Формат"), Some(hint), CHOICE, |ui| {
+                    egui::ComboBox::from_id_salt("batch_save_format").selected_text(name(s.format)).width(CHOICE - 10.0).show_ui(ui, |ui| {
+                        for f in std::iter::once(None).chain(Format::ALL.map(Some)) {
+                            ui.selectable_value(&mut s.format, f, name(f));
                         }
                     });
-                    if let Some(folder) = &s.folder {
-                        ui.add(egui::Label::new(RichText::new(folder.display().to_string()).weak()).truncate())
-                            .on_hover_text(folder.display().to_string());
+                });
+                if s.format.is_none() || s.format == Some(Format::Jpeg) {
+                    divider(ui);
+                    let hint = tr!("Lower: a smaller file, more visible loss; 92 is the usual", "Ниже — файл меньше, потери заметнее; обычно 92");
+                    row(ui, tr!("JPEG quality", "Качество JPEG"), Some(hint), SLIDER, |ui| ui.add(egui::Slider::new(&mut d.quality, 1..=100)));
+                }
+                divider(ui);
+                row(ui, tr!("Metadata", "Метаданные"), None, CHOICE, |ui| {
+                    egui::ComboBox::from_id_salt("batch_save_metadata").selected_text(remove_label(s.remove)).width(CHOICE - 10.0).show_ui(ui, |ui| {
+                        for choice in REMOVE_CHOICES {
+                            ui.selectable_value(&mut s.remove, choice, remove_label(choice));
+                        }
+                    });
+                });
+            });
+            ui.add_space(8.0);
+            card(ui, |ui| {
+                // Where they go: an example name beside the files, or the
+                // folder chosen.
+                let hint = match &s.folder {
+                    Some(folder) => folder.display().to_string(),
+                    None => match d.paths.first() {
+                        Some(p) => {
+                            let ext = s.format.unwrap_or_else(|| App::save_format(p)).extensions()[0];
+                            let name = crate::edit::suggested_name(p, ext, s.suffix(), |_| false);
+                            tr!(format!("Beside the files: {name}"), format!("Рядом с файлами: {name}"))
+                        }
+                        None => String::new(),
+                    },
+                };
+                let hint = (!hint.is_empty()).then_some(hint);
+                row(ui, tr!("Save to", "Куда"), hint.as_deref(), 300.0, |ui| {
+                    let mut into = s.folder.is_some();
+                    let choices = [(false, tr!("Beside the files", "Рядом с файлами"), None), (true, tr!("Into a folder", "В папку"), None)];
+                    if form::segmented(ui, &mut into, &choices) {
+                        if into {
+                            pick_folder = true;
+                        } else {
+                            s.folder = None;
+                        }
+                    }
+                    if s.folder.is_some() {
+                        ui.add_space(6.0);
+                        pick_folder |= ui.button(tr!("Choose…", "Выбрать…")).clicked();
                     }
                 });
-                ui.end_row();
             });
             ui.add_space(12.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                let text = |s: &str| RichText::new(s).size(16.0);
-                let save = egui::Button::new(text(tr!("Save", "Сохранить"))).min_size(egui::vec2(160.0, 34.0));
-                let response = ui.add_enabled(!d.settings.idle(), save).on_disabled_hover_text(tr!(
-                    "Nothing to change: choose a size, a format, the metadata or a folder",
-                    "Нечего менять: выберите размер, формат, метаданные или папку"
-                ));
-                if response.clicked() {
-                    decision = Some(true);
-                }
-                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 34.0))).clicked() {
-                    decision = Some(false);
-                }
-            });
+            let off = d.settings.idle().then_some(tr!(
+                "Nothing to change: choose a size, a format, the metadata or a folder",
+                "Нечего менять: выберите размер, формат, метаданные или папку"
+            ));
+            decision = form::buttons(ui, tr!("Save", "Сохранить"), Main::Go, off, |_| {});
         });
         if pick_folder {
             let start = d.settings.folder.clone().or_else(|| d.paths.first().and_then(|p| crate::archive::folder_of(p)));

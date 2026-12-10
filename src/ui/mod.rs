@@ -6,6 +6,7 @@ mod assoc;
 pub mod crop;
 pub mod dates;
 mod dialogs;
+mod form;
 pub mod gallery;
 pub mod icons;
 mod info;

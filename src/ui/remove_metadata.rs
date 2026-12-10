@@ -10,8 +10,15 @@ use std::sync::{Arc, mpsc};
 
 use egui::{Key, RichText};
 
+use super::form::{self, Main, card};
+use super::settings::{divider, note, row, switch};
+use super::{TEXT, TEXT_WEAK};
+
 use crate::app::App;
 use crate::metadata::{Kind, Kinds, Survey};
+
+/// The width of what the files hold of a kind, with its switch.
+const HOLDS: f32 = 280.0;
 
 /// A ready set of kinds: what it removes, its name and its tooltip.
 type Preset = (Kinds, fn() -> &'static str, fn() -> &'static str);
@@ -110,38 +117,41 @@ impl App {
         let overwritable = d.paths.iter().filter(|p| crate::edit::can_overwrite(p)).count();
         let mut decision = None;
         let modal = egui::Modal::new(egui::Id::new("remove_metadata")).show(ctx, |ui| {
-            ui.set_width(460.0);
-            ui.heading(tr!("Remove Metadata", "Удаление метаданных"));
-            ui.add_space(4.0);
+            ui.set_width(500.0);
             let what = match d.paths.as_slice() {
                 [path] => crate::app::file_name(path),
                 paths => tr!(format!("Images: {}", paths.len()), format!("Изображений: {}", paths.len())),
             };
-            ui.label(RichText::new(what).weak());
-            ui.add_space(10.0);
+            form::header(ui, tr!("Remove Metadata", "Удаление метаданных"), &what);
             // The ready sets first, as buttons, the one in effect lit.
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
                 for (kinds, name, hint) in PRESETS {
                     let on = d.remove == kinds;
-                    let text = RichText::new(name()).size(15.0);
-                    let button = egui::Button::new(if on { text.strong() } else { text }).selected(on).min_size(egui::vec2(0.0, 30.0));
+                    let button = egui::Button::selectable(on, RichText::new(name()).size(15.0)).min_size(egui::vec2(0.0, 30.0));
                     if ui.add(button).on_hover_text(hint()).clicked() {
                         d.remove = kinds;
                     }
                 }
             });
-            ui.add_space(10.0);
-            egui::Grid::new("remove_metadata_grid").num_columns(2).spacing([16.0, 6.0]).show(ui, |ui| {
-                for kind in Kind::ALL {
-                    let mut on = d.remove.has(kind);
-                    if ui.checkbox(&mut on, kind.name()).on_hover_text(kind.hint()).changed() {
-                        d.remove = d.remove.with(kind, on);
+            ui.add_space(8.0);
+            // A kind a row: its name, what the files hold of it, a switch.
+            card(ui, |ui| {
+                for (i, kind) in Kind::ALL.into_iter().enumerate() {
+                    if i > 0 {
+                        divider(ui);
                     }
                     let (text, present) = d.holds(kind);
-                    let text = RichText::new(text);
-                    ui.add(egui::Label::new(if present { text } else { text.weak() }).truncate());
-                    ui.end_row();
+                    let mut on = d.remove.has(kind);
+                    let changed = row(ui, kind.name(), None, HOLDS, |ui| {
+                        let changed = switch(ui, &mut on).on_hover_text(kind.hint()).changed();
+                        ui.add_space(8.0);
+                        ui.add(egui::Label::new(RichText::new(text).color(if present { TEXT } else { TEXT_WEAK })).truncate());
+                        changed
+                    });
+                    if changed {
+                        d.remove = d.remove.with(kind, on);
+                    }
                 }
             });
             if d.remove.has(Kind::Profile) {
@@ -151,52 +161,41 @@ impl App {
                     "⚠ Без профиля цвета снимков широкого охвата изменятся"
                 )).color(ui.visuals().warn_fg_color));
             }
-            ui.add_space(6.0);
-            ui.label(RichText::new(tr!(
-                "The picture's orientation is always kept.",
-                "Ориентация снимка сохраняется всегда."
-            )).weak());
-            ui.add_space(10.0);
-            let example = d.paths.first().map(|p| {
-                let ext = App::save_format(p).extensions()[0];
-                crate::edit::suggested_name(p, ext, d.remove.suffix(), |_| false)
+            note(ui, tr!("The picture's orientation is always kept.", "Ориентация снимка сохраняется всегда."));
+            ui.add_space(8.0);
+            card(ui, |ui| {
+                let hint = if d.in_place {
+                    let mut hint = tr!("Ctrl+Z puts the metadata back.", "Ctrl+Z вернёт метаданные.").to_string();
+                    if overwritable < d.paths.len() {
+                        let n = d.paths.len() - overwritable;
+                        hint += &tr!(
+                            format!(" {n} in formats qview does not save over (HEIC, a lossy WebP…) get copies."),
+                            format!(" Файлы в форматах, которые qview не перезаписывает (HEIC, WebP с потерями…), сохраняются копией: {n}.")
+                        );
+                    }
+                    hint
+                } else {
+                    match (one, d.paths.first()) {
+                        (true, Some(p)) => {
+                            let name = crate::edit::suggested_name(p, App::save_format(p).extensions()[0], d.remove.suffix(), |_| false);
+                            tr!(format!("Beside the file: {name}"), format!("Рядом с файлом: {name}"))
+                        }
+                        _ => tr!(
+                            format!("Beside the files, with {} in their names", d.remove.suffix()),
+                            format!("Рядом с файлами, с {} в имени", d.remove.suffix())
+                        ),
+                    }
+                };
+                let none = tr!("qview does not save over this format; a copy is made", "qview не перезаписывает этот формат; будет сделана копия");
+                row(ui, tr!("Where", "Куда"), Some(&hint), 260.0, |ui| {
+                    let itself = if one { tr!("The file itself", "Сам файл") } else { tr!("The files themselves", "Сами файлы") };
+                    let choices = [(false, if one { tr!("A copy", "Копия") } else { tr!("Copies", "Копии") }, None), (true, itself, (overwritable == 0).then_some(none))];
+                    form::segmented(ui, &mut d.in_place, &choices);
+                });
             });
-            let copy = match (one, example) {
-                (true, Some(name)) => tr!(format!("A copy beside the file: {name}"), format!("Копия рядом с файлом: {name}")),
-                _ => tr!(
-                    format!("Copies beside the files, named {}", d.remove.suffix()),
-                    format!("Копии рядом с файлами, с {} в имени", d.remove.suffix())
-                ),
-            };
-            ui.radio_value(&mut d.in_place, false, copy);
-            let place = if one { tr!("The file itself", "Изменить сам файл") } else { tr!("The files themselves", "Изменить сами файлы") };
-            ui.add_enabled_ui(overwritable > 0, |ui| {
-                ui.radio_value(&mut d.in_place, true, place)
-                    .on_hover_text(tr!("Ctrl+Z puts the metadata back", "Ctrl+Z вернёт метаданные"))
-                    .on_disabled_hover_text(tr!(
-                        "qview does not save over this format; a copy is made",
-                        "qview не перезаписывает этот формат; будет сделана копия"
-                    ));
-            });
-            if d.in_place && overwritable < d.paths.len() {
-                let n = d.paths.len() - overwritable;
-                ui.label(RichText::new(tr!(
-                    format!("{n} in formats qview does not save over (HEIC, a lossy WebP…) get copies"),
-                    format!("Файлы в форматах, которые qview не перезаписывает (HEIC, WebP с потерями…), сохраняются копией: {n}")
-                )).weak());
-            }
             ui.add_space(12.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                let text = |s: &str| RichText::new(s).size(16.0);
-                let remove = egui::Button::new(text(tr!("Remove", "Удалить"))).min_size(egui::vec2(160.0, 34.0));
-                if ui.add_enabled(!d.remove.is_empty(), remove).clicked() {
-                    decision = Some(true);
-                }
-                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 34.0))).clicked() {
-                    decision = Some(false);
-                }
-            });
+            let off = d.remove.is_empty().then_some(tr!("Choose what to remove", "Выберите, что удалить"));
+            decision = form::buttons(ui, tr!("Remove", "Удалить"), Main::Go, off, |_| {});
         });
         if decision.is_none() && !typing && !d.remove.is_empty() && ctx.input(|i| i.key_pressed(Key::Enter)) {
             decision = Some(true);

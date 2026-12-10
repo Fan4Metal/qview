@@ -12,7 +12,8 @@ use std::sync::{Arc, mpsc};
 
 use egui::{Key, RichText, Ui};
 
-use super::settings::{CARD_BG, TEXT_BRIGHT, divider, note, round_widgets, row, switch};
+use super::form::{self, Main, card};
+use super::settings::{TEXT_BRIGHT, divider, note, row, switch};
 use super::{TEXT_WEAK, accent};
 use crate::app::App;
 use crate::dates::{Change, Survey, seconds, shifted};
@@ -165,14 +166,6 @@ fn shift_text(s: i64) -> String {
     format!("{}{}", if s < 0 { "−" } else { "+" }, parts.join(" "))
 }
 
-/// A card without a title: the lighter rounded ground of the settings.
-fn card(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
-    egui::Frame::new().fill(CARD_BG.get()).corner_radius(8.0).inner_margin(egui::Margin::symmetric(14, 10)).show(ui, |ui| {
-        ui.set_width(ui.available_width());
-        add(ui);
-    });
-}
-
 /// A small label on a tinted ground.
 fn chip(ui: &mut Ui, text: &str) {
     egui::Frame::new().fill(accent().gamma_multiply(0.22)).corner_radius(10.0).inner_margin(egui::Margin::symmetric(8, 2)).show(ui, |ui| {
@@ -249,15 +242,11 @@ impl App {
         let mut entered = false;
         let modal = egui::Modal::new(egui::Id::new("change_dates")).show(ctx, |ui| {
             ui.set_width(500.0);
-            round_widgets(ui);
-            ui.heading(tr!("Change Date Taken", "Изменение даты съёмки"));
-            ui.add_space(2.0);
             let what = match d.paths.as_slice() {
                 [path] => crate::app::file_name(path),
                 paths => tr!(format!("Images: {}", paths.len()), format!("Изображений: {}", paths.len())),
             };
-            ui.label(RichText::new(what).color(TEXT_WEAK));
-            ui.add_space(12.0);
+            form::header(ui, tr!("Change Date Taken", "Изменение даты съёмки"), &what);
             if !all_read {
                 card(ui, |ui| {
                     ui.horizontal(|ui| {
@@ -405,21 +394,10 @@ impl App {
             ui.add_space(12.0);
             let in_range = earliest.is_none_or(|(_, t)| shifted(t, d.shift).is_some());
             let can = all_read && in_range && (typed.is_some() || d.text.trim().is_empty() && earliest.is_some()) && !d.jobs().is_empty();
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                let text = |s: &str| RichText::new(s).size(16.0);
-                let mut change = egui::Button::new(text(tr!("Change", "Изменить")).color(if can { TEXT_BRIGHT } else { TEXT_WEAK }))
-                    .min_size(egui::vec2(160.0, 34.0));
-                if can {
-                    change = change.fill(accent());
-                }
-                if ui.add_enabled(can, change).clicked() || (entered && can) {
-                    decision = Some(true);
-                }
-                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 34.0))).clicked() {
-                    decision = Some(false);
-                }
-            });
+            decision = form::buttons(ui, tr!("Change", "Изменить"), Main::Go, (!can).then_some(""), |_| {});
+            if entered && can {
+                decision = Some(true);
+            }
             if decision.is_none() && !typing && can && ui.input(|i| i.key_pressed(Key::Enter)) {
                 decision = Some(true);
             }

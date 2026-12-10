@@ -6,7 +6,10 @@
 
 use std::path::PathBuf;
 
-use egui::{Key, RichText};
+use egui::Key;
+
+use super::form::{self, CHOICE, FIELD, Main, SLIDER, SWITCH, card};
+use super::settings::{divider, note, row, switch};
 
 use crate::app::App;
 use crate::edit::Format;
@@ -112,105 +115,82 @@ impl App {
         let typing = ctx.memory(|m| m.focused().is_some());
         let mut decision = None;
         let modal = egui::Modal::new(egui::Id::new("save_options")).show(ctx, |ui| {
-            ui.set_width(380.0);
-            ui.heading(tr!("Save With Options", "Сохранение с параметрами"));
-            ui.add_space(4.0);
+            ui.set_width(500.0);
             let [fw, fh] = o.full;
-            ui.label(RichText::new(tr!(format!("The image: {fw} × {fh} px"), format!("Изображение: {fw} × {fh} px"))).weak());
-            ui.add_space(8.0);
-            egui::Grid::new("save_options_grid").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
+            let what = tr!(format!("The image: {fw} × {fh} px"), format!("Изображение: {fw} × {fh} px"));
+            form::header(ui, tr!("Save With Options", "Сохранение с параметрами"), &what);
+            card(ui, |ui| {
                 let speed = |side: u32| (f64::from(side) / 400.0).max(1.0);
-                ui.label(tr!("Width", "Ширина"));
                 let mut w = o.size[0];
-                if ui.add(egui::DragValue::new(&mut w).range(1..=fw).speed(speed(fw)).suffix(" px")).changed() {
+                if row(ui, tr!("Width", "Ширина"), None, FIELD, |ui| ui.add(egui::DragValue::new(&mut w).range(1..=fw).speed(speed(fw)).suffix(" px")).changed()) {
                     o.set_width(w);
                 }
-                ui.end_row();
-                ui.label(tr!("Height", "Высота"));
+                divider(ui);
                 let mut h = o.size[1];
-                if ui.add(egui::DragValue::new(&mut h).range(1..=fh).speed(speed(fh)).suffix(" px")).changed() {
+                if row(ui, tr!("Height", "Высота"), None, FIELD, |ui| ui.add(egui::DragValue::new(&mut h).range(1..=fh).speed(speed(fh)).suffix(" px")).changed()) {
                     o.set_height(h);
                 }
-                ui.end_row();
-                ui.label(tr!("Scale", "Масштаб"));
-                ui.horizontal(|ui| {
+                divider(ui);
+                let scale = row(ui, tr!("Scale", "Масштаб"), None, 290.0, |ui| {
+                    let mut chosen = None;
+                    // Right to left: the steps from the last, then the field.
+                    ui.spacing_mut().item_spacing.x = 4.0;
+                    for p in [100, 75, 50, 25] {
+                        let on = o.size == o.full.map(|v| ((f64::from(v) * f64::from(p) / 100.0).round() as u32).clamp(1, v));
+                        if ui.selectable_label(on, format!("{p} %")).clicked() {
+                            chosen = Some(f64::from(p));
+                        }
+                    }
                     let mut percent = o.percent();
                     // Taken when typing ends: the percent read back from the
                     // width rounded to pixels would replace the text typed.
-                    let field = egui::DragValue::new(&mut percent)
-                        .range(0.1..=100.0)
-                        .speed(0.5)
-                        .max_decimals(1)
-                        .suffix(" %")
-                        .update_while_editing(false);
+                    let field = egui::DragValue::new(&mut percent).range(0.1..=100.0).speed(0.5).max_decimals(1).suffix(" %").update_while_editing(false);
                     if ui.add(field).changed() {
-                        o.set_percent(percent);
+                        chosen = Some(percent);
                     }
-                    for p in [25, 50, 75, 100] {
-                        let on = o.size == o.full.map(|v| ((f64::from(v) * f64::from(p) / 100.0).round() as u32).clamp(1, v));
-                        if ui.selectable_label(on, format!("{p} %")).clicked() {
-                            o.set_percent(f64::from(p));
-                        }
-                    }
+                    chosen
                 });
-                ui.end_row();
-                ui.label("");
+                if let Some(percent) = scale {
+                    o.set_percent(percent);
+                }
+                divider(ui);
                 let mut keep = o.keep;
-                if ui.checkbox(&mut keep, tr!("Keep the proportions", "Сохранять пропорции")).changed() {
+                if row(ui, tr!("Keep the proportions", "Сохранять пропорции"), None, SWITCH, |ui| switch(ui, &mut keep).changed()) {
                     o.set_keep(keep);
                 }
-                ui.end_row();
-                ui.label(tr!("Format", "Формат"));
-                egui::ComboBox::from_id_salt("save_options_format").selected_text(o.format.name()).width(180.0).show_ui(ui, |ui| {
-                    for f in Format::ALL {
-                        ui.selectable_value(&mut o.format, f, f.name());
-                    }
+            });
+            ui.add_space(8.0);
+            card(ui, |ui| {
+                row(ui, tr!("Format", "Формат"), None, CHOICE, |ui| {
+                    egui::ComboBox::from_id_salt("save_options_format").selected_text(o.format.name()).width(CHOICE - 10.0).show_ui(ui, |ui| {
+                        for f in Format::ALL {
+                            ui.selectable_value(&mut o.format, f, f.name());
+                        }
+                    });
                 });
-                ui.end_row();
                 if o.format == Format::Jpeg {
-                    ui.label(tr!("Quality", "Качество"));
-                    let tip = tr!(
-                        "Lower: a smaller file, more visible loss; 92 is the usual",
-                        "Ниже — файл меньше, потери заметнее; обычно 92"
-                    );
-                    ui.add(egui::Slider::new(&mut o.quality, 1..=100)).on_hover_text(tip);
-                    ui.end_row();
+                    divider(ui);
+                    let hint = tr!("Lower: a smaller file, more visible loss; 92 is the usual", "Ниже — файл меньше, потери заметнее; обычно 92");
+                    row(ui, tr!("Quality", "Качество"), Some(hint), SLIDER, |ui| ui.add(egui::Slider::new(&mut o.quality, 1..=100)));
                 }
-                ui.label(tr!("Metadata", "Метаданные"));
-                let tip = tr!(
+                divider(ui);
+                let hint = tr!(
                     "Without metadata: no location, date, camera, author, software or thumbnail; the colour profile is kept. Kind by kind: File → Remove Metadata…",
-                    "Без метаданных: без места, даты, камеры, автора, программы и миниатюры; цветовой профиль сохраняется. По видам — Файл → Удалить метаданные…"
+                    "Без метаданных: без места, даты, камеры, автора, программы и миниатюры; цветовой профиль сохраняется. По видам — «Файл» → «Удалить метаданные…»"
                 );
-                egui::ComboBox::from_id_salt("save_options_metadata")
-                    .selected_text(remove_label(o.remove))
-                    .width(180.0)
-                    .show_ui(ui, |ui| {
+                row(ui, tr!("Metadata", "Метаданные"), Some(hint), CHOICE, |ui| {
+                    egui::ComboBox::from_id_salt("save_options_metadata").selected_text(remove_label(o.remove)).width(CHOICE - 10.0).show_ui(ui, |ui| {
                         for choice in REMOVE_CHOICES {
                             ui.selectable_value(&mut o.remove, choice, remove_label(choice));
                         }
-                    })
-                    .response
-                    .on_hover_text(tip);
-                ui.end_row();
+                    });
+                });
             });
             if o.format == Format::Jpeg && Format::of(&o.path) == Some(Format::Jpeg) && o.resize().is_none() {
-                ui.add_space(4.0);
-                ui.label(RichText::new(tr!(
-                    "The JPEG is encoded anew at this quality",
-                    "JPEG будет закодирован заново с этим качеством"
-                )).weak());
+                note(ui, tr!("The JPEG is encoded anew at this quality.", "JPEG будет закодирован заново с этим качеством."));
             }
             ui.add_space(12.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                let text = |s: &str| RichText::new(s).size(16.0);
-                if ui.add(egui::Button::new(text(tr!("Save As…", "Сохранить как…"))).min_size(egui::vec2(160.0, 34.0))).clicked() {
-                    decision = Some(true);
-                }
-                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 34.0))).clicked() {
-                    decision = Some(false);
-                }
-            });
+            decision = form::buttons(ui, tr!("Save As…", "Сохранить как…"), Main::Go, None, |_| {});
         });
         if decision.is_none() && !typing && ctx.input(|i| i.key_pressed(Key::Enter)) {
             decision = Some(true);

@@ -3,6 +3,7 @@
 
 use egui::{Align, Key, Layout, RichText, Ui};
 
+use super::form::{self, Main};
 use crate::app::{App, Dialog, file_name};
 
 /// About's width in points: the description fits on one line in both
@@ -192,6 +193,7 @@ impl App {
         let mut decision = None;
         let modal = egui::Modal::new(egui::Id::new("confirm_delete")).show(ctx, |ui| {
             ui.set_width(380.0);
+            super::settings::round_widgets(ui);
             let n = paths.len();
             let folders = self.delete_folders.min(n);
             if folders > 1 && folders == n {
@@ -240,19 +242,7 @@ impl App {
                 ui.checkbox(&mut self.dont_ask_delete, tr!("Don't ask again", "Больше не спрашивать")).on_hover_text(tip);
             }
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                let text = |s: &str| RichText::new(s).size(16.0);
-                let delete = egui::Button::new(text(tr!("Delete", "Удалить")).color(egui::Color32::WHITE))
-                    .fill(super::DANGER)
-                    .min_size(egui::vec2(160.0, 34.0));
-                if ui.add(delete).clicked() {
-                    decision = Some(true);
-                }
-                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 34.0))).clicked() {
-                    decision = Some(false);
-                }
-            });
+            decision = form::buttons(ui, tr!("Delete", "Удалить"), Main::Danger, None, |_| {});
         });
         if decision.is_none() {
             if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Enter)) {
@@ -287,6 +277,7 @@ impl App {
         let mut decision = None;
         let modal = egui::Modal::new(egui::Id::new("confirm_edit")).show(ctx, |ui| {
             ui.set_width(400.0);
+            super::settings::round_widgets(ui);
             ui.heading(tr!("Open in Editor", "Открытие в редакторе"));
             ui.add_space(6.0);
             ui.label(match &name {
@@ -298,16 +289,7 @@ impl App {
                 "Программы, открывающие по одному файлу, откроют окно для каждого."
             ));
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                let text = |s: &str| RichText::new(s).size(16.0);
-                if ui.add(egui::Button::new(text(tr!("Open", "Открыть"))).min_size(egui::vec2(160.0, 34.0))).clicked() {
-                    decision = Some(true);
-                }
-                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 34.0))).clicked() {
-                    decision = Some(false);
-                }
-            });
+            decision = form::buttons(ui, tr!("Open", "Открыть"), Main::Go, None, |_| {});
         });
         if decision.is_none() {
             if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Enter)) {
@@ -332,6 +314,7 @@ impl App {
         let mut decision = None;
         let modal = egui::Modal::new(egui::Id::new("confirm_clear_favorites")).show(ctx, |ui| {
             ui.set_width(380.0);
+            super::settings::round_widgets(ui);
             ui.heading(tr!("Clear Favorites", "Очистка избранного"));
             ui.add_space(6.0);
             let n = self.favorites.len();
@@ -340,19 +323,7 @@ impl App {
                 format!("Убрать из избранного все изображения ({n})? Сами файлы останутся на месте.")
             ));
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                let text = |s: &str| RichText::new(s).size(16.0);
-                let clear = egui::Button::new(text(tr!("Clear", "Очистить")).color(egui::Color32::WHITE))
-                    .fill(super::DANGER)
-                    .min_size(egui::vec2(160.0, 34.0));
-                if ui.add(clear).clicked() {
-                    decision = Some(true);
-                }
-                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 34.0))).clicked() {
-                    decision = Some(false);
-                }
-            });
+            decision = form::buttons(ui, tr!("Clear", "Очистить"), Main::Danger, None, |_| {});
         });
         if decision.is_none() {
             if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Enter)) {
@@ -377,6 +348,7 @@ impl App {
         let mut decision = None;
         let modal = egui::Modal::new(egui::Id::new("confirm_unpin_all")).show(ctx, |ui| {
             ui.set_width(380.0);
+            super::settings::round_widgets(ui);
             ui.heading(tr!("Unpin All", "Открепление всех папок"));
             ui.add_space(6.0);
             let n = self.pinned.len();
@@ -385,19 +357,7 @@ impl App {
                 format!("Открепить от панели быстрого доступа все папки ({n}) вместе с их клавишами? Сами папки останутся на месте.")
             ));
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                let text = |s: &str| RichText::new(s).size(16.0);
-                let unpin = egui::Button::new(text(tr!("Unpin", "Открепить")).color(egui::Color32::WHITE))
-                    .fill(super::DANGER)
-                    .min_size(egui::vec2(160.0, 34.0));
-                if ui.add(unpin).clicked() {
-                    decision = Some(true);
-                }
-                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 34.0))).clicked() {
-                    decision = Some(false);
-                }
-            });
+            decision = form::buttons(ui, tr!("Unpin", "Открепить"), Main::Danger, None, |_| {});
         });
         if decision.is_none() {
             if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Enter)) {
@@ -422,6 +382,7 @@ impl App {
         let mut decision = None;
         let modal = egui::Modal::new(egui::Id::new("rename")).show(ctx, |ui| {
             ui.set_width(440.0);
+            super::settings::round_widgets(ui);
             ui.heading(tr!("Rename", "Переименование"));
             ui.add_space(8.0);
             let edit = ui.add(egui::TextEdit::singleline(&mut rename.name).id(id).desired_width(f32::INFINITY));
@@ -443,16 +404,9 @@ impl App {
                 ui.colored_label(egui::Color32::from_rgb(0xff, 0x8a, 0x80), error);
             }
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                let text = |s: &str| RichText::new(s).size(16.0);
-                if ui.add(egui::Button::new(text(tr!("Rename", "Переименовать"))).min_size(egui::vec2(160.0, 34.0))).clicked() {
-                    decision = Some(true);
-                }
-                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 34.0))).clicked() {
-                    decision = Some(false);
-                }
-            });
+            if let Some(d) = form::buttons(ui, tr!("Rename", "Переименовать"), Main::Go, None, |_| {}) {
+                decision = Some(d);
+            }
         });
         if decision.is_none() && modal.should_close() {
             decision = Some(false);
@@ -486,6 +440,7 @@ impl App {
         let mut decision = None;
         let modal = egui::Modal::new(egui::Id::new("new_folder")).show(ctx, |ui| {
             ui.set_width(440.0);
+            super::settings::round_widgets(ui);
             ui.heading(tr!("New Folder", "Новая папка"));
             ui.add_space(4.0);
             ui.label(tr!(format!("In {}", new.parent.display()), format!("В папке {}", new.parent.display())));
@@ -508,21 +463,14 @@ impl App {
                 ui.colored_label(egui::Color32::from_rgb(0xff, 0x8a, 0x80), error);
             }
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                let text = |s: &str| RichText::new(s).size(16.0);
-                let go = match new.transfer {
-                    None => tr!("Create", "Создать"),
-                    Some(false) => tr!("Move", "Переместить"),
-                    Some(true) => tr!("Copy", "Копировать"),
-                };
-                if ui.add(egui::Button::new(text(go)).min_size(egui::vec2(160.0, 34.0))).clicked() {
-                    decision = Some(true);
-                }
-                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 34.0))).clicked() {
-                    decision = Some(false);
-                }
-            });
+            let go = match new.transfer {
+                None => tr!("Create", "Создать"),
+                Some(false) => tr!("Move", "Переместить"),
+                Some(true) => tr!("Copy", "Копировать"),
+            };
+            if let Some(d) = form::buttons(ui, go, Main::Go, None, |_| {}) {
+                decision = Some(d);
+            }
         });
         if decision.is_none() && modal.should_close() {
             decision = Some(false);
@@ -558,6 +506,7 @@ impl App {
         let mut decision = None;
         let modal = egui::Modal::new(egui::Id::new("batch_rename")).show(ctx, |ui| {
             ui.set_width(580.0);
+            super::settings::round_widgets(ui);
             ui.spacing_mut().item_spacing.y = 8.0;
             let n = batch.paths.len();
             ui.heading(match batch.dirs {
@@ -678,22 +627,17 @@ impl App {
                 ui.colored_label(egui::Color32::from_rgb(0xff, 0x8a, 0x80), error);
             }
             ui.add_space(14.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                let text = |s: &str| RichText::new(s).size(16.0);
-                let rename = egui::Button::new(text(tr!("Rename", "Переименовать"))).min_size(egui::vec2(160.0, 34.0));
-                if ui.add_enabled(ready, rename).clicked() {
-                    decision = Some(true);
-                }
-                if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(egui::vec2(100.0, 34.0))).clicked() {
-                    decision = Some(false);
-                }
+            let off = (!ready).then_some("");
+            let pressed = form::buttons(ui, tr!("Rename", "Переименовать"), Main::Go, off, |ui| {
                 if blank {
                     ui.weak(tr!("Type a name or add a number", "Введите имя или добавьте номер"));
                 } else if waiting {
                     ui.weak(tr!("Reading the dates…", "Чтение дат…"));
                 }
             });
+            if let Some(d) = pressed {
+                decision = Some(d);
+            }
         });
         if decision.is_none() && modal.should_close() {
             decision = Some(false);
