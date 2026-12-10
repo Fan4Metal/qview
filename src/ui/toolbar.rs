@@ -4,7 +4,7 @@
 //! folders instead, the gallery button and delete staying where they are.
 //! At the right end, over the panel it opens, the information button, and
 //! the settings' left of it. An image of a file of several (`pages`) adds
-//! its page between chevrons that turn them, so the file is seen to have
+//! chevrons that turn its pages and the page shown, so the file is seen to have
 //! more.
 
 use std::f32::consts::{FRAC_PI_2, PI};
@@ -157,8 +157,8 @@ impl App {
 }
 
 impl App {
-    /// The page shown of a file of several, between the buttons that turn
-    /// them (`.` and `,`).
+    /// The buttons that turn the pages of a file of several (`.` and `,`),
+    /// side by side, and the page shown after them.
     fn page_buttons(&mut self, ui: &mut Ui, page: usize, pages: usize, tiff: bool) {
         let (prev, next, text) = if tiff {
             (
@@ -176,10 +176,11 @@ impl App {
         if icon_button(ui, Icon::PagePrev, &with_key(prev, Cmd::PrevFrame), true, false).clicked() {
             self.clicked.push(Cmd::PrevFrame);
         }
-        ui.label(egui::RichText::new(text).size(12.5).color(ICON));
         if icon_button(ui, Icon::PageNext, &with_key(next, Cmd::NextFrame), true, false).clicked() {
             self.clicked.push(Cmd::NextFrame);
         }
+        ui.add_space(4.0);
+        ui.label(egui::RichText::new(text).size(12.5).color(ICON));
     }
 }
 
