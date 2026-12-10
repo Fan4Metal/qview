@@ -482,6 +482,138 @@ pub fn has_thumbnail(tiff: &[u8]) -> bool {
     next != 0 && ifd_entries(tiff, big, next).is_some_and(|n| n > 0)
 }
 
+/// When the picture was taken (DateTimeOriginal, in the Exif IFD).
+pub const DATE_TAKEN: u16 = 0x9003;
+/// When it was digitised (DateTimeDigitized, in the Exif IFD).
+pub const DATE_DIGITIZED: u16 = 0x9004;
+/// When the file was last changed (DateTime, in IFD0).
+pub const DATE_CHANGED: u16 = 0x0132;
+/// The XMP packet a TIFF file keeps in IFD0.
+const XMP: u16 = 0x02bc;
+const ASCII: u16 = 2;
+/// "YYYY:MM:DD HH:MM:SS" and its NUL.
+const DATE_LEN: usize = 20;
+
+/// The dates of `tiff`: the tag and where its 19 characters are, for each
+/// of DateTime, DateTimeOriginal and DateTimeDigitized in the chain of
+/// IFDs (IFD0, the thumbnail's, a TIFF file's other pages) and their Exif
+/// IFDs, those that hold a date at all (not blanks or zeros).
+pub fn date_fields(tiff: &[u8]) -> Vec<(u16, usize)> {
+    let mut found = Vec::new();
+    let Some(big) = big_endian(tiff) else { return found };
+    let mut seen = Vec::new();
+    let add = |ifd: usize, tags: &[u16], found: &mut Vec<(u16, usize)>| {
+        for &tag in tags {
+            let Some(e) = entry(tiff, big, ifd, tag) else { continue };
+            if u16_at(tiff, big, e + 2) != Some(ASCII) || u32_at(tiff, big, e + 4).is_none_or(|n| (n as usize) < DATE_LEN - 1) {
+                continue;
+            }
+            let Some(at) = u32_at(tiff, big, e + 8).map(|a| a as usize) else { continue };
+            if tiff.get(at..at + DATE_LEN - 1).is_some_and(|t| crate::dates::parse_exif(t).is_some()) {
+                found.push((tag, at));
+            }
+        }
+    };
+    let mut ifd = u32_at(tiff, big, 4).unwrap_or(0) as usize;
+    while ifd != 0 && seen.len() < 16 && !seen.contains(&ifd) {
+        seen.push(ifd);
+        let Some(count) = ifd_entries(tiff, big, ifd) else { break };
+        add(ifd, &[DATE_CHANGED], &mut found);
+        if let Some(sub) = entry(tiff, big, ifd, EXIF_IFD).and_then(|e| u32_at(tiff, big, e + 8)).map(|s| s as usize)
+            && !seen.contains(&sub)
+            && ifd_entries(tiff, big, sub).is_some()
+        {
+            seen.push(sub);
+            add(sub, &[DATE_TAKEN, DATE_DIGITIZED], &mut found);
+        }
+        ifd = u32_at(tiff, big, ifd + 2 + 12 * count).unwrap_or(0) as usize;
+    }
+    found
+}
+
+/// Where IFD0 of `tiff` (a TIFF file) keeps its XMP packet.
+pub fn xmp_range(tiff: &[u8]) -> Option<std::ops::Range<usize>> {
+    let big = big_endian(tiff)?;
+    let ifd = u32_at(tiff, big, 4)? as usize;
+    let e = entry(tiff, big, ifd, XMP)?;
+    let (at, len) = outside(tiff, big, e)?;
+    Some(at..at + len)
+}
+
+/// TIFF data with nothing in it: an empty IFD0.
+pub fn empty() -> Vec<u8> {
+    b"II\x2a\x00\x08\x00\x00\x00\x00\x00\x00\x00\x00\x00".to_vec()
+}
+
+/// `tiff` given a DateTimeOriginal of `date` ("YYYY:MM:DD HH:MM:SS"): the
+/// Exif IFD copied to the end with the entry added, or made there and
+/// IFD0 copied with the pointer to it added; the old data stays where it
+/// was, so every offset in it stays valid. None if `tiff` is not readable
+/// or has one already.
+pub fn with_date_taken(tiff: &[u8], date: &[u8; DATE_LEN - 1]) -> Option<Vec<u8>> {
+    let big = big_endian(tiff)?;
+    let ifd0 = u32_at(tiff, big, 4)? as usize;
+    ifd_entries(tiff, big, ifd0)?;
+    let mut out = tiff.to_vec();
+    if out.len() % 2 == 1 {
+        out.push(0);
+    }
+    let value = u32::try_from(out.len()).ok()?;
+    out.extend(date);
+    out.push(0);
+    let date_entry = new_entry(big, DATE_TAKEN, ASCII, DATE_LEN as u32, value);
+    match entry(tiff, big, ifd0, EXIF_IFD) {
+        Some(e) => {
+            let sub = u32_at(tiff, big, e + 8)? as usize;
+            if entry(tiff, big, sub, DATE_TAKEN).is_some() {
+                return None;
+            }
+            let moved = copy_ifd_with(&mut out, tiff, big, sub, date_entry)?;
+            out[e + 8..e + 12].copy_from_slice(&u32_bytes(big, moved));
+        }
+        None => {
+            let sub = u32::try_from(out.len()).ok()?;
+            out.extend(u16_bytes(big, 1));
+            out.extend(date_entry);
+            out.extend([0; 4]);
+            let pointer = new_entry(big, EXIF_IFD, LONG, 1, sub);
+            let moved = copy_ifd_with(&mut out, tiff, big, ifd0, pointer)?;
+            out[4..8].copy_from_slice(&u32_bytes(big, moved));
+        }
+    }
+    Some(out)
+}
+
+/// A 12-byte IFD entry.
+fn new_entry(big: bool, tag: u16, kind: u16, count: u32, field: u32) -> [u8; 12] {
+    let mut e = [0u8; 12];
+    e[..2].copy_from_slice(&u16_bytes(big, tag));
+    e[2..4].copy_from_slice(&u16_bytes(big, kind));
+    e[4..8].copy_from_slice(&u32_bytes(big, count));
+    e[8..].copy_from_slice(&u32_bytes(big, field));
+    e
+}
+
+/// Append to `out` a copy of the IFD at `ifd` in `tiff` with `added` among
+/// its entries, in the order of their tags; its offset.
+fn copy_ifd_with(out: &mut Vec<u8>, tiff: &[u8], big: bool, ifd: usize, added: [u8; 12]) -> Option<u32> {
+    let count = ifd_entries(tiff, big, ifd)?;
+    let mut entries: Vec<[u8; 12]> =
+        (0..count).map(|k| tiff[ifd + 2 + 12 * k..ifd + 14 + 12 * k].try_into().expect("12 bytes")).collect();
+    let tag = u16_at(&added, big, 0)?;
+    let at = entries.iter().position(|e| u16_at(e, big, 0).is_some_and(|t| t > tag)).unwrap_or(count);
+    entries.insert(at, added);
+    let next = u32_at(tiff, big, ifd + 2 + 12 * count)?;
+    if out.len() % 2 == 1 {
+        out.push(0);
+    }
+    let moved = u32::try_from(out.len()).ok()?;
+    out.extend(u16_bytes(big, entries.len() as u16));
+    out.extend(entries.iter().flatten());
+    out.extend(u32_bytes(big, next));
+    Some(moved)
+}
+
 #[cfg(test)]
 pub mod tests {
     use super::*;

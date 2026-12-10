@@ -108,6 +108,8 @@ pub enum Cmd {
     SaveWithOptions,
     /// Remove Metadata's dialog (File menu, the context menus).
     RemoveMetadata,
+    /// Change Date Taken's dialog (File menu, the context menus).
+    ChangeDates,
     /// Save the images listed, or those chosen in the gallery, as one PDF
     /// (Ctrl+Shift+P).
     SavePdf,

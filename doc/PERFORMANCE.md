@@ -398,6 +398,9 @@ Save With Options shrinks the image on the saving thread after it is turned, cro
 - Fast enough for one image saved on a thread: no box pre-shrinking or another crate.
 - The exe grew by ~66 KB (15 643 648 to 15 711 232 bytes), mostly the `image` crate's resampling.
 
+## Changing dates
+
+Change Date Taken writes each date over in place, so the work is reading and writing the file (`dates::changed`, `dates_file` with `QVIEW_BENCH_FILE`): an 8 MB Sony JPEG, its four EXIF dates (with the thumbnail IFD's) and an appended preview without dates found and moved in 3.6 ms, the file's length unchanged. The dialog reads only the date taken (`info::taken_and_rating`), not whole files. The exe grew by ~133 KB (18 800 128 to 18 936 320 bytes).
 ## Measuring
 
 | What | How |

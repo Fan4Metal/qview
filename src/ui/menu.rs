@@ -87,6 +87,7 @@ impl App {
         }
         self.convert_menu(ui);
         self.remove_metadata_item(ui);
+        self.change_dates_item(ui);
         self.pdf_item(ui, false);
         // The file waits while its image is cropped or marked.
         let file = e.file && !self.editing_image();
@@ -644,6 +645,20 @@ impl App {
         self.item_explained(ui, text, Cmd::RemoveMetadata, self.can_convert(), tip);
     }
 
+    /// Change Date Taken's dialog for the current image, or those chosen in
+    /// the gallery: a camera whose clock was wrong, the files' own dates.
+    pub(super) fn change_dates_item(&mut self, ui: &mut Ui) {
+        let tip = tr!(
+            "Set when it was taken or move the dates of a series by an amount (a camera's clock was wrong); set the files' dates created and modified to the date taken",
+            "Задать дату съёмки или сдвинуть даты серии на нужное время (неверные часы камеры); выставить даты создания и изменения файлов по дате съёмки"
+        );
+        let text = match self.several() {
+            Some(n) => tr!(format!("Change Date Taken of {n} Files…"), format!("Изменить дату съёмки файлов ({n})…")),
+            None => tr!("Change Date Taken…", "Изменить дату съёмки…").into(),
+        };
+        self.item_explained(ui, text, Cmd::ChangeDates, self.can_convert(), tip);
+    }
+
     /// Save With Options in the gallery, for the images chosen or the
     /// current one: shrunk, converted, without metadata, into a folder.
     pub(super) fn batch_save_item(&mut self, ui: &mut Ui) {
@@ -831,6 +846,7 @@ impl App {
             }
             self.convert_menu(ui);
             self.remove_metadata_item(ui);
+            self.change_dates_item(ui);
             self.pdf_item(ui, true);
             self.print_item(ui, enabled);
             self.wallpaper_item(ui, enabled);

@@ -578,6 +578,21 @@ fn mpf_images(jpeg: &[u8], tiff: usize, end: usize) -> Option<Vec<(usize, usize)
     Some(images)
 }
 
+/// The images a phone appends after the JPEG `jpeg` that MPF lists (an HDR
+/// gain map, a depth map): their offsets and lengths.
+pub(crate) fn appended_images(jpeg: &[u8]) -> Vec<(usize, usize)> {
+    let Some(segments) = crate::edit::jpeg_segments(jpeg) else { return Vec::new() };
+    let data = segments.last().map_or(2, |s| s.3);
+    let Some(end) = crate::edit::jpeg_end(jpeg, data) else { return Vec::new() };
+    let mpf = segments.iter().find(|&&(code, _, p, e)| part(code, &jpeg[p..e]) == Part::Mpf);
+    mpf.and_then(|s| mpf_images(jpeg, s.2 + MPF.len(), end)).unwrap_or_default()
+}
+
+/// Whether the JPEG segment `code` with `payload` is MPF's.
+pub(crate) fn is_mpf(code: u8, payload: &[u8]) -> bool {
+    part(code, payload) == Part::Mpf
+}
+
 /// An appended JPEG `img` without the metadata of `remove`, as long as it
 /// was: EXIF cleaned in place, XMP properties blanked, other segments of
 /// those kinds blanked whole. One that cannot be read is zeroed.

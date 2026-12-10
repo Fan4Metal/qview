@@ -10,6 +10,7 @@ mod assoc;
 mod clipboard;
 mod colour;
 mod crop;
+mod dates;
 mod detail;
 mod duplicates;
 mod edit;

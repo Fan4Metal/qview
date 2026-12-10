@@ -4,6 +4,7 @@
 pub mod annotate;
 mod assoc;
 pub mod crop;
+pub mod dates;
 mod dialogs;
 pub mod gallery;
 pub mod icons;

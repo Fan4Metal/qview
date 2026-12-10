@@ -224,6 +224,9 @@ pub enum Undo {
     Save(Vec<(PathBuf, Option<edit::Before>)>),
     /// Files rated (Ctrl+0 to Ctrl+5): each one's rating before, in stars.
     Rating(Vec<(PathBuf, u8)>),
+    /// Dates changed (Change Date Taken): each file's contents, if they
+    /// changed, and its own dates before.
+    Dates(Vec<crate::dates::Before>),
 }
 
 /// A file rated: the stars asked for, and the rating it had or why not.
@@ -235,6 +238,18 @@ struct Rating {
     /// Ctrl+Z giving the old ratings back: no step to undo, a notice of
     /// its own.
     undo: bool,
+}
+
+/// A file whose dates were changed, how it was before, and its date taken
+/// now; or why not.
+type Dated = (PathBuf, Result<(crate::dates::Before, Option<crate::info::DateTime>), String>);
+
+/// Dates being changed on a thread (Change Date Taken), one file after
+/// another.
+struct Dating {
+    total: usize,
+    rx: mpsc::Receiver<Dated>,
+    done: Vec<Dated>,
 }
 
 /// Files to open in an editor once the user agrees (more than
@@ -554,6 +569,13 @@ pub struct App {
     copying: Option<Copying>,
     /// Ratings being written (Ctrl+0 to Ctrl+5).
     rating: Option<Rating>,
+    /// Change Date Taken's dialog, while it is open.
+    pub change_dates: Option<crate::ui::dates::ChangeDates>,
+    /// Its choices of the files' own dates (created, modified), kept for
+    /// the session.
+    pub file_dates: [bool; 2],
+    /// Dates being changed on a thread (see dates::apply).
+    dating: Option<Dating>,
     /// Files being moved to a folder on another drive by the shell.
     moving: Option<Moving>,
     /// The listing as it came, before the gallery's filter: `files` is what
@@ -772,6 +794,7 @@ fn changes_files(cmd: Cmd) -> bool {
             | Cmd::Rename
             | Cmd::ConvertTo(_)
             | Cmd::RemoveMetadata
+            | Cmd::ChangeDates
             | Cmd::Edit
             | Cmd::EditWith(_)
             | Cmd::EditWithOther
@@ -798,6 +821,7 @@ fn acts_on_files(cmd: Cmd) -> bool {
             | Cmd::CopyImage
             | Cmd::ConvertTo(_)
             | Cmd::RemoveMetadata
+            | Cmd::ChangeDates
             | Cmd::SaveWithOptions
             | Cmd::Edit
             | Cmd::EditWith(_)
@@ -1149,6 +1173,9 @@ impl App {
             pinned_gone: None,
             copying: None,
             rating: None,
+            change_dates: None,
+            file_dates: [false; 2],
+            dating: None,
             moving: None,
             listed: Vec::new(),
             name_filter: String::new(),
@@ -1926,6 +1953,7 @@ impl App {
             || self.confirm_edit.is_some()
             || self.save_options.is_some()
             || self.remove_metadata.is_some()
+            || self.change_dates.is_some()
             || self.batch_save.is_some()
             || self.dialog.is_some()
             || self.confirm_clear_favorites
@@ -1977,6 +2005,7 @@ impl App {
         self.undo.push(undo);
         let bytes = |u: &Undo| match u {
             Undo::Save(files) => files.iter().filter_map(|(_, b)| b.as_ref()).map(|b| b.bytes.len()).sum(),
+            Undo::Dates(files) => files.iter().filter_map(|b| b.bytes.as_ref()).map(Vec::len).sum(),
             Undo::Rename(_) | Undo::Move { .. } | Undo::Copy { .. } | Undo::Rating(_) => 0,
         };
         while self.undo.len() > UNDO_STEPS
@@ -1990,7 +2019,7 @@ impl App {
     /// name or place back, the copies deleted, the old contents (a file
     /// made by saving is deleted), or the old ratings.
     fn undo(&mut self, ctx: &egui::Context) {
-        if self.saving.is_some() || self.rating.is_some() {
+        if self.saving.is_some() || self.rating.is_some() || self.dating.is_some() {
             self.notice(tr!("Saving…".into(), "Сохранение…".into()));
             return;
         }
@@ -2001,6 +2030,7 @@ impl App {
         match self.undo.pop() {
             None => {}
             Some(Undo::Rating(files)) => self.write_ratings(ctx, files, true),
+            Some(Undo::Dates(files)) => self.restore_dates(ctx, &files),
             Some(Undo::Move { pairs, created }) => {
                 let back: Vec<(PathBuf, PathBuf)> = pairs.iter().map(|(old, new)| (new.clone(), old.clone())).collect();
                 self.move_pairs(ctx, back, false, None);
@@ -2087,6 +2117,7 @@ impl App {
             Some(Undo::Move { .. }) => tr!("Undo Move", "Отменить перемещение"),
             Some(Undo::Copy { .. }) => tr!("Undo Copy", "Отменить копирование"),
             Some(Undo::Rating(_)) => tr!("Undo Rating", "Отменить оценку"),
+            Some(Undo::Dates(_)) => tr!("Undo Date Change", "Отменить изменение дат"),
             _ => tr!("Undo Rename", "Отменить переименование"),
         }
     }
@@ -3465,6 +3496,7 @@ impl App {
             Cmd::SaveAs => self.save(ctx, frame, true),
             Cmd::SaveWithOptions => self.ask_save_options(),
             Cmd::RemoveMetadata => self.ask_remove_metadata(ctx),
+            Cmd::ChangeDates => self.ask_change_dates(ctx),
             Cmd::ConvertTo(format) => self.convert(ctx, format),
             Cmd::SavePdf => self.save_pdf(ctx, frame, false),
             Cmd::SavePdfOfTargets => self.save_pdf(ctx, frame, true),
@@ -3877,7 +3909,7 @@ impl App {
         if jobs.is_empty() {
             return;
         }
-        if self.rating.is_some() || self.saving.is_some() {
+        if self.rating.is_some() || self.saving.is_some() || self.dating.is_some() {
             self.notice(tr!("Still writing…".into(), "Запись ещё идёт…".into()));
             return;
         }
@@ -5110,6 +5142,137 @@ impl App {
         }
     }
 
+    /// Open Change Date Taken's dialog for the current image, or those
+    /// chosen in the gallery.
+    fn ask_change_dates(&mut self, ctx: &egui::Context) {
+        if !self.can_convert() || self.still_saving() || self.dating.is_some() {
+            return;
+        }
+        let targets: Vec<PathBuf> = self.targets().into_iter().filter(|p| p.is_file()).collect();
+        if !targets.is_empty() {
+            self.change_dates = Some(crate::ui::dates::ChangeDates::new(ctx, targets, self.file_dates));
+        }
+    }
+
+    /// Change the files' dates as `jobs` say (see `dates::apply`), one
+    /// after another on a thread; `poll_dates` takes the outcomes.
+    pub(crate) fn change_dates_of(&mut self, ctx: &egui::Context, jobs: Vec<(PathBuf, crate::dates::Change)>) {
+        if jobs.is_empty() || self.still_saving() || self.dating.is_some() {
+            return;
+        }
+        // The watcher would take the writes for another program's.
+        self.changed_here(jobs.iter().map(|(p, _)| p.clone()));
+        let total = jobs.len();
+        let (tx, rx) = mpsc::channel();
+        let ctx = ctx.clone();
+        let spawned = std::thread::Builder::new().name("dates".into()).spawn(move || {
+            // Windows' codecs may read a header for the date taken.
+            let _com = win::com_init();
+            for (path, change) in jobs {
+                let result = crate::dates::apply(&path, change);
+                if tx.send((path, result)).is_err() {
+                    return;
+                }
+                ctx.request_repaint();
+            }
+        });
+        if spawned.is_ok() {
+            if total > 1 {
+                self.notice(dates_progress(0, total));
+            }
+            self.dating = Some(Dating { total, rx, done: Vec::new() });
+        }
+    }
+
+    /// The dates changed: counted as they come, then what was read of the
+    /// files read again, one Ctrl+Z for them all, and a notice.
+    fn poll_dates(&mut self, ctx: &egui::Context) {
+        let Some(dating) = &mut self.dating else { return };
+        let before = dating.done.len();
+        let ended = loop {
+            match dating.rx.try_recv() {
+                Ok(d) => dating.done.push(d),
+                Err(mpsc::TryRecvError::Empty) => break false,
+                Err(mpsc::TryRecvError::Disconnected) => break true,
+            }
+        };
+        let (done, total) = (dating.done.len(), dating.total);
+        if done < total && !ended {
+            if done > before && total > 1 {
+                self.notice(dates_progress(done, total));
+            }
+            return;
+        }
+        let Dating { done, total, .. } = self.dating.take().expect("checked above");
+        let (mut befores, mut failed) = (Vec::new(), Vec::new());
+        for (path, result) in done {
+            match result {
+                Ok((before, _)) => befores.push(before),
+                Err(e) => failed.push(format!("{}: {e}", file_name(&path))),
+            }
+        }
+        let paths: Vec<PathBuf> = befores.iter().map(|b| b.path.clone()).collect();
+        self.dates_written(ctx, &paths);
+        let n = paths.len();
+        let text = match (failed.first(), n) {
+            (None, 1) => {
+                let name = file_name(&paths[0]);
+                tr!(format!("Dates changed: {name}"), format!("Даты изменены: {name}"))
+            }
+            (None, _) => tr!(format!("Dates changed: {n} files"), format!("Даты изменены, файлов: {n}")),
+            (Some(e), 0) if total == 1 => tr!(format!("Cannot change the dates of {e}"), format!("Не удалось изменить даты {e}")),
+            (Some(e), _) => tr!(format!("Dates changed in {n} of {total}; {e}"), format!("Даты изменены в {n} из {total}; {e}")),
+        };
+        if !befores.is_empty() {
+            self.push_undo(Undo::Dates(befores));
+        }
+        self.notice(text);
+    }
+
+    /// Ctrl+Z after Change Date Taken: the files' contents and dates back.
+    fn restore_dates(&mut self, ctx: &egui::Context, files: &[crate::dates::Before]) {
+        let (mut restored, mut error) = (Vec::new(), None);
+        for before in files {
+            match crate::dates::restore(before) {
+                Ok(()) => restored.push(before.path.clone()),
+                Err(e) => {
+                    error.get_or_insert(format!("{}: {e}", file_name(&before.path)));
+                }
+            }
+        }
+        self.dates_written(ctx, &restored);
+        self.notice(match error {
+            None => tr!("Date change undone".into(), "Изменение дат отменено".into()),
+            Some(e) => tr!(format!("Cannot undo the date change of {e}"), format!("Не удалось отменить изменение дат {e}")),
+        });
+    }
+
+    /// The dates of `paths` changed, their pixels not: what was read of
+    /// their metadata is read again, and a folder they are in listed again
+    /// (sorted by date, its order may change).
+    fn dates_written(&mut self, ctx: &egui::Context, paths: &[PathBuf]) {
+        if paths.is_empty() {
+            return;
+        }
+        self.changed_here(paths.iter().cloned());
+        folder::forget_taken(paths);
+        for path in paths {
+            self.props.remove(path);
+        }
+        if self.info.as_ref().is_some_and(|i| paths.contains(&i.path)) {
+            self.info = None;
+        }
+        let shown_here = |path: &PathBuf| {
+            let in_dir = path.parent().zip(self.dir.as_deref()).is_some_and(|(p, d)| folder::same_path(p, d));
+            in_dir || folder::position(&self.files, path).is_some()
+        };
+        if paths.iter().any(shown_here) {
+            self.list_again(ctx);
+        } else {
+            self.want_props();
+        }
+    }
+
     /// Save With Options can be opened in the gallery: unlike Convert To,
     /// in an archive too (the copies go beside it).
     pub fn can_batch_save(&self) -> bool {
@@ -5994,7 +6157,6 @@ fn texel_scale(scale: f32, width: u32, texture_width: u32) -> f32 {
     scale * width as f32 / texture_width.max(1) as f32
 }
 
-/// The file name of `path` for display.
 /// The notice of `done` of `total` saved so far.
 fn batch_progress(batch: Batch, done: usize, total: usize) -> String {
     match batch {
@@ -6004,6 +6166,12 @@ fn batch_progress(batch: Batch, done: usize, total: usize) -> String {
     }
 }
 
+/// The notice of `done` of `total` files whose dates are changed so far.
+fn dates_progress(done: usize, total: usize) -> String {
+    tr!(format!("Changing dates: {done} of {total}…"), format!("Изменение дат: {done} из {total}…"))
+}
+
+/// The file name of `path` for display.
 pub fn file_name(path: &Path) -> String {
     path.file_name().unwrap_or(path.as_os_str()).to_string_lossy().into_owned()
 }
@@ -6068,6 +6236,7 @@ impl eframe::App for App {
         self.poll_copy(&ctx);
         self.poll_move(&ctx);
         self.poll_rating();
+        self.poll_dates(&ctx);
         self.poll_clipboard(&ctx);
         self.poll_handed();
         self.poll_save(&ctx);
