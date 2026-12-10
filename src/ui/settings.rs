@@ -24,13 +24,13 @@ const RADIUS: u8 = 10;
 /// The width of a list or a slider at a row's right.
 const CHOICE_WIDTH: f32 = 230.0;
 /// The width of a switch's column.
-const SWITCH_WIDTH: f32 = 50.0;
+pub(super) const SWITCH_WIDTH: f32 = 50.0;
 
 /// The category column's ground, darker than the window's
 /// (`visuals.window_fill`).
 const SIDEBAR_BG: Color32 = Color32::from_rgb(0x24, 0x24, 0x24);
 /// A card's ground, lighter than the window's.
-const CARD_BG: Color32 = Color32::from_rgb(0x35, 0x35, 0x35);
+pub(super) const CARD_BG: Color32 = Color32::from_rgb(0x35, 0x35, 0x35);
 /// Lines between the rows of a card.
 const LINE: Color32 = Color32::from_rgb(0x42, 0x42, 0x42);
 /// A switch's track while off.
@@ -964,7 +964,7 @@ fn modal_size(ctx: &egui::Context, wanted: egui::Vec2, margin: f32) -> egui::Vec
 }
 
 /// Rounder buttons in the window.
-fn round_widgets(ui: &mut Ui) {
+pub(super) fn round_widgets(ui: &mut Ui) {
     let w = &mut ui.style_mut().visuals.widgets;
     for v in [&mut w.noninteractive, &mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
         v.corner_radius = CornerRadius::same(5);
