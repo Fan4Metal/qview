@@ -3039,6 +3039,15 @@ impl App {
             .then(|| (path.clone(), picture.meta.page, picture.meta.pages))
     }
 
+    /// What the toolbar shows of `paged`: the page from 1 (the one asked
+    /// for while it is decoded, so a click shows at once), how many, and
+    /// whether they are a TIFF's pages rather than images of a file.
+    pub fn page_state(&self) -> Option<(usize, usize, bool)> {
+        let (path, shown, pages) = self.paged()?;
+        let page = self.pager.as_ref().filter(|p| p.path == path && p.busy()).map_or(shown, |p| p.wanted) + 1;
+        let tiff = self.shown.as_ref().is_some_and(|(_, p)| p.meta.format == "TIFF");
+        Some((page, pages, tiff))
+    }
     /// Show the next page of the image on screen, or the previous one (the
     /// last before the first): decoded on a thread (`pages::Pager`), it
     /// takes the place of the page shown when it is ready. Pressed again

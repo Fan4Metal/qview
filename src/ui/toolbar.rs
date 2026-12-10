@@ -3,7 +3,9 @@
 //! and need no icon font. In the gallery: back, forward and up through the
 //! folders instead, the gallery button and delete staying where they are.
 //! At the right end, over the panel it opens, the information button, and
-//! the settings' left of it.
+//! the settings' left of it. An image of a file of several (`pages`) adds
+//! its page between chevrons that turn them, so the file is seen to have
+//! more.
 
 use std::f32::consts::{FRAC_PI_2, PI};
 
@@ -25,6 +27,9 @@ enum Icon {
     Gallery,
     Prev,
     Next,
+    /// The previous and the next page of a file of several: chevrons.
+    PagePrev,
+    PageNext,
     /// The folder above, in the gallery.
     Up,
     /// Mark as a favourite; filled when it is one.
@@ -125,6 +130,10 @@ impl App {
                             }
                         }
                     }
+                    if !gallery && let Some((page, pages, tiff)) = self.page_state() {
+                        divider(ui);
+                        self.page_buttons(ui, page, pages, tiff);
+                    }
                     // At the right end, over the panel: the information,
                     // the settings left of it, and a newer release found by
                     // the update check left of them.
@@ -144,6 +153,33 @@ impl App {
                     });
                 });
             });
+    }
+}
+
+impl App {
+    /// The page shown of a file of several, between the buttons that turn
+    /// them (`.` and `,`).
+    fn page_buttons(&mut self, ui: &mut Ui, page: usize, pages: usize, tiff: bool) {
+        let (prev, next, text) = if tiff {
+            (
+                tr!("Previous Page", "Предыдущая страница"),
+                tr!("Next Page", "Следующая страница"),
+                tr!(format!("Page {page} of {pages}"), format!("Страница {page} из {pages}")),
+            )
+        } else {
+            (
+                tr!("Previous in the File", "Предыдущее в файле"),
+                tr!("Next in the File", "Следующее в файле"),
+                tr!(format!("Image {page} of {pages}"), format!("Изображение {page} из {pages}")),
+            )
+        };
+        if icon_button(ui, Icon::PagePrev, &with_key(prev, Cmd::PrevFrame), true, false).clicked() {
+            self.clicked.push(Cmd::PrevFrame);
+        }
+        ui.label(egui::RichText::new(text).size(12.5).color(ICON));
+        if icon_button(ui, Icon::PageNext, &with_key(next, Cmd::NextFrame), true, false).clicked() {
+            self.clicked.push(Cmd::NextFrame);
+        }
     }
 }
 
@@ -254,6 +290,13 @@ fn paint_icon(painter: &Painter, icon: Icon, c: Pos2, color: Color32, fill: Colo
                 mirror(&mut head, c.x);
             }
             painter.add(Shape::line(shaft, stroke));
+            painter.add(Shape::line(head, stroke));
+        }
+        Icon::PagePrev | Icon::PageNext => {
+            let mut head = vec![pos2(c.x - 2.5, c.y - 6.0), pos2(c.x + 3.5, c.y), pos2(c.x - 2.5, c.y + 6.0)];
+            if let Icon::PagePrev = icon {
+                mirror(&mut head, c.x);
+            }
             painter.add(Shape::line(head, stroke));
         }
         Icon::Star(on) => crate::ui::paint_star(painter, c, 8.5, on.then_some(crate::ui::STAR), if on { crate::ui::STAR } else { color }),
