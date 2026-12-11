@@ -40,7 +40,7 @@ BIN = HEIF / "bin"
 TOOLS = HEIF / "tools"
 
 LIBDE265 = ("libde265", "https://github.com/strukturag/libde265", "v1.1.3")
-DAV1D = ("dav1d", "https://code.videolan.org/videolan/dav1d.git", "1.5.4")
+DAV1D = ("dav1d", "https://code.videolan.org/videolan/dav1d.git", "1.5.5")
 LIBHEIF = ("libheif", "https://github.com/strukturag/libheif", "v1.23.5")
 
 # NASM for dav1d's assembly: without it dav1d decodes several times slower.
@@ -137,6 +137,12 @@ def run(*args: str | Path, env: dict[str, str] | None = None) -> None:
     subprocess.run([str(a) for a in args], check=True, env=env)
 
 
+def writable_again(func, path, _exc) -> None:
+    """Git keeps its object files read-only, which Windows will not delete: clear the flag and try again."""
+    os.chmod(path, 0o666)
+    func(path)
+
+
 def fetch(name: str, url: str, tag: str) -> Path:
     path = SRC / name
     if path.exists():
@@ -145,7 +151,7 @@ def fetch(name: str, url: str, tag: str) -> Path:
         ).stdout.strip()
         if current == tag:
             return path
-        shutil.rmtree(path)
+        shutil.rmtree(path, onexc=writable_again)
     run("git", "-c", "advice.detachedHead=false", "clone", "--depth", "1", "--branch", tag, url, path)
     return path
 
@@ -163,9 +169,11 @@ def built(name: str, tag: str, options: list[str]) -> bool:
     return False
 
 
-def build(lib: tuple[str, str, str], options: list[str]) -> None:
+def build(lib: tuple[str, str, str], options: list[str], linked: tuple[tuple[str, str, str], ...] = ()) -> None:
+    """`linked`: the libraries built into this one, whose tags go into its stamp, so that a new one links it again."""
     name, url, tag = lib
-    if built(name, tag, options):
+    stamped = options + [f"{other} {other_tag}" for other, _, other_tag in linked]
+    if built(name, tag, stamped):
         return
     source = fetch(name, url, tag)
     out = BUILD / name
@@ -175,7 +183,7 @@ def build(lib: tuple[str, str, str], options: list[str]) -> None:
     run(tool, "-S", source, "-B", out, "-A", "x64", *COMMON, *options)
     run(tool, "--build", out, "--config", "Release", "--parallel")
     run(tool, "--install", out, "--config", "Release")
-    (PREFIX / f"{name}.tag").write_text(stamp_text(tag, options))
+    (PREFIX / f"{name}.tag").write_text(stamp_text(tag, stamped))
 
 
 def nasm() -> Path:
@@ -234,7 +242,7 @@ def ensure() -> Path:
     PREFIX.mkdir(parents=True, exist_ok=True)
     build(LIBDE265, LIBDE265_OPTIONS)
     build_dav1d()
-    build(LIBHEIF, LIBHEIF_OPTIONS)
+    build(LIBHEIF, LIBHEIF_OPTIONS, linked=(LIBDE265, DAV1D))
     BIN.mkdir(parents=True, exist_ok=True)
     for dll in FILES:
         shutil.copy2(PREFIX / "bin" / dll, BIN / dll)
