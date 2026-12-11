@@ -2361,7 +2361,7 @@ dependencies = [
 
 [[package]]
 name = "qview"
-version = "0.10.0-dev"
+version = "0.10.0"
 dependencies = [
  "clipboard-win",
  "eframe",
