@@ -29,6 +29,29 @@ pub fn wide(s: impl AsRef<OsStr>) -> Vec<u16> {
     s.as_ref().encode_wide().chain(std::iter::once(0)).collect()
 }
 
+/// A font of Windows (`msyh.ttc`) mapped into memory read-only for the
+/// rest of the run: only the pages of what is read are loaded, so a 19 MB
+/// font costs the tables and glyphs drawn, not its size. `None` when the
+/// file is missing.
+pub fn windows_font(name: &str) -> Option<&'static [u8]> {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Memory::{CreateFileMappingW, FILE_MAP_READ, MapViewOfFile, PAGE_READONLY};
+    let dir = std::env::var_os("WINDIR").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
+    let file = std::fs::File::open(dir.join("Fonts").join(name)).ok()?;
+    let len = usize::try_from(file.metadata().ok()?.len()).ok().filter(|&l| l > 0)?;
+    unsafe {
+        let mapping = CreateFileMappingW(file.as_raw_handle(), std::ptr::null(), PAGE_READONLY, 0, 0, std::ptr::null());
+        if mapping.is_null() {
+            return None;
+        }
+        // The view keeps the mapping, and it the file, open.
+        let view = MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, 0);
+        CloseHandle(mapping);
+        (!view.Value.is_null()).then(|| std::slice::from_raw_parts(view.Value as *const u8, len))
+    }
+}
+
 /// The language Windows shows its interface in, a LANGID (`0x0419`
 /// Russian, `0x0804` Chinese of the PRC), as `i18n::system_lang` reads it.
 pub fn ui_language() -> u16 {

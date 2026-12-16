@@ -98,6 +98,11 @@ pub fn paint_star(painter: &egui::Painter, c: egui::Pos2, r: f32, fill: Option<C
     painter.add(egui::Shape::closed_line(points, egui::Stroke::new(1.3, outline)));
 }
 
+/// The fonts of Windows 10 and 11 for the CJK scripts, by name, file and
+/// face: Microsoft YaHei UI (Chinese, also kana) and Malgun Gothic (Hangul,
+/// which YaHei lacks).
+const CJK_FONTS: [(&str, &str, u32); 2] = [("Microsoft YaHei UI", "msyh.ttc", 1), ("Malgun Gothic", "malgun.ttf", 0)];
+
 /// The dark style of the whole window, in the theme in use.
 pub fn style(ctx: &egui::Context) {
     // The proportional font and its emoji fallbacks have no arrows (← → ↑
@@ -107,6 +112,23 @@ pub fn style(ctx: &egui::Context) {
         && let Some(proportional) = fonts.families.get_mut(&egui::FontFamily::Proportional)
     {
         proportional.push(mono);
+    }
+    // egui's fonts have no Chinese, Japanese or Korean: Windows' are added
+    // after them, for the Chinese interface and for names of files and
+    // folders in these scripts. Mapped, not read (`win::windows_font`).
+    for (name, file, index) in CJK_FONTS {
+        let started = std::time::Instant::now();
+        let Some(bytes) = crate::win::windows_font(file) else {
+            log::debug!("font {file} not found");
+            continue;
+        };
+        let mut data = egui::FontData::from_static(bytes);
+        data.index = index;
+        fonts.font_data.insert(name.into(), std::sync::Arc::new(data));
+        for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+            fonts.families.entry(family).or_default().push(name.into());
+        }
+        log::debug!("font {file} mapped in {:.2} ms", started.elapsed().as_secs_f64() * 1000.0);
     }
     ctx.set_fonts(fonts);
     ctx.set_theme(egui::Theme::Dark);
