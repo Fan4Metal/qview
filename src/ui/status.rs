@@ -18,7 +18,7 @@ impl App {
             && let Some(dir) = self.focused_folder()
         {
             let name = crate::app::file_name(&dir);
-            fields.push(tr!(format!("Folder: {name}, Enter opens it"), format!("Папка: {name}, Enter — открыть")));
+            fields.push(tr!("Folder: {name}, Enter opens it"));
             return fields;
         }
         fields.push(match self.index {
@@ -29,43 +29,43 @@ impl App {
         if !self.name_filter.trim().is_empty() {
             let (n, all) = (self.files.len(), self.listed_count());
             let f = self.name_filter.trim();
-            fields.push(tr!(format!("Filter \"{f}\": {n} of {all}"), format!("Фильтр «{f}»: {n} из {all}")));
+            fields.push(tr!("Filter \"{f}\": {n} of {all}"));
             if let Some((done, total)) = self.props_progress() {
-                fields.push(tr!(format!("Reading properties: {done} of {total}"), format!("Чтение свойств: {done} из {total}")));
+                fields.push(tr!("Reading properties: {done} of {total}"));
             }
         }
         if let Some(d) = &self.dups {
             fields.push(match &d.finder {
                 Some(f) => {
                     let (n, all) = f.progress();
-                    tr!(format!("Looking for duplicates: {n} of {all}"), format!("Поиск дубликатов: {n} из {all}"))
+                    tr!("Looking for duplicates: {n} of {all}")
                 }
                 None => {
                     let (groups, copies) = (d.groups.len(), self.dup_copies().len());
-                    tr!(format!("Duplicates: {groups} groups, {copies} copies"), format!("Дубликаты: групп {groups}, копий {copies}"))
+                    tr!("Duplicates: {groups} groups, {copies} copies")
                 }
             });
         }
         let chosen = self.selection.len() + self.selection.folders_len();
         if self.gallery_open && chosen > 1 {
-            fields.push(tr!(format!("Selected: {chosen}"), format!("Выбрано: {chosen}")));
+            fields.push(tr!("Selected: {chosen}"));
         }
         let Some(current) = &self.current else { return fields };
         if let Some(show) = &self.slideshow {
             let s = self.slideshow_seconds;
             fields.push(if show.paused {
-                tr!("Slideshow paused".into(), "Слайд-шоу: пауза".into())
+                tr!(ctx = "status bar", "Slideshow paused").into()
             } else {
-                tr!(format!("Slideshow: {s} s"), format!("Слайд-шоу: {s} с"))
+                tr!("Slideshow: {s} s")
             });
         }
         fields.push(self.display_name(current));
         if self.favorites.contains(current) {
-            fields.push(tr!("★ Favorite", "★ Избранное").into());
+            fields.push(tr!("★ Favorite").into());
         }
         let modified = |fields: &mut Vec<String>, modified: u64| {
             if let Some(date) = crate::win::local_date_time(modified).filter(|_| modified != 0) {
-                fields.push(tr!(format!("Modified Date: {date}"), format!("Дата изменения: {date}")));
+                fields.push(tr!("Modified Date: {date}"));
             }
         };
         // In the gallery, what the thumbnail found out until the image is
@@ -79,11 +79,11 @@ impl App {
                     Some(p) => {
                         let frame = p.index + 1;
                         match p.count {
-                            Some(n) => tr!(format!(", paused on frame {frame} of {n}"), format!(", пауза на кадре {frame} из {n}")),
-                            None => tr!(format!(", paused on frame {frame}"), format!(", пауза на кадре {frame}")),
+                            Some(n) => tr!(", paused on frame {frame} of {n}"),
+                            None => tr!(", paused on frame {frame}"),
                         }
                     }
-                    None if m.animated => tr!(", animated", ", анимация").into(),
+                    None if m.animated => tr!(", animated").into(),
                     None if m.pages > 1 => page_of(m),
                     None => String::new(),
                 };
@@ -97,12 +97,12 @@ impl App {
                 // waited for.
                 if m.decode_ms > 0.0 {
                     let ms = m.decode_ms.round().max(1.0);
-                    fields.push(tr!(format!("Decoded in {ms} ms"), format!("Декодировано за {ms} мс")));
+                    fields.push(tr!("Decoded in {ms} ms"));
                 }
                 if !self.gallery_open {
                     let zoom = format::zoom(self.view.scale(picture.size(), self.viewport, ppp));
                     fields.push(if self.view.keep {
-                        tr!(format!("{zoom} (kept)"), format!("{zoom} (сохраняется)"))
+                        tr!("{zoom} (kept)")
                     } else {
                         zoom
                     });
@@ -125,7 +125,7 @@ impl App {
                 modified(&mut fields, t.modified);
             }
             _ if self.gallery_open => {}
-            _ => fields.push(tr!("Loading…", "Загрузка…").into()),
+            _ => fields.push(tr!("Loading…").into()),
         }
         fields
     }
@@ -165,9 +165,9 @@ fn separator(ui: &mut Ui) {
 pub(super) fn page_of(m: &crate::loader::Meta) -> String {
     let (i, n) = (m.page + 1, m.pages);
     if m.format == "TIFF" {
-        tr!(format!(", page {i} of {n}"), format!(", страница {i} из {n}"))
+        tr!(", page {i} of {n}")
     } else {
-        tr!(format!(", image {i} of {n}"), format!(", изображение {i} из {n}"))
+        tr!(", image {i} of {n}")
     }
 }
 
@@ -175,13 +175,13 @@ pub(super) fn page_of(m: &crate::loader::Meta) -> String {
 fn turned(turns: u8, flip: bool) -> String {
     let degrees = turns as u32 * 90;
     let state = match (turns, flip) {
-        (0, true) => tr!("Mirrored left to right", "Отражено слева направо").into(),
-        (2, true) => tr!("Mirrored top to bottom", "Отражено сверху вниз").into(),
-        (_, true) => tr!(format!("Mirrored, turned {degrees}°"), format!("Отражено и повёрнуто на {degrees}°")),
-        _ => tr!(format!("Turned {degrees}°"), format!("Повёрнуто на {degrees}°")),
+        (0, true) => tr!("Mirrored left to right").into(),
+        (2, true) => tr!("Mirrored top to bottom").into(),
+        (_, true) => tr!("Mirrored, turned {degrees}°"),
+        _ => tr!("Turned {degrees}°"),
     };
     match crate::keymap::shortcut(crate::input::Cmd::Save) {
         key if key.is_empty() => state,
-        key => tr!(format!("{state}, {key} saves"), format!("{state}, {key} — сохранить")),
+        key => tr!("{state}, {key} saves"),
     }
 }

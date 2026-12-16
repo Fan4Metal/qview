@@ -27,12 +27,12 @@ impl Theme {
 
     pub fn label(self) -> &'static str {
         match self {
-            Theme::Grey => tr!("Grey", "Серая"),
-            Theme::Graphite => tr!("Graphite", "Графитовая"),
-            Theme::Midnight => tr!("Midnight blue", "Тёмно-синяя"),
-            Theme::Plum => tr!("Plum", "Сливовая"),
-            Theme::Forest => tr!("Forest green", "Тёмно-зелёная"),
-            Theme::Espresso => tr!("Espresso", "Кофейная"),
+            Theme::Grey => tr!(ctx = "theme", "Grey"),
+            Theme::Graphite => tr!("Graphite"),
+            Theme::Midnight => tr!("Midnight blue"),
+            Theme::Plum => tr!("Plum"),
+            Theme::Forest => tr!("Forest green"),
+            Theme::Espresso => tr!("Espresso"),
         }
     }
 

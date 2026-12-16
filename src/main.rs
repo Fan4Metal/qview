@@ -1,6 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+// tr!, everywhere.
 #[macro_use]
+extern crate qview_macros;
+
 mod i18n;
 mod anim;
 mod annotate;
@@ -272,10 +275,7 @@ fn install_panic_hook() {
     let default = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         default(info);
-        let text = tr!(
-            format!("qview stopped because of an internal error.\n\n{info}"),
-            format!("qview остановлен из-за внутренней ошибки.\n\n{info}")
-        );
+        let text = tr!("qview stopped because of an internal error.\n\n{info}");
         win::error_box("qview", &text);
     }));
 }

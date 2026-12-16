@@ -210,10 +210,7 @@ struct Places {
 }
 
 fn unsupported() -> String {
-    tr!(
-        "the date cannot be changed in this type of file; JPEG, TIFF, PNG, WebP, HEIC and AVIF can",
-        "в файлах этого типа дату не изменить; можно в JPEG, TIFF, PNG, WebP, HEIC и AVIF"
-    )
+    tr!("the date cannot be changed in this type of file; JPEG, TIFF, PNG, WebP, HEIC and AVIF can")
     .into()
 }
 
@@ -462,11 +459,11 @@ fn crc32(data: &[u8]) -> u32 {
 }
 
 fn out_of_range() -> String {
-    tr!("the date would leave the years 1 to 9999", "дата вышла бы за пределы 1-9999 годов").into()
+    tr!("the date would leave the years 1 to 9999").into()
 }
 
 fn no_date() -> String {
-    tr!("no date taken in the file", "в файле нет даты съёмки").into()
+    tr!("no date taken in the file").into()
 }
 
 /// The file `b` (`path`) with every date moved by `shift` seconds, or so
@@ -478,7 +475,7 @@ fn changed(path: &Path, b: &[u8], shift: i64, set: Option<DateTime>) -> Result<(
     let Some(taken) = reference(b, &fields) else {
         return match set {
             Some(t) if b.starts_with(&[0xff, 0xd8]) => Ok((jpeg_with_date(b, t)?, t)),
-            Some(_) => Err(tr!("only a JPEG can be given a date taken", "дату съёмки можно добавить только в JPEG").into()),
+            Some(_) => Err(tr!("only a JPEG can be given a date taken").into()),
             None => Err(no_date()),
         };
     };
@@ -502,7 +499,7 @@ fn changed(path: &Path, b: &[u8], shift: i64, set: Option<DateTime>) -> Result<(
     let after = shifted(taken, by).ok_or_else(out_of_range)?;
     // Read back where it was written.
     if reference(&out, &fields) != Some(after) {
-        return Err(tr!("the dates could not be written", "не удалось записать даты").into());
+        return Err(tr!("the dates could not be written").into());
     }
     Ok((out, after))
 }
@@ -510,7 +507,7 @@ fn changed(path: &Path, b: &[u8], shift: i64, set: Option<DateTime>) -> Result<(
 /// The JPEG `jpeg`, which has no date taken, with a DateTimeOriginal of
 /// `t` added to its EXIF, or in a new APP1 segment after its JFIF one.
 fn jpeg_with_date(jpeg: &[u8], t: DateTime) -> Result<Vec<u8>, String> {
-    let unreadable = || tr!("its metadata cannot be read", "его метаданные не читаются").to_string();
+    let unreadable = || tr!("its metadata cannot be read").to_string();
     let segments = crate::edit::jpeg_segments(jpeg).ok_or_else(unreadable)?;
     let text = exif_text(t);
     let exif = segments.iter().find(|&&(code, _, p, e)| code == 0xe1 && jpeg[p..e].starts_with(EXIF));

@@ -6,6 +6,8 @@ use crate::i18n::{Lang, lang};
 const UNITS: [&str; 5] = ["bytes", "KB", "MB", "GB", "TB"];
 /// As in the Russian Explorer.
 const UNITS_RU: [&str; 5] = ["байт", "КБ", "МБ", "ГБ", "ТБ"];
+/// As in the Chinese Explorer.
+const UNITS_ZH: [&str; 5] = ["字节", "KB", "MB", "GB", "TB"];
 
 /// `337.3 KB`, `4.6 MB`, `512 bytes` (1024-based, one decimal); in Russian `337,3 КБ`.
 pub fn file_size(bytes: u64) -> String {
@@ -16,6 +18,7 @@ pub fn file_size_in(lang: Lang, bytes: u64) -> String {
     let units = match lang {
         Lang::En => UNITS,
         Lang::Ru => UNITS_RU,
+        Lang::ZhHans => UNITS_ZH,
     };
     if bytes < 1024 {
         return format!("{bytes} {}", units[0]);
@@ -28,7 +31,7 @@ pub fn file_size_in(lang: Lang, bytes: u64) -> String {
     }
     let number = format!("{v:.1}");
     let number = match lang {
-        Lang::En => number,
+        Lang::En | Lang::ZhHans => number,
         Lang::Ru => number.replace('.', ","),
     };
     format!("{number} {}", units[unit])
@@ -47,7 +50,7 @@ pub fn decimal_in(lang: Lang, v: f64, digits: usize) -> String {
     let s = if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s };
     let s = if s == "-0" { "0".into() } else { s };
     match lang {
-        Lang::En => s,
+        Lang::En | Lang::ZhHans => s,
         Lang::Ru => s.replace('.', ","),
     }
 }
@@ -57,7 +60,7 @@ pub fn decimal_in(lang: Lang, v: f64, digits: usize) -> String {
 pub fn thousands_in(lang: Lang, n: u64) -> String {
     let digits = n.to_string();
     let sep = match lang {
-        Lang::En => ',',
+        Lang::En | Lang::ZhHans => ',',
         Lang::Ru => '\u{a0}',
     };
     let mut out = String::new();
@@ -84,6 +87,7 @@ pub fn exact_size_in(lang: Lang, bytes: u64) -> String {
     match lang {
         Lang::En => format!("{short} ({n} bytes)"),
         Lang::Ru => format!("{short} ({n} байт)"),
+        Lang::ZhHans => format!("{short} ({n} 字节)"),
     }
 }
 
@@ -101,6 +105,8 @@ pub fn dimensions_in(lang: Lang, width: u32, height: u32) -> String {
     match lang {
         Lang::En => format!("{width} × {height} ({mp} MP)"),
         Lang::Ru => format!("{width} × {height} ({mp} Мп)"),
+        // In tens of thousands of pixels, as Chinese counts them.
+        Lang::ZhHans => format!("{width} × {height} ({} 万像素)", decimal_in(lang, width as f64 * height as f64 / 1e4, 0)),
     }
 }
 
@@ -114,6 +120,7 @@ pub fn exposure_in(lang: Lang, seconds: f64) -> String {
     let unit = match lang {
         Lang::En => "s",
         Lang::Ru => "с",
+        Lang::ZhHans => "秒",
     };
     if seconds > 0.0 && seconds <= 0.25 + 1e-9 {
         format!("1/{} {unit}", decimal_in(lang, 1.0 / seconds, 0))
@@ -137,16 +144,19 @@ pub fn focal_in(lang: Lang, mm: Option<f64>, mm_35: Option<u32>) -> Option<Strin
     let unit = match lang {
         Lang::En => "mm",
         Lang::Ru => "мм",
+        Lang::ZhHans => "毫米",
     };
     match (mm, mm_35) {
         (Some(mm), Some(e)) if (mm - e as f64).abs() >= 0.5 => Some(match lang {
             Lang::En => format!("{} {unit} ({e} {unit} equiv.)", decimal_in(lang, mm, 1)),
             Lang::Ru => format!("{} {unit} (экв. {e} {unit})", decimal_in(lang, mm, 1)),
+            Lang::ZhHans => format!("{} {unit} (等效 {e} {unit})", decimal_in(lang, mm, 1)),
         }),
         (Some(mm), _) => Some(format!("{} {unit}", decimal_in(lang, mm, 1))),
         (None, Some(e)) => Some(match lang {
             Lang::En => format!("{e} {unit} equiv."),
             Lang::Ru => format!("экв. {e} {unit}"),
+            Lang::ZhHans => format!("等效 {e} {unit}"),
         }),
         (None, None) => None,
     }
@@ -173,7 +183,7 @@ pub fn bias_in(lang: Lang, ev: f64) -> String {
 pub fn metres(m: f64) -> String {
     let v = decimal_in(lang(), m.abs(), 0);
     let sign = if m < 0.0 && v != "0" { "\u{2212}" } else { "" };
-    tr!(format!("{sign}{v} m"), format!("{sign}{v} м"))
+    tr!("{sign}{v} m")
 }
 
 /// A subject distance: `2.5 m`, `12 m`, infinity (EXIF writes
@@ -187,12 +197,14 @@ pub fn distance_in(lang: Lang, m: f64) -> String {
         return match lang {
             Lang::En => "infinity".into(),
             Lang::Ru => "бесконечность".into(),
+            Lang::ZhHans => "无穷远".into(),
         };
     }
     let v = decimal_in(lang, m, if m < 10.0 { 2 } else { 1 });
     match lang {
         Lang::En => format!("{v} m"),
         Lang::Ru => format!("{v} м"),
+        Lang::ZhHans => format!("{v} 米"),
     }
 }
 
@@ -208,6 +220,7 @@ pub fn direction_in(lang: Lang, degrees: f64, magnetic: bool) -> String {
     let (points, note) = match lang {
         Lang::En => (["N", "NE", "E", "SE", "S", "SW", "W", "NW"], " (magnetic)"),
         Lang::Ru => (["С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ"], " (магнитное)"),
+        Lang::ZhHans => (["北", "东北", "东", "东南", "南", "西南", "西", "西北"], " (磁北)"),
     };
     let note = if magnetic { note } else { "" };
     format!("{}° {}{note}", d.round() as u32 % 360, points[point])
@@ -275,6 +288,7 @@ pub fn print_size_in(lang: Lang, width: u32, height: u32, dpi: f64) -> String {
     match lang {
         Lang::En => format!("{} × {} cm", cm(width), cm(height)),
         Lang::Ru => format!("{} × {} см", cm(width), cm(height)),
+        Lang::ZhHans => format!("{} × {} 厘米", cm(width), cm(height)),
     }
 }
 
@@ -296,6 +310,7 @@ pub fn seconds_in(lang: Lang, d: std::time::Duration) -> String {
         return match lang {
             Lang::En => format!("{v} s"),
             Lang::Ru => format!("{v} с"),
+            Lang::ZhHans => format!("{v} 秒"),
         };
     }
     let whole = s.round() as u64;
@@ -303,6 +318,7 @@ pub fn seconds_in(lang: Lang, d: std::time::Duration) -> String {
     match lang {
         Lang::En => format!("{v} min"),
         Lang::Ru => format!("{v} мин"),
+        Lang::ZhHans => format!("{v} 分钟"),
     }
 }
 
@@ -320,7 +336,7 @@ pub fn percent_in(lang: Lang, share: f64) -> String {
         decimal_in(lang, p, if p < 10.0 { 2 } else { 1 })
     };
     match lang {
-        Lang::En => format!("{v}%"),
+        Lang::En | Lang::ZhHans => format!("{v}%"),
         Lang::Ru => format!("{v}\u{a0}%"),
     }
 }
@@ -416,6 +432,10 @@ mod tests {
         assert_eq!(file_size_in(Lang::En, 4_939_212_390), "4.6 GB");
         assert_eq!(file_size_in(Lang::Ru, 345_395), "337,3 КБ");
         assert_eq!(file_size_in(Lang::Ru, 512), "512 байт");
+        assert_eq!(exact_size_in(Lang::ZhHans, 3_356_123), "3.2 MB (3,356,123 字节)");
+        assert_eq!(dimensions_in(Lang::ZhHans, 4000, 3000), "4000 × 3000 (1200 万像素)");
+        assert_eq!(direction_in(Lang::ZhHans, 123.45, true), "123° 东南 (磁北)");
+        assert_eq!(seconds_in(Lang::ZhHans, std::time::Duration::from_millis(2400)), "2.4 秒");
     }
 
     #[test]

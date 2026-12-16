@@ -36,7 +36,7 @@ pub fn move_all(pairs: &[(PathBuf, PathBuf)]) -> Result<(), MoveError> {
             }
             Err(e) => {
                 let name = file_name(&pair.0);
-                result = Err(MoveError::Other(tr!(format!("Cannot move {name}: {e}"), format!("Не удалось переместить {name}: {e}"))));
+                result = Err(MoveError::Other(tr!("Cannot move {name}: {e}")));
                 break;
             }
         }
@@ -217,7 +217,7 @@ pub fn check(pairs: &[(PathBuf, PathBuf)]) -> Result<(), String> {
         let name = file_name(new);
         crate::folder::check_name(&name)?;
         if !news.insert(lowercase(new)) || (new.exists() && !olds.contains(&lowercase(new))) {
-            return Err(tr!(format!("{name} already exists"), format!("{name} уже существует")));
+            return Err(tr!("{name} already exists"));
         }
     }
     Ok(())
@@ -242,7 +242,7 @@ pub fn rename_all(pairs: &[(PathBuf, PathBuf)]) -> Result<(), String> {
             Ok(()) => done.push((from, to)),
             Err(e) => {
                 let name = file_name(from);
-                result = Err(tr!(format!("Cannot rename {name}: {e}"), format!("Не удалось переименовать {name}: {e}")));
+                result = Err(tr!("Cannot rename {name}: {e}"));
                 break;
             }
         }

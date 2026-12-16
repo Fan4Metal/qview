@@ -293,9 +293,9 @@ impl Filter {
 
     pub fn label(self) -> &'static str {
         match self {
-            Filter::Bilinear => tr!("Bilinear", "Билинейная"),
-            Filter::Bicubic => tr!("Bicubic (sharper)", "Бикубическая (чётче)"),
-            Filter::Pixels => tr!("Pixelated (When Enlarged)", "Пиксельная (при увеличении)"),
+            Filter::Bilinear => tr!("Bilinear"),
+            Filter::Bicubic => tr!("Bicubic (sharper)"),
+            Filter::Pixels => tr!("Pixelated (When Enlarged)"),
         }
     }
 }
@@ -330,10 +330,10 @@ impl Corner {
 
     pub fn label(self) -> &'static str {
         match self {
-            Corner::TopLeft => tr!("Top Left", "Слева вверху"),
-            Corner::TopRight => tr!("Top Right", "Справа вверху"),
-            Corner::BottomLeft => tr!("Bottom Left", "Слева внизу"),
-            Corner::BottomRight => tr!("Bottom Right", "Справа внизу"),
+            Corner::TopLeft => tr!("Top Left"),
+            Corner::TopRight => tr!("Top Right"),
+            Corner::BottomLeft => tr!("Bottom Left"),
+            Corner::BottomRight => tr!("Bottom Right"),
         }
     }
 }

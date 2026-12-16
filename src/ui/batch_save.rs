@@ -99,11 +99,11 @@ const REMOVE_CHOICES: [Kinds; 3] = [Kinds::NONE, Kinds::of(Kind::Location), Kind
 
 fn remove_label(remove: Kinds) -> &'static str {
     if remove.is_empty() {
-        tr!("All kept", "Все сохраняются")
+        tr!("All kept")
     } else if remove == Kinds::of(Kind::Location) {
-        tr!("Without the location", "Без места съёмки")
+        tr!("Without the location")
     } else {
-        tr!("Without metadata", "Без метаданных")
+        tr!("Without metadata")
     }
 }
 
@@ -117,17 +117,17 @@ impl App {
             ui.set_width(540.0);
             let what = match d.paths.as_slice() {
                 [path] => crate::app::file_name(path),
-                paths => tr!(format!("Images: {}", paths.len()), format!("Изображений: {}", paths.len())),
+                paths => tr!("Images: {}", paths.len()),
             };
-            form::header(ui, tr!("Save With Options", "Сохранение с параметрами"), &what);
+            form::header(ui, tr!("Save With Options"), &what);
             let s = &mut d.settings;
             card(ui, |ui| {
-                let hint = tr!("Images are never enlarged.", "Изображения не увеличиваются.");
-                row(ui, tr!("Size", "Размер"), Some(hint), 300.0, |ui| {
+                let hint = tr!("Images are never enlarged.");
+                row(ui, tr!("Size"), Some(hint), 300.0, |ui| {
                     let choices = [
-                        (SizeMode::LongSide, tr!("Longer side", "Длинная сторона"), None),
-                        (SizeMode::Percent, tr!("Scale", "Масштаб"), None),
-                        (SizeMode::Keep, tr!("As it is", "Не менять"), None),
+                        (SizeMode::LongSide, tr!("Longer side"), None),
+                        (SizeMode::Percent, tr!("Scale"), None),
+                        (SizeMode::Keep, tr!("As it is"), None),
                     ];
                     form::segmented(ui, &mut s.size, &choices);
                 });
@@ -136,7 +136,7 @@ impl App {
                 // its height.
                 match s.size {
                     SizeMode::LongSide => {
-                        row(ui, tr!("Longer side", "Длинная сторона"), None, 320.0, |ui| {
+                        row(ui, tr!("Longer side"), None, 320.0, |ui| {
                             // Right to left: the steps from the last, then the field.
                             ui.spacing_mut().item_spacing.x = 4.0;
                             for side in [3840, 2560, 1920, 1280] {
@@ -148,7 +148,7 @@ impl App {
                         });
                     }
                     SizeMode::Percent => {
-                        row(ui, tr!("Scale", "Масштаб"), None, 320.0, |ui| {
+                        row(ui, tr!("Scale"), None, 320.0, |ui| {
                             ui.spacing_mut().item_spacing.x = 4.0;
                             for p in [75.0, 50.0, 25.0] {
                                 if ui.selectable_label(s.percent == p, format!("{p} %")).clicked() {
@@ -159,18 +159,15 @@ impl App {
                         });
                     }
                     SizeMode::Keep => {
-                        row(ui, tr!("Each keeps its size", "Каждое сохраняет свой размер"), None, 0.0, |_| {});
+                        row(ui, tr!("Each keeps its size"), None, 0.0, |_| {});
                     }
                 }
             });
             ui.add_space(8.0);
             card(ui, |ui| {
-                let name = |f: Option<Format>| f.map_or(tr!("Each its own", "Как у исходных"), Format::name);
-                let hint = tr!(
-                    "Each its own: JPEG for HEIC, AVIF, JPEG XL, RAW and a lossy WebP, PNG for a drawing and a Photoshop document.",
-                    "Как у исходных: JPEG для HEIC, AVIF, JPEG XL, RAW и WebP с потерями, PNG для рисунка и документа Photoshop."
-                );
-                row(ui, tr!("Format", "Формат"), Some(hint), CHOICE, |ui| {
+                let name = |f: Option<Format>| f.map_or(tr!("Each its own"), Format::name);
+                let hint = tr!("Each its own: JPEG for HEIC, AVIF, JPEG XL, RAW and a lossy WebP, PNG for a drawing and a Photoshop document.");
+                row(ui, tr!("Format"), Some(hint), CHOICE, |ui| {
                     egui::ComboBox::from_id_salt("batch_save_format").selected_text(name(s.format)).width(CHOICE - 10.0).show_ui(ui, |ui| {
                         for f in std::iter::once(None).chain(Format::ALL.map(Some)) {
                             ui.selectable_value(&mut s.format, f, name(f));
@@ -182,13 +179,13 @@ impl App {
                 divider(ui);
                 let jpeg = s.format.is_none() || s.format == Some(Format::Jpeg);
                 let hint = if jpeg {
-                    tr!("Lower: a smaller file, more visible loss; 92 is the usual", "Ниже — файл меньше, потери заметнее; обычно 92")
+                    tr!("Lower: a smaller file, more visible loss; 92 is the usual")
                 } else {
-                    tr!("Of JPEG only; the others lose nothing", "Только для JPEG; остальные форматы без потерь")
+                    tr!("Of JPEG only; the others lose nothing")
                 };
-                row(ui, tr!("JPEG quality", "Качество JPEG"), Some(hint), SLIDER, |ui| ui.add_enabled(jpeg, egui::Slider::new(&mut d.quality, 1..=100)));
+                row(ui, tr!("JPEG quality"), Some(hint), SLIDER, |ui| ui.add_enabled(jpeg, egui::Slider::new(&mut d.quality, 1..=100)));
                 divider(ui);
-                row(ui, tr!("Metadata", "Метаданные"), None, CHOICE, |ui| {
+                row(ui, tr!("Metadata"), None, CHOICE, |ui| {
                     egui::ComboBox::from_id_salt("batch_save_metadata").selected_text(remove_label(s.remove)).width(CHOICE - 10.0).show_ui(ui, |ui| {
                         for choice in REMOVE_CHOICES {
                             ui.selectable_value(&mut s.remove, choice, remove_label(choice));
@@ -204,7 +201,7 @@ impl App {
                     Some(p) => {
                         let ext = s.format.unwrap_or_else(|| App::save_format(p)).extensions()[0];
                         let name = crate::edit::suggested_name(p, ext, s.suffix(), |_| false);
-                        tr!(format!("Beside the files: {name}"), format!("Рядом с файлами: {name}"))
+                        tr!("Beside the files: {name}")
                     }
                     None => String::new(),
                 };
@@ -212,9 +209,9 @@ impl App {
                 let hint = folder.clone().unwrap_or_else(|| beside.clone());
                 // As tall as either, so that choosing does not move the buttons.
                 let others: Vec<&str> = [Some(beside.as_str()), folder.as_deref()].into_iter().flatten().collect();
-                row_steady(ui, tr!("Save to", "Куда"), Some(&hint), &others, 300.0, |ui| {
+                row_steady(ui, tr!("Save to"), Some(&hint), &others, 300.0, |ui| {
                     let mut into = s.folder.is_some();
-                    let choices = [(false, tr!("Beside the files", "Рядом с файлами"), None), (true, tr!("Into a folder", "В папку"), None)];
+                    let choices = [(false, tr!("Beside the files"), None), (true, tr!("Into a folder"), None)];
                     if form::segmented(ui, &mut into, &choices) {
                         if into {
                             pick_folder = true;
@@ -224,20 +221,17 @@ impl App {
                     }
                     if s.folder.is_some() {
                         ui.add_space(6.0);
-                        pick_folder |= ui.button(tr!("Choose…", "Выбрать…")).clicked();
+                        pick_folder |= ui.button(tr!("Choose…")).clicked();
                     }
                 });
             });
             ui.add_space(12.0);
-            let off = d.settings.idle().then_some(tr!(
-                "Nothing to change: choose a size, a format, the metadata or a folder",
-                "Нечего менять: выберите размер, формат, метаданные или папку"
-            ));
-            decision = form::buttons(ui, tr!("Save", "Сохранить"), Main::Go, off, |_| {});
+            let off = d.settings.idle().then_some(tr!("Nothing to change: choose a size, a format, the metadata or a folder"));
+            decision = form::buttons(ui, tr!("Save"), Main::Go, off, |_| {});
         });
         if pick_folder {
             let start = d.settings.folder.clone().or_else(|| d.paths.first().and_then(|p| crate::archive::folder_of(p)));
-            let mut dialog = rfd::FileDialog::new().set_title(tr!("Save Into", "Сохранить в папку")).set_parent(frame);
+            let mut dialog = rfd::FileDialog::new().set_title(tr!("Save Into")).set_parent(frame);
             if let Some(start) = start {
                 dialog = dialog.set_directory(start);
             }

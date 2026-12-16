@@ -58,8 +58,8 @@ impl Aspect {
 
     pub fn label(self) -> String {
         match self {
-            Aspect::Free => tr!("Free", "Свободные").into(),
-            Aspect::Original => tr!("Original", "Исходные").into(),
+            Aspect::Free => tr!("Free").into(),
+            Aspect::Original => tr!("Original").into(),
             Aspect::Ratio(w, h) => format!("{w}:{h}"),
         }
     }

@@ -27,15 +27,15 @@ type Preset = (Kinds, fn() -> &'static str, fn() -> &'static str);
 const PRESETS: [Preset; 3] = [
     (
         Kinds::of(Kind::Location),
-        || tr!("Location only", "Только место съёмки"),
-        || tr!("Where it was taken; everything else stays", "Где сделан снимок; всё остальное остаётся"),
+        || tr!("Location only"),
+        || tr!("Where it was taken; everything else stays"),
     ),
     (
         Kinds::DEFAULT,
-        || tr!("All but the profile", "Всё, кроме профиля"),
-        || tr!("For sharing: the colours stay as they are", "Для отправки: цвета остаются прежними"),
+        || tr!("All but the profile"),
+        || tr!("For sharing: the colours stay as they are"),
     ),
-    (Kinds::ALL, || tr!("Everything", "Всё"), || tr!("The colour profile too", "Вместе с цветовым профилем")),
+    (Kinds::ALL, || tr!("Everything"), || tr!("The colour profile too")),
 ];
 
 pub struct RemoveMetadata {
@@ -95,16 +95,16 @@ impl RemoveMetadata {
                 None => ("…".into(), false),
                 Some(s) if s.kinds.has(kind) => {
                     let detail = s.details[kind as usize].clone();
-                    (detail.unwrap_or_else(|| tr!("present", "есть").into()), true)
+                    (detail.unwrap_or_else(|| tr!("present").into()), true)
                 }
-                Some(_) => (tr!("not in the file", "нет в файле").into(), false),
+                Some(_) => (tr!("not in the file").into(), false),
             };
         }
         if with == 0 && !reading {
-            return (tr!("not in the files", "нет в файлах").into(), false);
+            return (tr!("not in the files").into(), false);
         }
         let more = if reading { "…" } else { "" };
-        (tr!(format!("in {with} of {total}{more}"), format!("в {with} из {total}{more}")), with > 0)
+        (tr!("in {with} of {total}{more}"), with > 0)
     }
 }
 
@@ -120,9 +120,9 @@ impl App {
             ui.set_width(500.0);
             let what = match d.paths.as_slice() {
                 [path] => crate::app::file_name(path),
-                paths => tr!(format!("Images: {}", paths.len()), format!("Изображений: {}", paths.len())),
+                paths => tr!("Images: {}", paths.len()),
             };
-            form::header(ui, tr!("Remove Metadata", "Удаление метаданных"), &what);
+            form::header(ui, tr!("Remove Metadata"), &what);
             // The ready sets first, as buttons, the one in effect lit.
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
@@ -158,42 +158,36 @@ impl App {
             // keeps its height as kinds are switched.
             let warn = if d.remove.has(Kind::Profile) { ui.visuals().warn_fg_color } else { Color32::TRANSPARENT };
             ui.add_space(4.0);
-            ui.label(RichText::new(tr!(
-                "⚠ Without the profile, the colours of a wide-gamut picture change",
-                "⚠ Без профиля цвета снимков широкого охвата изменятся"
-            )).color(warn));
-            note(ui, tr!("The picture's orientation is always kept.", "Ориентация снимка сохраняется всегда."));
+            ui.label(RichText::new(tr!("⚠ Without the profile, the colours of a wide-gamut picture change")).color(warn));
+            note(ui, tr!("The picture's orientation is always kept."));
             ui.add_space(8.0);
             card(ui, |ui| {
-                let mut in_place = tr!("Ctrl+Z puts the metadata back.", "Ctrl+Z вернёт метаданные.").to_string();
+                let mut in_place = tr!("Ctrl+Z puts the metadata back.").to_string();
                 if overwritable < d.paths.len() {
                     let n = d.paths.len() - overwritable;
-                    in_place += &tr!(
-                        format!(" {n} in formats qview does not save over (HEIC, a lossy WebP…) get copies."),
-                        format!(" Файлы в форматах, которые qview не перезаписывает (HEIC, WebP с потерями…), сохраняются копией: {n}.")
-                    );
+                    in_place += &tr!(" {n} in formats qview does not save over (HEIC, a lossy WebP…) get copies.");
                 }
                 let copy = |suffix: &str| match (one, d.paths.first()) {
                     (true, Some(p)) => {
                         let name = crate::edit::suggested_name(p, App::save_format(p).extensions()[0], suffix, |_| false);
-                        tr!(format!("Beside the file: {name}"), format!("Рядом с файлом: {name}"))
+                        tr!("Beside the file: {name}")
                     }
-                    _ => tr!(format!("Beside the files, with {suffix} in their names"), format!("Рядом с файлами, с {suffix} в имени")),
+                    _ => tr!("Beside the files, with {suffix} in their names"),
                 };
                 let hint = if d.in_place { in_place.clone() } else { copy(d.remove.suffix()) };
                 // As tall as the tallest it may be: the suffixes differ in length.
                 let others = [in_place, copy(Kinds::of(Kind::Location).suffix()), copy(Kinds::ALL.suffix())];
                 let others: Vec<&str> = others.iter().map(String::as_str).collect();
-                let none = tr!("qview does not save over this format; a copy is made", "qview не перезаписывает этот формат; будет сделана копия");
-                row_steady(ui, tr!("Where", "Куда"), Some(&hint), &others, 260.0, |ui| {
-                    let itself = if one { tr!("The file itself", "Сам файл") } else { tr!("The files themselves", "Сами файлы") };
-                    let choices = [(false, if one { tr!("A copy", "Копия") } else { tr!("Copies", "Копии") }, None), (true, itself, (overwritable == 0).then_some(none))];
+                let none = tr!("qview does not save over this format; a copy is made");
+                row_steady(ui, tr!("Where"), Some(&hint), &others, 260.0, |ui| {
+                    let itself = if one { tr!("The file itself") } else { tr!("The files themselves") };
+                    let choices = [(false, if one { tr!("A copy") } else { tr!("Copies") }, None), (true, itself, (overwritable == 0).then_some(none))];
                     form::segmented(ui, &mut d.in_place, &choices);
                 });
             });
             ui.add_space(12.0);
-            let off = d.remove.is_empty().then_some(tr!("Choose what to remove", "Выберите, что удалить"));
-            decision = form::buttons(ui, tr!("Remove", "Удалить"), Main::Go, off, |_| {});
+            let off = d.remove.is_empty().then_some(tr!("Choose what to remove"));
+            decision = form::buttons(ui, tr!("Remove"), Main::Go, off, |_| {});
         });
         if decision.is_none() && !typing && !d.remove.is_empty() && ctx.input(|i| i.key_pressed(Key::Enter)) {
             decision = Some(true);

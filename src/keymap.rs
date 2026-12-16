@@ -145,8 +145,8 @@ impl Chord {
     pub fn label(&self) -> String {
         let press = match self.press {
             Press::Key(key) => key_label(key),
-            Press::MouseBack => tr!("Mouse back", "Мышь назад"),
-            Press::MouseForward => tr!("Mouse forward", "Мышь вперёд"),
+            Press::MouseBack => tr!("Mouse back"),
+            Press::MouseForward => tr!("Mouse forward"),
         };
         self.with_modifiers(press)
     }
@@ -178,7 +178,7 @@ fn key_label(key: Key) -> &'static str {
         Key::ArrowRight => "→",
         Key::ArrowUp => "↑",
         Key::ArrowDown => "↓",
-        Key::Space => tr!("Space", "Пробел"),
+        Key::Space => tr!("Space"),
         Key::Escape => "Esc",
         Key::PageUp => "Page Up",
         Key::PageDown => "Page Down",
@@ -221,15 +221,15 @@ impl Group {
 
     pub fn title(self) -> &'static str {
         match self {
-            Group::Browsing => tr!("Browsing", "Просмотр"),
-            Group::Zoom => tr!("Zoom", "Масштаб"),
-            Group::Image => tr!("Image", "Изображение"),
-            Group::Files => tr!("Files", "Файлы"),
-            Group::Window => tr!("Window", "Окно"),
-            Group::Gallery => tr!("In the gallery", "В галерее"),
-            Group::Crop => tr!("While cropping", "При обрезке"),
-            Group::Marks => tr!("While marking", "При пометках"),
-            Group::Slideshow => tr!("In a slideshow", "В слайд-шоу"),
+            Group::Browsing => tr!("Browsing"),
+            Group::Zoom => tr!("Zoom"),
+            Group::Image => tr!("Image"),
+            Group::Files => tr!("Files"),
+            Group::Window => tr!("Window"),
+            Group::Gallery => tr!("In the gallery"),
+            Group::Crop => tr!("While cropping"),
+            Group::Marks => tr!("While marking"),
+            Group::Slideshow => tr!("In a slideshow"),
         }
     }
 
@@ -237,10 +237,7 @@ impl Group {
     /// place.
     pub fn note(self) -> Option<&'static str> {
         match self {
-            Group::Gallery | Group::Crop | Group::Marks | Group::Slideshow => Some(tr!(
-                "These come first there; the other keys work as everywhere, as far as they can.",
-                "Здесь они важнее остальных; прочие клавиши работают как везде, насколько это возможно."
-            )),
+            Group::Gallery | Group::Crop | Group::Marks | Group::Slideshow => Some(tr!("These come first there; the other keys work as everywhere, as far as they can.")),
             _ => None,
         }
     }
@@ -392,91 +389,88 @@ impl Action {
 
     pub fn name(self) -> &'static str {
         match self {
-            Action::Next => tr!("Next image", "Следующее изображение"),
-            Action::Prev => tr!("Previous image", "Предыдущее изображение"),
-            Action::First => tr!("First image", "Первое изображение"),
-            Action::Last => tr!("Last image", "Последнее изображение"),
-            Action::Right => tr!("Scroll right, or the next image", "Прокрутка вправо или следующее изображение"),
-            Action::Left => tr!("Scroll left, or the previous image", "Прокрутка влево или предыдущее изображение"),
-            Action::Up => tr!("Scroll up; in the gallery a row up", "Прокрутка вверх; в галерее на ряд выше"),
-            Action::Down => tr!("Scroll down; in the gallery a row down", "Прокрутка вниз; в галерее на ряд ниже"),
-            Action::Gallery => tr!("Gallery, or the image chosen in it", "Галерея или выбранное в ней изображение"),
-            Action::ZoomIn => tr!("Zoom in; in the gallery larger thumbnails", "Увеличить; в галерее крупнее миниатюры"),
-            Action::ZoomOut => tr!("Zoom out; in the gallery smaller thumbnails", "Уменьшить; в галерее мельче миниатюры"),
-            Action::Actual => tr!("Actual size (100%)", "Реальный размер (100%)"),
-            Action::Fit => tr!("Fit image to window", "Вписать в окно"),
-            Action::Fill => tr!("Fill the window, enlarging too", "Заполнить окно, с увеличением"),
-            Action::Cover => tr!("Fill the entire window, cropping", "Заполнить окно целиком, с обрезкой"),
-            Action::KeepZoom => tr!("Keep zoom and position for the next images", "Сохранять масштаб и положение для следующих"),
-            Action::Navigator => tr!("Navigator over a zoomed image", "Навигатор над увеличенным изображением"),
-            Action::RotateLeft => tr!("Rotate left", "Повернуть влево"),
-            Action::RotateRight => tr!("Rotate right", "Повернуть вправо"),
-            Action::FlipHorizontal => tr!("Flip horizontally", "Отразить по горизонтали"),
-            Action::FlipVertical => tr!("Flip vertically", "Отразить по вертикали"),
-            Action::Crop => tr!("Crop", "Обрезать"),
-            Action::Annotate => tr!("Mark up", "Пометки"),
-            Action::Save => tr!("Save the turned, cropped or marked image", "Сохранить повёрнутое, обрезанное или с пометками"),
-            Action::SaveAs => tr!("Save as another file or format", "Сохранить в другой файл или формат"),
-            Action::SaveWithOptions => tr!("Save with options: size, format, quality", "Сохранить с параметрами: размер, формат, качество"),
-            Action::Pause => tr!("Pause an animation", "Приостановить анимацию"),
-            Action::NextFrame => tr!("Next frame of an animation, next page of a file", "Следующий кадр анимации, следующая страница файла"),
-            Action::PrevFrame => tr!("Previous frame of an animation, previous page of a file", "Предыдущий кадр анимации, предыдущая страница файла"),
-            Action::CopyImage => tr!("Copy the image as shown", "Копировать картинку, как она показана"),
-            Action::Edit => tr!("Open in the editor", "Открыть в редакторе"),
-            Action::Favorite => tr!("Add to or remove from the favorites", "Добавить в избранное или убрать из него"),
-            Action::Rate0 => tr!("Remove the rating", "Снять рейтинг"),
-            Action::Rate1 => tr!("Rating: 1 star", "Рейтинг: 1 звезда"),
-            Action::Rate2 => tr!("Rating: 2 stars", "Рейтинг: 2 звезды"),
-            Action::Rate3 => tr!("Rating: 3 stars", "Рейтинг: 3 звезды"),
-            Action::Rate4 => tr!("Rating: 4 stars", "Рейтинг: 4 звезды"),
-            Action::Rate5 => tr!("Rating: 5 stars", "Рейтинг: 5 звёзд"),
-            Action::Delete => tr!("Move to the Recycle Bin", "Переместить в корзину"),
-            Action::Rename => tr!("Rename", "Переименовать"),
-            Action::Undo => tr!("Undo the last rename, move, copy, save, rating or date change", "Отменить переименование, перемещение, копирование, сохранение, рейтинг или смену дат"),
-            Action::Copy => tr!("Copy the file", "Копировать файл"),
-            Action::MoveToNew => tr!("Move into a new folder", "Переместить в новую папку"),
-            Action::CopyToNew => tr!("Copy into a new folder", "Копировать в новую папку"),
-            Action::Print => tr!("Print", "Печать"),
-            Action::SavePdf => tr!("Save the images as one PDF", "Сохранить изображения в один PDF"),
-            Action::Open => tr!("Open a file", "Открыть файл"),
-            Action::Find => tr!("Filter the gallery by name and properties", "Фильтр галереи по имени и свойствам"),
-            Action::Refresh => tr!("Read the image and the folder again", "Перечитать изображение и папку"),
-            Action::FullScreen => tr!("Full screen", "Полный экран"),
-            Action::Slideshow => tr!("Start or stop a slideshow", "Начать или остановить слайд-шоу"),
-            Action::MenuBar => tr!("Menu bar", "Строка меню"),
-            Action::Toolbar => tr!("Toolbar", "Панель инструментов"),
-            Action::StatusBar => tr!("Status bar", "Строка состояния"),
-            Action::Info => tr!("Information panel", "Панель сведений"),
-            Action::Settings => tr!("Settings", "Настройки"),
-            Action::Shortcuts => tr!("These keys", "Эти клавиши"),
-            Action::About => tr!("About qview", "О программе"),
-            Action::Escape => tr!(
-                "Back: a slideshow, full screen, then the viewer or qview",
-                "Назад: слайд-шоу, полный экран, затем просмотр или программа"
-            ),
-            Action::Close => tr!("Close qview", "Закрыть программу"),
-            Action::GalleryPageUp => tr!("A page up", "На страницу вверх"),
-            Action::GalleryPageDown => tr!("A page down", "На страницу вниз"),
-            Action::Back => tr!("Previous folder", "Предыдущая папка"),
-            Action::Forward => tr!("Next folder", "Следующая папка"),
-            Action::FolderUp => tr!("Folder above", "Папка уровнем выше"),
-            Action::SelectAll => tr!("Choose every image", "Выбрать все изображения"),
-            Action::GalleryFind => tr!("Filter by name and properties", "Фильтр по имени и свойствам"),
-            Action::NewFolder => tr!("New folder", "Новая папка"),
-            Action::WindowFullScreen => tr!("Full screen with the gallery", "Полный экран с галереей"),
-            Action::CropSave => tr!("Save the crop", "Сохранить обрезку"),
-            Action::MarkRect => tr!("Frame", "Рамка"),
-            Action::MarkEllipse => tr!("Ellipse", "Овал"),
-            Action::MarkLine => tr!("Line", "Линия"),
-            Action::MarkArrow => tr!("Arrow", "Стрелка"),
-            Action::MarkPen => tr!("Pen", "Карандаш"),
-            Action::MarkPixelate => tr!("Pixelate", "Пикселизация"),
-            Action::MarkText => tr!("Text", "Текст"),
-            Action::MarkSmaller => tr!("Smaller: line, text or blocks", "Меньше: линия, текст или блоки"),
-            Action::MarkLarger => tr!("Larger: line, text or blocks", "Больше: линия, текст или блоки"),
-            Action::MarkList => tr!("List of the marks", "Список пометок"),
-            Action::MarkSave => tr!("Save the marks", "Сохранить пометки"),
-            Action::SlideshowPause => tr!("Pause the slideshow", "Приостановить слайд-шоу"),
+            Action::Next => tr!("Next image"),
+            Action::Prev => tr!("Previous image"),
+            Action::First => tr!("First image"),
+            Action::Last => tr!("Last image"),
+            Action::Right => tr!("Scroll right, or the next image"),
+            Action::Left => tr!("Scroll left, or the previous image"),
+            Action::Up => tr!("Scroll up; in the gallery a row up"),
+            Action::Down => tr!("Scroll down; in the gallery a row down"),
+            Action::Gallery => tr!("Gallery, or the image chosen in it"),
+            Action::ZoomIn => tr!("Zoom in; in the gallery larger thumbnails"),
+            Action::ZoomOut => tr!("Zoom out; in the gallery smaller thumbnails"),
+            Action::Actual => tr!("Actual size (100%)"),
+            Action::Fit => tr!("Fit image to window"),
+            Action::Fill => tr!("Fill the window, enlarging too"),
+            Action::Cover => tr!("Fill the entire window, cropping"),
+            Action::KeepZoom => tr!("Keep zoom and position for the next images"),
+            Action::Navigator => tr!("Navigator over a zoomed image"),
+            Action::RotateLeft => tr!("Rotate left"),
+            Action::RotateRight => tr!("Rotate right"),
+            Action::FlipHorizontal => tr!("Flip horizontally"),
+            Action::FlipVertical => tr!("Flip vertically"),
+            Action::Crop => tr!("Crop"),
+            Action::Annotate => tr!("Mark up"),
+            Action::Save => tr!("Save the turned, cropped or marked image"),
+            Action::SaveAs => tr!("Save as another file or format"),
+            Action::SaveWithOptions => tr!("Save with options: size, format, quality"),
+            Action::Pause => tr!("Pause an animation"),
+            Action::NextFrame => tr!("Next frame of an animation, next page of a file"),
+            Action::PrevFrame => tr!("Previous frame of an animation, previous page of a file"),
+            Action::CopyImage => tr!("Copy the image as shown"),
+            Action::Edit => tr!("Open in the editor"),
+            Action::Favorite => tr!("Add to or remove from the favorites"),
+            Action::Rate0 => tr!("Remove the rating"),
+            Action::Rate1 => tr!("Rating: 1 star"),
+            Action::Rate2 => tr!("Rating: 2 stars"),
+            Action::Rate3 => tr!("Rating: 3 stars"),
+            Action::Rate4 => tr!("Rating: 4 stars"),
+            Action::Rate5 => tr!("Rating: 5 stars"),
+            Action::Delete => tr!("Move to the Recycle Bin"),
+            Action::Rename => tr!("Rename"),
+            Action::Undo => tr!("Undo the last rename, move, copy, save, rating or date change"),
+            Action::Copy => tr!("Copy the file"),
+            Action::MoveToNew => tr!("Move into a new folder"),
+            Action::CopyToNew => tr!("Copy into a new folder"),
+            Action::Print => tr!("Print"),
+            Action::SavePdf => tr!("Save the images as one PDF"),
+            Action::Open => tr!("Open a file"),
+            Action::Find => tr!("Filter the gallery by name and properties"),
+            Action::Refresh => tr!("Read the image and the folder again"),
+            Action::FullScreen => tr!("Full screen"),
+            Action::Slideshow => tr!("Start or stop a slideshow"),
+            Action::MenuBar => tr!("Menu bar"),
+            Action::Toolbar => tr!("Toolbar"),
+            Action::StatusBar => tr!("Status bar"),
+            Action::Info => tr!("Information panel"),
+            Action::Settings => tr!("Settings"),
+            Action::Shortcuts => tr!("These keys"),
+            Action::About => tr!("About qview"),
+            Action::Escape => tr!("Back: a slideshow, full screen, then the viewer or qview"),
+            Action::Close => tr!("Close qview"),
+            Action::GalleryPageUp => tr!("A page up"),
+            Action::GalleryPageDown => tr!("A page down"),
+            Action::Back => tr!("Previous folder"),
+            Action::Forward => tr!("Next folder"),
+            Action::FolderUp => tr!("Folder above"),
+            Action::SelectAll => tr!("Choose every image"),
+            Action::GalleryFind => tr!("Filter by name and properties"),
+            Action::NewFolder => tr!("New folder"),
+            Action::WindowFullScreen => tr!("Full screen with the gallery"),
+            Action::CropSave => tr!("Save the crop"),
+            Action::MarkRect => tr!("Frame"),
+            Action::MarkEllipse => tr!("Ellipse"),
+            Action::MarkLine => tr!("Line"),
+            Action::MarkArrow => tr!("Arrow"),
+            Action::MarkPen => tr!("Pen"),
+            Action::MarkPixelate => tr!("Pixelate"),
+            Action::MarkText => tr!("Text"),
+            Action::MarkSmaller => tr!("Smaller: line, text or blocks"),
+            Action::MarkLarger => tr!("Larger: line, text or blocks"),
+            Action::MarkList => tr!("List of the marks"),
+            Action::MarkSave => tr!("Save the marks"),
+            Action::SlideshowPause => tr!("Pause the slideshow"),
         }
     }
 
@@ -504,23 +498,17 @@ pub fn fixed_reason(chord: Chord, scope: Scope) -> Option<&'static str> {
     let Press::Key(key) = chord.press else { return None };
     let paste = (chord.ctrl && !chord.alt && !chord.shift && key == Key::V) || (chord.shift && !chord.ctrl && !chord.alt && key == Key::Insert);
     if paste {
-        return Some(tr!("Ctrl+V and Shift+Insert paste.", "Ctrl+V и Shift+Insert вставляют."));
+        return Some(tr!("Ctrl+V and Shift+Insert paste."));
     }
     if chord.alt && !chord.ctrl && digit(key).is_some() {
-        return Some(tr!(
-            "Alt+1…9 and Shift+Alt+1…9 move and copy into the pinned folders.",
-            "Alt+1…9 и Shift+Alt+1…9 перемещают и копируют в закреплённые папки."
-        ));
+        return Some(tr!("Alt+1…9 and Shift+Alt+1…9 move and copy into the pinned folders."));
     }
     let plain = !chord.ctrl && !chord.alt && !chord.shift;
     if scope == Scope::Marks && plain && digit(key).is_some_and(|n| usize::from(n) <= crate::annotate::COLOURS.len()) {
-        return Some(tr!("1–6 choose the marks' colours.", "1–6 выбирают цвета пометок."));
+        return Some(tr!("1–6 choose the marks' colours."));
     }
     if scope == Scope::Gallery && chord.shift && !chord.ctrl && !chord.alt && gallery_move(key).is_some() {
-        return Some(tr!(
-            "Shift with the arrows, Page Up/Down, Home and End chooses images on the way.",
-            "Shift со стрелками, Page Up/Down, Home и End выбирает изображения по пути."
-        ));
+        return Some(tr!("Shift with the arrows, Page Up/Down, Home and End chooses images on the way."));
     }
     None
 }

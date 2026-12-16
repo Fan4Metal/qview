@@ -161,26 +161,23 @@ pub fn update_actions(ui: &mut egui::Ui, updates: &mut crate::update::Updates, v
     let ctx = ui.ctx().clone();
     if let Some(p) = updates.progress() {
         ui.add(egui::ProgressBar::new(p).desired_width(220.0).show_percentage());
-        if ui.button(tr!("Cancel the download", "Отменить загрузку")).clicked() {
+        if ui.button(tr!("Cancel the download")).clicked() {
             updates.cancel_download();
         }
         return;
     }
     let label = if updates.ready() {
-        tr!(format!("Install version {version} now"), format!("Установить версию {version} сейчас"))
+        tr!("Install version {version} now")
     } else if updates.download_error().is_some() {
-        tr!(format!("Try installing version {version} again"), format!("Повторить установку версии {version}"))
+        tr!("Try installing version {version} again")
     } else {
-        tr!(format!("Install version {version}"), format!("Установить версию {version}"))
+        tr!("Install version {version}")
     };
-    let install = ui.button(label).on_hover_text(tr!(
-        "Downloads the installer, closes qview, installs the update and starts qview again",
-        "Скачивает установщик, закрывает qview, устанавливает обновление и снова запускает qview"
-    ));
+    let install = ui.button(label).on_hover_text(tr!("Downloads the installer, closes qview, installs the update and starts qview again"));
     if install.clicked() {
         updates.start_download(&ctx);
     }
     if let Some(e) = updates.download_error() {
-        ui.colored_label(ui.visuals().error_fg_color, tr!("The download failed", "Не удалось загрузить")).on_hover_text(e);
+        ui.colored_label(ui.visuals().error_fg_color, tr!("The download failed")).on_hover_text(e);
     }
 }

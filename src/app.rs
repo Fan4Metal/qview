@@ -42,10 +42,10 @@ pub const DEFAULT_BACKGROUND: Color32 = Color32::from_rgb(0x1c, 0x1c, 0x1c);
 /// Backgrounds offered in View → Background, the default first.
 pub fn background_presets() -> [(Color32, &'static str); 4] {
     [
-        (DEFAULT_BACKGROUND, tr!("Dark (default)", "Тёмный (по умолчанию)")),
-        (Color32::BLACK, tr!("Black", "Чёрный")),
-        (Color32::from_gray(0x80), tr!("Grey", "Серый")),
-        (Color32::WHITE, tr!("White", "Белый")),
+        (DEFAULT_BACKGROUND, tr!("Dark (default)")),
+        (Color32::BLACK, tr!("Black")),
+        (Color32::from_gray(0x80), tr!("Grey")),
+        (Color32::WHITE, tr!("White")),
     ]
 }
 
@@ -1615,8 +1615,8 @@ impl App {
         let dir: PathBuf = dir.components().collect();
         let name = folder_label(&dir);
         let text = match self.pinned.toggle(&dir) {
-            Ok(true) => tr!(format!("Pinned to Quick Access: {name}"), format!("Закреплено на панели быстрого доступа: {name}")),
-            Ok(false) => tr!(format!("Unpinned from Quick Access: {name}"), format!("Откреплено от панели быстрого доступа: {name}")),
+            Ok(true) => tr!("Pinned to Quick Access: {name}"),
+            Ok(false) => tr!("Unpinned from Quick Access: {name}"),
             Err(e) => e,
         };
         self.notice(text);
@@ -1629,8 +1629,8 @@ impl App {
         let dir: PathBuf = dir.components().collect();
         let name = folder_label(&dir);
         let text = match (self.pinned.set_key(&dir, key), key) {
-            (Ok(()), Some(k)) => tr!(format!("Alt+{k} moves the image to {name}"), format!("Alt+{k} перемещает изображение в {name}")),
-            (Ok(()), None) => tr!(format!("No key for {name}"), format!("Клавиша для {name} снята")),
+            (Ok(()), Some(k)) => tr!("Alt+{k} moves the image to {name}"),
+            (Ok(()), None) => tr!("No key for {name}"),
             (Err(e), _) => e,
         };
         self.notice(text);
@@ -1742,12 +1742,12 @@ impl App {
             return;
         }
         if self.scan.is_some() {
-            self.notice(tr!("The folder is still being read".into(), "Папка ещё читается".into()));
+            self.notice(tr!("The folder is still being read").into());
             return;
         }
         let files = self.filtered();
         if files.len() < 2 {
-            self.notice(tr!("Nothing to compare".into(), "Нечего сравнивать".into()));
+            self.notice(tr!("Nothing to compare").into());
             return;
         }
         if !self.gallery_open {
@@ -1777,7 +1777,7 @@ impl App {
         };
         d.finder = None;
         if groups.is_empty() {
-            self.notice(tr!("No duplicates found".into(), "Дубликатов не найдено".into()));
+            self.notice(tr!("No duplicates found").into());
             self.dups = None;
             self.filter_changed();
             return;
@@ -1997,7 +1997,7 @@ impl App {
     pub fn rename_batch(&mut self, ctx: &egui::Context, batch: &BatchRename) -> Result<(), String> {
         let (paths, dirs) = (&batch.paths, batch.dirs);
         if crate::rename::blank(&batch.base, batch.number || crate::rename::places_number(&batch.base)) {
-            return Err(tr!("Type a name or add a number", "Введите имя или добавьте номер").into());
+            return Err(tr!("Type a name or add a number").into());
         }
         let news = crate::rename::templated(paths, dirs, &batch.base, batch.start, batch.number, batch.dates.as_deref().unwrap_or(&[]));
         let pairs: Vec<(PathBuf, PathBuf)> = paths.iter().cloned().zip(news).filter(|(old, new)| old != new).collect();
@@ -2010,9 +2010,9 @@ impl App {
         self.list_again(ctx);
         let n = pairs.len();
         self.notice(if dirs > 0 {
-            tr!(format!("Renamed: {n}"), format!("Переименовано: {n}"))
+            tr!("Renamed: {n}")
         } else {
-            tr!(format!("Files renamed: {n}"), format!("Переименовано файлов: {n}"))
+            tr!("Files renamed: {n}")
         });
         self.push_undo(Undo::Rename(pairs));
         Ok(())
@@ -2038,11 +2038,11 @@ impl App {
     /// made by saving is deleted), or the old ratings.
     fn undo(&mut self, ctx: &egui::Context) {
         if self.saving.is_some() || self.rating.is_some() || self.dating.is_some() {
-            self.notice(tr!("Saving…".into(), "Сохранение…".into()));
+            self.notice(tr!("Saving…").into());
             return;
         }
         if self.moving.is_some() || self.copying.is_some() {
-            self.notice(tr!("Still moving or copying…".into(), "Перемещение или копирование ещё идёт…".into()));
+            self.notice(tr!("Still moving or copying…").into());
             return;
         }
         match self.undo.pop() {
@@ -2079,8 +2079,8 @@ impl App {
                     self.list_again(ctx);
                 }
                 let text = match error {
-                    None => tr!("Copy undone".into(), "Копирование отменено".into()),
-                    Some(e) => tr!(format!("Cannot undo the copy of {e}"), format!("Не удалось отменить копирование {e}")),
+                    None => tr!("Copy undone").into(),
+                    Some(e) => tr!("Cannot undo the copy of {e}"),
                 };
                 self.notice(text);
                 if let Some(dir) = created {
@@ -2093,9 +2093,9 @@ impl App {
                     Ok(()) => {
                         self.moved(&back);
                         self.list_again(ctx);
-                        tr!("Rename undone", "Переименование отменено").into()
+                        tr!("Rename undone").into()
                     }
-                    Err(e) => tr!(format!("Cannot rename back: {e}"), format!("Не удалось вернуть имена: {e}")),
+                    Err(e) => tr!("Cannot rename back: {e}"),
                 };
                 self.notice(text);
             }
@@ -2118,10 +2118,10 @@ impl App {
                 let text = match error {
                     None if files.len() == 1 => {
                         let name = file_name(&files[0].0);
-                        tr!(format!("Save undone: {name}"), format!("Сохранение отменено: {name}"))
+                        tr!("Save undone: {name}")
                     }
-                    None => tr!("Saves undone".into(), "Сохранения отменены".into()),
-                    Some(e) => tr!(format!("Cannot undo the save of {e}"), format!("Не удалось отменить сохранение {e}")),
+                    None => tr!("Saves undone").into(),
+                    Some(e) => tr!("Cannot undo the save of {e}"),
                 };
                 self.notice(text);
             }
@@ -2131,12 +2131,12 @@ impl App {
     /// What Ctrl+Z would undo, for the menu.
     pub fn undo_label(&self) -> &'static str {
         match self.undo.last() {
-            Some(Undo::Save(_)) => tr!("Undo Save", "Отменить сохранение"),
-            Some(Undo::Move { .. }) => tr!("Undo Move", "Отменить перемещение"),
-            Some(Undo::Copy { .. }) => tr!("Undo Copy", "Отменить копирование"),
-            Some(Undo::Rating(_)) => tr!("Undo Rating", "Отменить изменение рейтинга"),
-            Some(Undo::Dates(_)) => tr!("Undo Date Change", "Отменить изменение дат"),
-            _ => tr!("Undo Rename", "Отменить переименование"),
+            Some(Undo::Save(_)) => tr!("Undo Save"),
+            Some(Undo::Move { .. }) => tr!("Undo Move"),
+            Some(Undo::Copy { .. }) => tr!("Undo Copy"),
+            Some(Undo::Rating(_)) => tr!("Undo Rating"),
+            Some(Undo::Dates(_)) => tr!("Undo Date Change"),
+            _ => tr!("Undo Rename"),
         }
     }
 
@@ -2511,9 +2511,9 @@ impl App {
     fn move_file(&mut self, ctx: &egui::Context, path: &Path, new: &Path) -> Result<(), String> {
         // A change of case only is a rename too.
         if !folder::same_path(new, path) && new.exists() {
-            return Err(tr!("A file or folder with this name already exists", "Файл или папка с таким именем уже существует").into());
+            return Err(tr!("A file or folder with this name already exists").into());
         }
-        std::fs::rename(path, new).map_err(|e| tr!(format!("Cannot rename: {e}"), format!("Не удалось переименовать: {e}")))?;
+        std::fs::rename(path, new).map_err(|e| tr!("Cannot rename: {e}"))?;
         self.moved(&[(path.to_path_buf(), new.to_path_buf())]);
         // Its place in the order may have changed.
         self.list_again(ctx);
@@ -2711,7 +2711,7 @@ impl App {
                 }
             }
             Err(e) => {
-                self.notice(tr!(format!("Cannot list the folder: {e}"), format!("Не удалось прочитать папку: {e}")));
+                self.notice(tr!("Cannot list the folder: {e}"));
                 self.listed = self.current.iter().cloned().collect();
             }
         }
@@ -2738,7 +2738,7 @@ impl App {
         // current, and the status bar is empty.
         // Opened, an archive shows its first image: none to show.
         if self.archive && self.listed.is_empty() && !self.gallery_open {
-            self.notice(tr!("No images in this archive".into(), "В этом архиве нет изображений".into()));
+            self.notice(tr!("No images in this archive").into());
         }
         if self.listed.is_empty()
             && let Some(current) = self.current.take()
@@ -2746,7 +2746,7 @@ impl App {
             // A file opened that is not there, in a folder with no images.
             if !self.in_favorites() && !self.archive && !crate::archive::is_file(&current) {
                 let name = file_name(&current);
-                self.notice(tr!(format!("File not found: {name}"), format!("Файл не найден: {name}")));
+                self.notice(tr!("File not found: {name}"));
             }
             self.set_current(None);
         }
@@ -2794,7 +2794,7 @@ impl App {
                 let at = at.or(self.place);
                 let i = at.unwrap_or(0).min(self.files.len() - 1);
                 let name = file_name(&missing);
-                self.notice(tr!(format!("File not found: {name}"), format!("Файл не найден: {name}")));
+                self.notice(tr!("File not found: {name}"));
                 self.go(i);
             }
         }
@@ -2940,7 +2940,7 @@ impl App {
     fn toggle_slideshow(&mut self, ctx: &egui::Context) {
         if self.slideshow.is_some() {
             self.stop_slideshow();
-            self.notice(tr!("Slideshow stopped".into(), "Слайд-шоу остановлено".into()));
+            self.notice(tr!("Slideshow stopped").into());
             return;
         }
         if self.current.is_none() {
@@ -2954,10 +2954,7 @@ impl App {
         }
         self.slideshow = Some(Slideshow { next_at: None, armed_for: None, paused: false });
         let s = self.slideshow_seconds;
-        self.notice(tr!(
-            format!("Slideshow: {s} s per image; Space pauses, Esc stops"),
-            format!("Слайд-шоу: {s} с на изображение; Space — пауза, Esc — стоп")
-        ));
+        self.notice(tr!("Slideshow: {s} s per image; Space pauses, Esc stops"));
     }
 
     fn stop_slideshow(&mut self) {
@@ -3009,7 +3006,7 @@ impl App {
         } else {
             self.stop_slideshow();
             ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(false));
-            self.notice(tr!("Slideshow finished".into(), "Слайд-шоу закончено".into()));
+            self.notice(tr!("Slideshow finished").into());
         }
     }
 
@@ -3119,7 +3116,7 @@ impl App {
             }
             Err(e) => {
                 let n = page + 1;
-                self.notice(tr!(format!("Page {n} cannot be shown: {e}"), format!("Страницу {n} не удалось показать: {e}")));
+                self.notice(tr!("Page {n} cannot be shown: {e}"));
             }
         }
     }
@@ -3177,10 +3174,7 @@ impl App {
         }
         match self.favorites.remove_if(|p| gone.iter().any(|g| folder::same_path(g, p))) {
             Ok(0) => {}
-            Ok(n) => self.notice(tr!(
-                format!("Not found, removed from the favorites: {n}"),
-                format!("Не найдено и убрано из избранного: {n}")
-            )),
+            Ok(n) => self.notice(tr!("Not found, removed from the favorites: {n}")),
             Err(e) => self.notice(e),
         }
     }
@@ -3196,12 +3190,9 @@ impl App {
         }
         let shown = up.display();
         self.notice(if pinned {
-            tr!(
-                format!("Folder not found, unpinned: {name}; showing {shown}"),
-                format!("Папка не найдена и откреплена: {name}; показана {shown}")
-            )
+            tr!("Folder not found, unpinned: {name}; showing {shown}")
         } else {
-            tr!(format!("Folder not found: {name}; showing {shown}"), format!("Папка не найдена: {name}; показана {shown}"))
+            tr!("Folder not found: {name}; showing {shown}")
         });
         self.set_current(None);
         self.start_scan(ctx, up.clone(), self.deep, None);
@@ -3239,10 +3230,7 @@ impl App {
         }
         match self.pinned.remove_if(|p| gone.iter().any(|g| folder::same_path(g, p))) {
             Ok(0) => {}
-            Ok(n) => self.notice(tr!(
-                format!("Not found, unpinned from Quick Access: {n}"),
-                format!("Не найдено и откреплено от панели быстрого доступа: {n}")
-            )),
+            Ok(n) => self.notice(tr!("Not found, unpinned from Quick Access: {n}")),
             Err(e) => self.notice(e),
         }
         self.pinned_changed();
@@ -3267,7 +3255,7 @@ impl App {
         if let Err(e) = result
             && e != "cancelled"
         {
-            self.notice(tr!(format!("Cannot delete: {e}"), format!("Не удалось удалить: {e}")));
+            self.notice(tr!("Cannot delete: {e}"));
         }
         let folders: Vec<PathBuf> =
             std::mem::take(&mut self.deleting_folders).into_iter().filter(|f| gone.iter().any(|g| folder::same_path(g, f))).collect();
@@ -3282,11 +3270,11 @@ impl App {
                 [] => {}
                 [one] => {
                     let name = file_name(one);
-                    self.notice(tr!(format!("\"{name}\" moved to the Recycle Bin"), format!("«{name}» перемещён в корзину")));
+                    self.notice(tr!("\"{name}\" moved to the Recycle Bin"));
                 }
                 many => {
                     let n = many.len();
-                    self.notice(tr!(format!("{n} files moved to the Recycle Bin"), format!("Файлы ({n}) перемещены в корзину")));
+                    self.notice(tr!("{n} files moved to the Recycle Bin"));
                 }
             }
         }
@@ -3329,8 +3317,8 @@ impl App {
         }
         let name = folder_label(&folders[0]);
         self.notice(match folders.len() {
-            1 => tr!(format!("Folder moved to the Recycle Bin: {name}"), format!("Папка перемещена в корзину: {name}")),
-            n => tr!(format!("Folders moved to the Recycle Bin: {n}"), format!("Папок перемещено в корзину: {n}")),
+            1 => tr!("Folder moved to the Recycle Bin: {name}"),
+            n => tr!("Folders moved to the Recycle Bin: {n}"),
         });
         let up = self.dir.as_deref().filter(|d| within(d)).and_then(folder::nearest_folder);
         if let Some(up) = up {
@@ -3472,7 +3460,7 @@ impl App {
             return;
         }
         if self.archive && changes_files(cmd) {
-            self.notice(tr!("Images in an archive cannot be changed; Save As makes a copy".into(), "Изображения в архиве не изменяются; копию можно сделать через «Сохранить как»".into()));
+            self.notice(tr!("Images in an archive cannot be changed; Save As makes a copy").into());
             return;
         }
         let ppp = ctx.pixels_per_point();
@@ -3541,7 +3529,7 @@ impl App {
             }
             Cmd::ClearThumbCache => {
                 crate::thumbcache::clear();
-                self.notice(tr!("Thumbnail cache cleared", "Кэш миниатюр очищен").into());
+                self.notice(tr!("Thumbnail cache cleared").into());
             }
             Cmd::FlipHorizontal => self.view.mirror(true),
             Cmd::FlipVertical => self.view.mirror(false),
@@ -3554,9 +3542,9 @@ impl App {
                     show.paused
                 });
                 self.notice(if paused == Some(true) {
-                    tr!("Slideshow paused".into(), "Слайд-шоу приостановлено".into())
+                    tr!("Slideshow paused").into()
                 } else {
-                    tr!("Slideshow resumed".into(), "Слайд-шоу продолжается".into())
+                    tr!("Slideshow resumed").into()
                 });
             }
             Cmd::Pause => {
@@ -3582,7 +3570,7 @@ impl App {
             Cmd::Escape if self.slideshow.is_some() => {
                 self.stop_slideshow();
                 ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(false));
-                self.notice(tr!("Slideshow stopped".into(), "Слайд-шоу остановлено".into()));
+                self.notice(tr!("Slideshow stopped").into());
             }
             Cmd::Escape if Self::is_fullscreen(ctx) => ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(false)),
             // Closes, when chosen; otherwise back to the gallery, as with
@@ -3623,8 +3611,8 @@ impl App {
             }
             Cmd::EditWithOther | Cmd::ChooseEditor => {
                 let picked = rfd::FileDialog::new()
-                    .set_title(tr!("Choose an editor", "Выбор редактора"))
-                    .add_filter(tr!("Programs", "Программы"), &["exe"])
+                    .set_title(tr!("Choose an editor"))
+                    .add_filter(tr!("Programs"), &["exe"])
                     .set_parent(frame)
                     .pick_file();
                 if let Some(program) = picked {
@@ -3658,9 +3646,9 @@ impl App {
                     _ => win::copy_files(&files),
                 };
                 let text = match result {
-                    Ok(()) if n == 1 => tr!("Copied to the clipboard".into(), "Скопировано в буфер обмена".into()),
-                    Ok(()) => tr!(format!("Files copied to the clipboard: {n}"), format!("Скопировано в буфер обмена файлов: {n}")),
-                    Err(e) => tr!(format!("Cannot copy: {e}"), format!("Не удалось скопировать: {e}")),
+                    Ok(()) if n == 1 => tr!("Copied to the clipboard").into(),
+                    Ok(()) => tr!("Files copied to the clipboard: {n}"),
+                    Err(e) => tr!("Cannot copy: {e}"),
                 };
                 self.notice(text);
             }
@@ -3699,9 +3687,9 @@ impl App {
                 crate::loader::set_linear_mips(self.linear_mips);
                 self.decode_again();
                 self.notice(if self.linear_mips {
-                    tr!("Reduced in linear light".into(), "Уменьшение в линейном свете".into())
+                    tr!("Reduced in linear light").into()
                 } else {
-                    tr!("Reduced from the stored values".into(), "Уменьшение по хранимым значениям".into())
+                    tr!("Reduced from the stored values").into()
                 });
             }
             Cmd::ColourMode(mode) => {
@@ -3730,9 +3718,9 @@ impl App {
             Cmd::KeepZoom => {
                 self.view.keep = !self.view.keep;
                 self.notice(if self.view.keep {
-                    tr!("The next images keep the zoom and position".into(), "Следующие изображения сохранят масштаб и положение".into())
+                    tr!("The next images keep the zoom and position").into()
                 } else {
-                    tr!("The next images open in the zoom mode".into(), "Следующие изображения откроются в режиме масштаба".into())
+                    tr!("The next images open in the zoom mode").into()
                 });
             }
             // The gallery's folders and choice.
@@ -3765,9 +3753,9 @@ impl App {
                 let files = self.favorite_files();
                 let n = files.len();
                 let text = match win::copy_files(&files) {
-                    _ if n == 0 => tr!("No favorites".into(), "Избранное пусто".into()),
-                    Ok(()) => tr!(format!("Files copied to the clipboard: {n}"), format!("Скопировано в буфер обмена файлов: {n}")),
-                    Err(e) => tr!(format!("Cannot copy: {e}"), format!("Не удалось скопировать: {e}")),
+                    _ if n == 0 => tr!("No favorites").into(),
+                    Ok(()) => tr!("Files copied to the clipboard: {n}"),
+                    Err(e) => tr!("Cannot copy: {e}"),
                 };
                 self.notice(text);
             }
@@ -3994,7 +3982,7 @@ impl App {
         }
         let Some(path) = targets.into_iter().next() else { return };
         let text = match self.favorites.toggle(&path) {
-            Ok(true) => tr!("Added to the favorites".into(), "Добавлено в избранное".into()),
+            Ok(true) => tr!("Added to the favorites").into(),
             Ok(false) => {
                 if self.in_favorites() {
                     if self.scan.is_some() {
@@ -4003,7 +3991,7 @@ impl App {
                     }
                     self.unlist(&path);
                 }
-                tr!("Removed from the favorites".into(), "Убрано из избранного".into())
+                tr!("Removed from the favorites").into()
             }
             Err(e) => e,
         };
@@ -4024,7 +4012,7 @@ impl App {
             return;
         }
         if self.rating.is_some() || self.saving.is_some() || self.dating.is_some() {
-            self.notice(tr!("Still writing…".into(), "Запись ещё идёт…".into()));
+            self.notice(tr!("Still writing…").into());
             return;
         }
         // The watcher would take the writes for another program's.
@@ -4117,26 +4105,26 @@ impl App {
             let why = match error {
                 crate::rating::Error::Refused => {
                     let ext = path.extension().map(|e| e.to_string_lossy().to_uppercase()).unwrap_or_default();
-                    tr!(format!("{ext} files cannot keep a rating"), format!("Файлы {ext} не хранят рейтинг"))
+                    tr!("{ext} files cannot keep a rating")
                 }
                 crate::rating::Error::Failed(e) => {
                     let name = file_name(path);
-                    tr!(format!("Cannot rate {name}: {e}"), format!("Не удалось поставить рейтинг {name}: {e}"))
+                    tr!("Cannot rate {name}: {e}")
                 }
             };
-            if n > 0 { tr!(format!("Rated: {n}. {why}"), format!("Рейтинг поставлен файлам: {n}. {why}")) } else { why }
+            if n > 0 { tr!("Rated: {n}. {why}") } else { why }
         } else if undo {
-            tr!("Rating undone".into(), "Изменение рейтинга отменено".into())
+            tr!("Rating undone").into()
         } else if n == 1 && stars == 0 {
-            tr!(format!("Rating removed: {}", file_name(&rated[0])), format!("Рейтинг снят: {}", file_name(&rated[0])))
+            tr!("Rating removed: {}", file_name(&rated[0]))
         } else if n == 1 {
             let s = crate::format::stars(stars as u32);
-            tr!(format!("Rating {s}: {}", file_name(&rated[0])), format!("Рейтинг {s}: {}", file_name(&rated[0])))
+            tr!("Rating {s}: {}", file_name(&rated[0]))
         } else if stars == 0 {
-            tr!(format!("Ratings removed: {n}"), format!("Рейтинг снят у файлов: {n}"))
+            tr!("Ratings removed: {n}")
         } else {
             let s = crate::format::stars(stars as u32);
-            tr!(format!("Rated {s}: {n}"), format!("Рейтинг {s} у файлов: {n}"))
+            tr!("Rated {s}: {n}")
         };
         self.notice(text);
     }
@@ -4154,13 +4142,13 @@ impl App {
                             self.unlist(path);
                         }
                     }
-                    tr!(format!("Removed from the favorites: {n}"), format!("Убрано из избранного: {n}"))
+                    tr!("Removed from the favorites: {n}")
                 }
                 Err(e) => e,
             }
         } else {
             match self.favorites.add_all(paths) {
-                Ok(added) => tr!(format!("Added to the favorites: {added}"), format!("Добавлено в избранное: {added}")),
+                Ok(added) => tr!("Added to the favorites: {added}"),
                 Err(e) => e,
             }
         };
@@ -4184,11 +4172,11 @@ impl App {
         }
         let files = self.favorite_files();
         if files.is_empty() {
-            self.notice(tr!("No favorites".into(), "Избранное пусто".into()));
+            self.notice(tr!("No favorites").into());
             return;
         }
         let picked = rfd::FileDialog::new()
-            .set_title(tr!("Copy the favorites to", "Копировать избранное в папку"))
+            .set_title(tr!("Copy the favorites to"))
             .set_parent(frame)
             .pick_folder();
         let Some(to) = picked else { return };
@@ -4212,10 +4200,7 @@ impl App {
     /// the key `n` (Alt+n), or with `copy` copy them there (Shift+Alt+n).
     fn transfer(&mut self, ctx: &egui::Context, n: u8, copy: bool) {
         let Some(to) = self.pinned.with_key(n) else {
-            self.notice(tr!(
-                format!("No folder has Alt+{n}: give a pinned folder the key in its context menu"),
-                format!("Клавиша Alt+{n} не назначена: назначьте её закреплённой папке в её контекстном меню")
-            ));
+            self.notice(tr!("No folder has Alt+{n}: give a pinned folder the key in its context menu"));
             return;
         };
         self.transfer_to(ctx, to, copy, None);
@@ -4228,11 +4213,11 @@ impl App {
     fn transfer_to(&mut self, ctx: &egui::Context, to: PathBuf, copy: bool, created: Option<PathBuf>) -> bool {
         let name = folder_label(&to);
         if !to.is_dir() {
-            self.notice(tr!(format!("Folder not found: {name}"), format!("Папка не найдена: {name}")));
+            self.notice(tr!("Folder not found: {name}"));
             return false;
         }
         if self.moving.is_some() || self.copying.is_some() {
-            self.notice(tr!("Still moving or copying…".into(), "Перемещение или копирование ещё идёт…".into()));
+            self.notice(tr!("Still moving or copying…").into());
             return false;
         }
         if self.still_saving() {
@@ -4244,7 +4229,7 @@ impl App {
         }
         // Already there: nothing to do.
         if files.iter().all(|f| f.parent().is_some_and(|p| folder::same_path(p, &to))) {
-            self.notice(tr!(format!("Already in {name}"), format!("Уже в папке {name}")));
+            self.notice(tr!("Already in {name}"));
             return false;
         }
         let files: Vec<PathBuf> = files.into_iter().filter(|f| f.parent().is_none_or(|p| !folder::same_path(p, &to))).collect();
@@ -4256,7 +4241,7 @@ impl App {
             self.copy_files_to(ctx, files, to, Some(fresh), created);
         } else {
             if let Err(e) = crate::rename::check(&pairs) {
-                self.notice(tr!(format!("Cannot move: {e}"), format!("Не удалось переместить: {e}")));
+                self.notice(tr!("Cannot move: {e}"));
                 return false;
             }
             self.move_pairs(ctx, pairs, true, created);
@@ -4315,10 +4300,10 @@ impl App {
         };
         let Some(parent) = parent else { return };
         if transfer.is_some() && (self.moving.is_some() || self.copying.is_some()) {
-            self.notice(tr!("Still moving or copying…".into(), "Перемещение или копирование ещё идёт…".into()));
+            self.notice(tr!("Still moving or copying…").into());
             return;
         }
-        let base = tr!("New folder", "Новая папка");
+        let base = tr!("New folder");
         let mut name = base.to_string();
         let mut n = 2;
         while parent.join(&name).exists() {
@@ -4336,7 +4321,7 @@ impl App {
         folder::check_name(name).map_err(str::to_string)?;
         let dir = parent.join(name);
         if dir.exists() {
-            return Err(tr!("A file or folder with this name already exists", "Файл или папка с таким именем уже существует").into());
+            return Err(tr!("A file or folder with this name already exists").into());
         }
         std::fs::create_dir(&dir).map_err(|e| e.to_string())?;
         self.changed_here([dir.clone()]);
@@ -4349,7 +4334,7 @@ impl App {
                 }
             }
             None => {
-                self.notice(tr!(format!("Folder made: {name}"), format!("Папка создана: {name}")));
+                self.notice(tr!("Folder made: {name}"));
                 if self.lists_folder(parent) {
                     self.list_again(ctx);
                     // Its cell has the cursor once listed.
@@ -4366,7 +4351,7 @@ impl App {
     /// dialog, or with `copy` copy them there.
     fn transfer_to_picked(&mut self, ctx: &egui::Context, frame: &eframe::Frame, copy: bool) {
         let Some(base) = self.transfer_base() else { return };
-        let title = if copy { tr!("Copy to folder", "Копировать в папку") } else { tr!("Move to folder", "Переместить в папку") };
+        let title = if copy { tr!("Copy to folder") } else { tr!("Move to folder") };
         let picked = rfd::FileDialog::new().set_title(title).set_directory(&base).set_parent(frame).pick_folder();
         if let Some(to) = picked {
             self.transfer_to(ctx, to, copy, None);
@@ -4440,9 +4425,9 @@ impl App {
         }
         let n = pairs.len();
         let text = match pairs.first().and_then(|(_, new)| new.parent()).map(folder_label) {
-            Some(to) if undoable && n == 1 => tr!(format!("Moved to {to}: {}", file_name(&pairs[0].1)), format!("Перемещено в {to}: {}", file_name(&pairs[0].1))),
-            Some(to) if undoable => tr!(format!("Moved to {to}: {n}"), format!("Перемещено в {to}: {n}")),
-            _ => tr!("Move undone".into(), "Перемещение отменено".into()),
+            Some(to) if undoable && n == 1 => tr!("Moved to {to}: {}", file_name(&pairs[0].1)),
+            Some(to) if undoable => tr!("Moved to {to}: {n}"),
+            _ => tr!("Move undone").into(),
         };
         self.notice(text);
         if undoable {
@@ -4477,11 +4462,11 @@ impl App {
         // The shell may have moved some and not others.
         let (done, left): (Vec<_>, Vec<_>) = pairs.into_iter().partition(|(old, new)| !old.exists() && new.exists());
         match result {
-            Err(e) if e == "cancelled" => self.notice(tr!("Moving cancelled".into(), "Перемещение отменено".into())),
-            Err(e) => self.notice(tr!(format!("Cannot move: {e}"), format!("Не удалось переместить: {e}"))),
+            Err(e) if e == "cancelled" => self.notice(tr!("Moving cancelled").into()),
+            Err(e) => self.notice(tr!("Cannot move: {e}")),
             Ok(()) if !left.is_empty() => {
                 let n = left.len();
-                self.notice(tr!(format!("Not moved: {n}"), format!("Не перемещено: {n}")));
+                self.notice(tr!("Not moved: {n}"));
             }
             Ok(()) => {}
         }
@@ -4523,11 +4508,11 @@ impl App {
     /// or in another program) stops it.
     fn copy_pages(&mut self, ctx: &egui::Context) {
         if self.clipboard.is_some() {
-            self.notice(tr!("Still copying…".into(), "Копирование ещё идёт…".into()));
+            self.notice(tr!("Still copying…").into());
             return;
         }
         let files = self.targets();
-        self.notice(tr!("Copying…".into(), "Копирование…".into()));
+        self.notice(tr!("Copying…").into());
         let (tx, rx) = mpsc::channel();
         let ctx = ctx.clone();
         std::thread::spawn(move || {
@@ -4547,15 +4532,12 @@ impl App {
     /// decoded from its file at full size, on a thread.
     fn copy_image(&mut self, ctx: &egui::Context) {
         if self.clipboard.is_some() {
-            self.notice(tr!("Still copying…".into(), "Копирование ещё идёт…".into()));
+            self.notice(tr!("Still copying…").into());
             return;
         }
         // The clipboard holds one picture; several go as files (Ctrl+C).
         if self.targets().len() > 1 {
-            self.notice(tr!(
-                "One image at a time can be copied as a picture; Ctrl+C copies the files".into(),
-                "Картинкой копируется только одно изображение; файлы копирует Ctrl+C".into()
-            ));
+            self.notice(tr!("One image at a time can be copied as a picture; Ctrl+C copies the files").into());
             return;
         }
         // The file may be the old one or the new one: the view's turns
@@ -4565,7 +4547,7 @@ impl App {
         }
         let Some(path) = self.current.clone().filter(|p| crate::archive::is_file(p)) else { return };
         let job = self.as_shown(path);
-        self.notice(tr!("Copying the image…".into(), "Копирование изображения…".into()));
+        self.notice(tr!("Copying the image…").into());
         let (tx, rx) = mpsc::channel();
         let ctx = ctx.clone();
         std::thread::spawn(move || {
@@ -4581,7 +4563,7 @@ impl App {
     /// background, on a thread.
     fn set_wallpaper(&mut self, ctx: &egui::Context) {
         if self.handing.is_some() {
-            self.notice(tr!("Still busy with the last one…".into(), "Предыдущее действие ещё выполняется…".into()));
+            self.notice(tr!("Still busy with the last one…").into());
             return;
         }
         if self.still_saving() {
@@ -4589,7 +4571,7 @@ impl App {
         }
         let Some(path) = self.current.clone().filter(|p| crate::archive::is_file(p)) else { return };
         let job = self.as_shown(path);
-        self.notice(tr!("Setting the desktop background…".into(), "Установка фона рабочего стола…".into()));
+        self.notice(tr!("Setting the desktop background…").into());
         let (tx, rx) = mpsc::channel();
         let ctx = ctx.clone();
         std::thread::spawn(move || {
@@ -4605,7 +4587,7 @@ impl App {
     /// it is shown (`as_shown`), are rendered on a thread first.
     fn print(&mut self, ctx: &egui::Context) {
         if self.handing.is_some() {
-            self.notice(tr!("Still busy with the last one…".into(), "Предыдущее действие ещё выполняется…".into()));
+            self.notice(tr!("Still busy with the last one…").into());
             return;
         }
         if self.still_saving() {
@@ -4617,7 +4599,7 @@ impl App {
             return;
         }
         if !jobs.iter().all(crate::print::plain) {
-            self.notice(tr!("Preparing to print…".into(), "Подготовка к печати…".into()));
+            self.notice(tr!("Preparing to print…").into());
         }
         let (tx, rx) = mpsc::channel();
         let ctx = ctx.clone();
@@ -4634,19 +4616,19 @@ impl App {
         self.handing = None;
         let error = match done {
             Handed::Wallpaper(Ok(())) => {
-                self.notice(tr!("Set as the desktop background".into(), "Установлено фоном рабочего стола".into()));
+                self.notice(tr!("Set as the desktop background").into());
                 return;
             }
-            Handed::Wallpaper(Err(e)) => tr!(format!("Cannot set the desktop background: {e}"), format!("Не удалось установить фон: {e}")),
+            Handed::Wallpaper(Err(e)) => tr!("Cannot set the desktop background: {e}"),
             Handed::Print(Ok(files)) => {
                 // The notice of the preparation is over.
                 self.notice = None;
                 match crate::print::show(&files) {
                     Ok(()) => return,
-                    Err(e) => tr!(format!("Cannot print: {e}"), format!("Не удалось напечатать: {e}")),
+                    Err(e) => tr!("Cannot print: {e}"),
                 }
             }
-            Handed::Print(Err(e)) => tr!(format!("Cannot print: {e}"), format!("Не удалось напечатать: {e}")),
+            Handed::Print(Err(e)) => tr!("Cannot print: {e}"),
         };
         self.notice(error);
     }
@@ -4655,7 +4637,7 @@ impl App {
     /// thread: a large image is saved as a PNG first.
     fn paste(&mut self, ctx: &egui::Context) {
         if self.clipboard.is_some() {
-            self.notice(tr!("Still copying…".into(), "Копирование ещё идёт…".into()));
+            self.notice(tr!("Still copying…").into());
             return;
         }
         let (tx, rx) = mpsc::channel();
@@ -4683,30 +4665,27 @@ impl App {
             }
         };
         if let Some((i, n)) = unpacked.filter(|_| done.is_none()) {
-            self.notice(tr!(format!("Copying… {i} of {n}"), format!("Копирование… {i} из {n}")));
+            self.notice(tr!("Copying… {i} of {n}"));
         }
         let Some(done) = done else { return };
         self.clipboard = None;
         let overtaken = || {
-            tr!(
-                "Not copied: something else was put on the clipboard meanwhile".into(),
-                "Не скопировано: тем временем в буфер обмена попало другое".into()
-            )
+            tr!("Not copied: something else was put on the clipboard meanwhile").into()
         };
         match done {
             Clipped::Unpacked(..) => {}
             Clipped::Copied(Ok(true)) => {
-                self.notice(tr!("Image copied to the clipboard".into(), "Изображение скопировано в буфер обмена".into()))
+                self.notice(tr!("Image copied to the clipboard").into())
             }
             Clipped::Copied(Ok(false)) | Clipped::CopiedPages(_, Ok(false)) => self.notice(overtaken()),
             Clipped::Copied(Err(e)) => {
-                self.notice(tr!(format!("Cannot copy the image: {e}"), format!("Не удалось скопировать изображение: {e}")))
+                self.notice(tr!("Cannot copy the image: {e}"))
             }
-            Clipped::CopiedPages(1, Ok(true)) => self.notice(tr!("Copied to the clipboard".into(), "Скопировано в буфер обмена".into())),
+            Clipped::CopiedPages(1, Ok(true)) => self.notice(tr!("Copied to the clipboard").into()),
             Clipped::CopiedPages(n, Ok(true)) => {
-                self.notice(tr!(format!("Files copied to the clipboard: {n}"), format!("Скопировано в буфер обмена файлов: {n}")))
+                self.notice(tr!("Files copied to the clipboard: {n}"))
             }
-            Clipped::CopiedPages(_, Err(e)) => self.notice(tr!(format!("Cannot copy: {e}"), format!("Не удалось скопировать: {e}"))),
+            Clipped::CopiedPages(_, Err(e)) => self.notice(tr!("Cannot copy: {e}")),
             Clipped::Pasted(Ok(path)) => self.open(ctx, path),
             Clipped::Pasted(Err(e)) => self.notice(e),
         }
@@ -4719,9 +4698,9 @@ impl App {
         let Some(fresh) = fresh else {
             let to = to.display().to_string();
             self.notice(match result {
-                Ok(()) => tr!(format!("Favorites copied to {to}: {n}"), format!("Избранное скопировано в {to}: {n}")),
-                Err(e) if e == "cancelled" => tr!("Copying cancelled".into(), "Копирование отменено".into()),
-                Err(e) => tr!(format!("Cannot copy the favorites: {e}"), format!("Не удалось скопировать избранное: {e}")),
+                Ok(()) => tr!("Favorites copied to {to}: {n}"),
+                Err(e) if e == "cancelled" => tr!("Copying cancelled").into(),
+                Err(e) => tr!("Cannot copy the favorites: {e}"),
             });
             return;
         };
@@ -4731,10 +4710,10 @@ impl App {
         self.changed_here(made.iter().cloned().chain(created.clone()));
         let name = folder_label(&to);
         self.notice(match result {
-            Ok(()) if n == 1 => tr!(format!("Copied to {name}"), format!("Скопировано в {name}")),
-            Ok(()) => tr!(format!("Copied to {name}: {n}"), format!("Скопировано в {name}: {n}")),
-            Err(e) if e == "cancelled" => tr!("Copying cancelled".into(), "Копирование отменено".into()),
-            Err(e) => tr!(format!("Cannot copy: {e}"), format!("Не удалось скопировать: {e}")),
+            Ok(()) if n == 1 => tr!("Copied to {name}"),
+            Ok(()) => tr!("Copied to {name}: {n}"),
+            Err(e) if e == "cancelled" => tr!("Copying cancelled").into(),
+            Err(e) => tr!("Cannot copy: {e}"),
         });
         // The cell of the folder shows other images now; a folder made
         // for them gets a cell.
@@ -4764,7 +4743,7 @@ impl App {
     /// Unpin every folder from Quick Access (after the user's yes).
     pub fn unpin_all(&mut self) {
         match self.pinned.remove_if(|_| true) {
-            Ok(n) => self.notice(tr!(format!("Unpinned from Quick Access: {n}"), format!("Откреплено от панели быстрого доступа: {n}"))),
+            Ok(n) => self.notice(tr!("Unpinned from Quick Access: {n}")),
             Err(e) => self.notice(e),
         }
         self.pinned_changed();
@@ -4779,9 +4758,9 @@ impl App {
                 .chain(crate::archive::EXTENSIONS.iter().copied())
                 .collect();
         let mut dialog = rfd::FileDialog::new()
-            .set_title(tr!("Open image", "Открыть изображение"))
-            .add_filter(tr!("Images and comic books", "Изображения и комиксы"), &image_extensions)
-            .add_filter(tr!("All files", "Все файлы"), &["*"])
+            .set_title(tr!("Open image"))
+            .add_filter(tr!("Images and comic books"), &image_extensions)
+            .add_filter(tr!("All files"), &["*"])
             .set_parent(frame);
         let dir = match &self.dir {
             Some(d) if favorites::is_dir(d) => self.current.as_deref().and_then(Path::parent),
@@ -4823,7 +4802,7 @@ impl App {
     fn start_crop(&mut self) {
         // Not yet decoded, the image on screen is another: nothing to crop.
         if self.shown.as_ref().is_some_and(|(p, pic)| self.current.as_ref() == Some(p) && pic.meta.animated) {
-            self.notice(tr!("Animated images cannot be edited".into(), "Анимированные изображения не редактируются".into()));
+            self.notice(tr!("Animated images cannot be edited").into());
             return;
         }
         // Until the image saved is on screen again the view is turned as
@@ -4867,7 +4846,7 @@ impl App {
     /// for the pixelated areas' blocks.
     fn start_annotate(&mut self, ctx: &egui::Context) {
         if self.shown.as_ref().is_some_and(|(p, pic)| self.current.as_ref() == Some(p) && pic.meta.animated) {
-            self.notice(tr!("Animated images cannot be edited".into(), "Анимированные изображения не редактируются".into()));
+            self.notice(tr!("Animated images cannot be edited").into());
             return;
         }
         // Until the image saved is on screen again the view is turned as
@@ -4937,10 +4916,7 @@ impl App {
         }
         a.discard_asked = Some(Instant::now());
         ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-        self.notice(tr!(
-            format!("Marks: {n}. Close again to discard them"),
-            format!("Пометок: {n}. Закройте ещё раз, чтобы удалить их")
-        ));
+        self.notice(tr!("Marks: {n}. Close again to discard them"));
     }
 
     /// Carry out `cmd` while marking: the tools, colours and sizes, Ctrl+Z
@@ -4962,10 +4938,7 @@ impl App {
                     self.end_annotate();
                 } else {
                     a.discard_asked = Some(Instant::now());
-                    self.notice(tr!(
-                        format!("Marks: {n}. Press Esc or Cancel again to discard them"),
-                        format!("Пометок: {n}. Нажмите Esc или «Отмена» ещё раз, чтобы удалить их")
-                    ));
+                    self.notice(tr!("Marks: {n}. Press Esc or Cancel again to discard them"));
                 }
             }
             Cmd::Save => self.save(ctx, frame, false),
@@ -5100,7 +5073,7 @@ impl App {
             return None;
         }
         if self.shown.as_ref().is_some_and(|(_, p)| p.meta.animated) {
-            self.notice(tr!("Animated images cannot be edited".into(), "Анимированные изображения не редактируются".into()));
+            self.notice(tr!("Animated images cannot be edited").into());
             return None;
         }
         self.editable()
@@ -5133,7 +5106,7 @@ impl App {
         let full = crop.map_or([turned.x as u32, turned.y as u32], |[_, _, w, h]| [w, h]);
         // Options asked for another image, or for it otherwise turned or cropped.
         if options.as_ref().is_some_and(|o| o.path != path || o.full != full.map(|v| v.max(1))) {
-            self.notice(tr!("The image has changed; choose the options again".into(), "Изображение изменилось; задайте параметры заново".into()));
+            self.notice(tr!("The image has changed; choose the options again").into());
             return;
         }
         let resize = options.as_ref().and_then(|o| o.resize()).filter(|s| s[0] <= full[0] && s[1] <= full[1]).map(edit::Resize::To);
@@ -5144,10 +5117,7 @@ impl App {
         let marks = self.annotating.as_ref().filter(|a| a.path == path).map(|a| a.marks.clone()).unwrap_or_default();
         let dst = if !as_new && options.is_none() && edit::can_overwrite(&path) {
             if !self.view.changed() && crop.is_none() && marks.is_empty() {
-                self.notice(tr!(
-                    "Nothing to save: the image is neither turned, mirrored nor cropped".into(),
-                    "Нечего сохранять: изображение не повёрнуто, не отражено и не обрезано".into()
-                ));
+                self.notice(tr!("Nothing to save: the image is neither turned, mirrored nor cropped").into());
                 return;
             }
             path.clone()
@@ -5184,7 +5154,7 @@ impl App {
     fn still_saving(&mut self) -> bool {
         let busy = self.saving.is_some() || self.reloading.is_some();
         if busy {
-            self.notice(tr!("Saving…".into(), "Сохранение…".into()));
+            self.notice(tr!("Saving…").into());
         }
         busy
     }
@@ -5204,7 +5174,7 @@ impl App {
         let targets: Vec<PathBuf> = self.targets().into_iter().filter(|p| p.is_file()).collect();
         let one = targets.len() == 1;
         if one && self.editable().is_none() && self.shown.as_ref().is_some_and(|(p, pic)| self.current.as_ref() == Some(p) && pic.meta.animated) {
-            self.notice(tr!("Animated images cannot be edited".into(), "Анимированные изображения не редактируются".into()));
+            self.notice(tr!("Animated images cannot be edited").into());
             return;
         }
         if targets.is_empty() {
@@ -5249,7 +5219,7 @@ impl App {
             .collect();
         let n = jobs.len();
         if n > 1 {
-            self.notice(tr!(format!("Removing metadata: 0 of {n}…"), format!("Удаление метаданных: 0 из {n}…")));
+            self.notice(tr!("Removing metadata: 0 of {n}…"));
         }
         self.start_save(ctx, jobs, true);
         if let Some(saving) = &mut self.saving {
@@ -5332,11 +5302,11 @@ impl App {
         let text = match (failed.first(), n) {
             (None, 1) => {
                 let name = file_name(&paths[0]);
-                tr!(format!("Dates changed: {name}"), format!("Даты изменены: {name}"))
+                tr!("Dates changed: {name}")
             }
-            (None, _) => tr!(format!("Dates changed: {n} files"), format!("Даты изменены, файлов: {n}")),
-            (Some(e), 0) if total == 1 => tr!(format!("Cannot change the dates of {e}"), format!("Не удалось изменить даты {e}")),
-            (Some(e), _) => tr!(format!("Dates changed in {n} of {total}; {e}"), format!("Даты изменены в {n} из {total}; {e}")),
+            (None, _) => tr!("Dates changed: {n} files"),
+            (Some(e), 0) if total == 1 => tr!("Cannot change the dates of {e}"),
+            (Some(e), _) => tr!("Dates changed in {n} of {total}; {e}"),
         };
         if !befores.is_empty() {
             self.push_undo(Undo::Dates(befores));
@@ -5357,8 +5327,8 @@ impl App {
         }
         self.dates_written(ctx, &restored);
         self.notice(match error {
-            None => tr!("Date change undone".into(), "Изменение дат отменено".into()),
-            Some(e) => tr!(format!("Cannot undo the date change of {e}"), format!("Не удалось отменить изменение дат {e}")),
+            None => tr!("Date change undone").into(),
+            Some(e) => tr!("Cannot undo the date change of {e}"),
         });
     }
 
@@ -5423,7 +5393,7 @@ impl App {
         if let Some(folder) = &settings.folder
             && let Err(e) = std::fs::create_dir_all(folder)
         {
-            self.notice(tr!(format!("Cannot save into {}: {e}", folder.display()), format!("Не удалось сохранить в {}: {e}", folder.display())));
+            self.notice(tr!("Cannot save into {}: {e}", folder.display()));
             return;
         }
         let (resize, remove) = (settings.resize(), settings.remove);
@@ -5461,7 +5431,7 @@ impl App {
             return;
         }
         if self.editable().is_none() && self.shown.as_ref().is_some_and(|(p, pic)| self.current.as_ref() == Some(p) && pic.meta.animated) {
-            self.notice(tr!("Animated images cannot be edited".into(), "Анимированные изображения не редактируются".into()));
+            self.notice(tr!("Animated images cannot be edited").into());
             return;
         }
         let Some(path) = self.current.clone().filter(|p| p.is_file()) else { return };
@@ -5492,7 +5462,7 @@ impl App {
             })
             .collect();
         let n = jobs.len();
-        self.notice(tr!(format!("Converting 0 of {n}…"), format!("Конвертирование: 0 из {n}…")));
+        self.notice(tr!("Converting 0 of {n}…"));
         self.start_save(ctx, jobs, true);
     }
 
@@ -5546,7 +5516,7 @@ impl App {
         let dir = crate::archive::folder_of(path).unwrap_or_default();
         let name = edit::suggested_name(path, &ext, suffix, |name| dir.join(name).exists());
         let mut dialog = rfd::FileDialog::new()
-            .set_title(tr!("Save As", "Сохранить как"))
+            .set_title(tr!("Save As"))
             .set_file_name(name)
             .set_parent(frame);
         for format in std::iter::once(first).chain(edit::Format::ALL.into_iter().filter(|&f| f != first)) {
@@ -5591,17 +5561,17 @@ impl App {
                 self.written(ctx, std::slice::from_ref(&job.dst));
                 if batch == Batch::Metadata {
                     self.notice(if folder::same_path(&job.src, &job.dst) {
-                        tr!(format!("Metadata removed: {name}"), format!("Метаданные удалены: {name}"))
+                        tr!("Metadata removed: {name}")
                     } else {
-                        tr!(format!("Saved without metadata: {name}"), format!("Сохранено без метаданных: {name}"))
+                        tr!("Saved without metadata: {name}")
                     });
                     return;
                 }
                 if convert {
                     self.notice(if batch == Batch::Options {
-                        tr!(format!("Saved: {name}"), format!("Сохранено: {name}"))
+                        tr!("Saved: {name}")
                     } else {
-                        tr!(format!("Converted: {name}"), format!("Сконвертировано: {name}"))
+                        tr!("Converted: {name}")
                     });
                     return;
                 }
@@ -5609,12 +5579,12 @@ impl App {
                     self.open(ctx, job.dst.clone());
                 }
                 self.notice(if saved.lossless {
-                    tr!(format!("Saved without recompression: {name}"), format!("Сохранено без пересжатия: {name}"))
+                    tr!("Saved without recompression: {name}")
                 } else {
-                    tr!(format!("Saved: {name}"), format!("Сохранено: {name}"))
+                    tr!("Saved: {name}")
                 });
             }
-            Err(e) => self.notice(tr!(format!("Cannot save {name}: {e}"), format!("Не удалось сохранить {name}: {e}"))),
+            Err(e) => self.notice(tr!("Cannot save {name}: {e}")),
         }
     }
 
@@ -5637,18 +5607,12 @@ impl App {
         }
         self.written(ctx, &paths);
         self.notice(match (failed.first(), batch) {
-            (None, Batch::Convert) => tr!(format!("Converted: {n} files"), format!("Сконвертировано файлов: {n}")),
-            (None, Batch::Metadata) => tr!(format!("Metadata removed: {n} files"), format!("Метаданные удалены, файлов: {n}")),
-            (None, Batch::Options) => tr!(format!("Saved: {n} files"), format!("Сохранено файлов: {n}")),
-            (Some(e), Batch::Convert) => tr!(
-                format!("Converted {n} of {total}; {e}"),
-                format!("Сконвертировано {n} из {total}; {e}")
-            ),
-            (Some(e), Batch::Metadata) => tr!(
-                format!("Metadata removed from {n} of {total}; {e}"),
-                format!("Метаданные удалены у {n} из {total}; {e}")
-            ),
-            (Some(e), Batch::Options) => tr!(format!("Saved {n} of {total}; {e}"), format!("Сохранено {n} из {total}; {e}")),
+            (None, Batch::Convert) => tr!("Converted: {n} files"),
+            (None, Batch::Metadata) => tr!("Metadata removed: {n} files"),
+            (None, Batch::Options) => tr!("Saved: {n} files"),
+            (Some(e), Batch::Convert) => tr!("Converted {n} of {total}; {e}"),
+            (Some(e), Batch::Metadata) => tr!("Metadata removed from {n} of {total}; {e}"),
+            (Some(e), Batch::Options) => tr!("Saved {n} of {total}; {e}"),
         });
     }
 
@@ -5718,7 +5682,7 @@ impl App {
         let Ok(result) = rx.try_recv() else { return };
         self.opening = None;
         if let Err(e) = result {
-            self.notice(tr!(format!("Cannot open the editor: {e}"), format!("Не удалось открыть редактор: {e}")));
+            self.notice(tr!("Cannot open the editor: {e}"));
         }
     }
 
@@ -5750,7 +5714,7 @@ impl App {
     fn save_pdf(&mut self, ctx: &egui::Context, frame: &eframe::Frame, of_targets: bool) {
         if let Some(p) = &self.pdf {
             let (done, total) = (p.done, p.total);
-            self.notice(tr!(format!("Making the PDF: {done} of {total} pages…"), format!("Создание PDF: {done} из {total} страниц…")));
+            self.notice(tr!("Making the PDF: {done} of {total} pages…"));
             return;
         }
         let pages = self.pdf_pages(of_targets);
@@ -5772,7 +5736,7 @@ impl App {
         };
         let name = edit::suggested_name(Path::new(&format!("{title}.pdf")), "pdf", "", |n| dir.join(n).exists());
         let mut dialog = rfd::FileDialog::new()
-            .set_title(tr!("Save as PDF", "Сохранить в PDF"))
+            .set_title(tr!("Save as PDF"))
             .set_file_name(name)
             .add_filter("PDF", &["pdf"])
             .set_parent(frame);
@@ -5798,7 +5762,7 @@ impl App {
             let _ = tx.send(crate::pdf::Progress::Done(result));
             ctx.request_repaint();
         });
-        self.notice(tr!(format!("Making the PDF: 0 of {total} pages…"), format!("Создание PDF: 0 из {total} страниц…")));
+        self.notice(tr!("Making the PDF: 0 of {total} pages…"));
         self.pdf = Some(Pdfing { dst, total, done: 0, stop, rx });
     }
 
@@ -5825,7 +5789,7 @@ impl App {
         let (done, total) = (p.done, p.total);
         let Some(result) = finished else {
             if done != before {
-                self.notice(tr!(format!("Making the PDF: {done} of {total} pages…"), format!("Создание PDF: {done} из {total} страниц…")));
+                self.notice(tr!("Making the PDF: {done} of {total} pages…"));
             }
             return;
         };
@@ -5835,12 +5799,12 @@ impl App {
             Ok(size) => {
                 let size = crate::format::file_size(size);
                 match total {
-                    1 => tr!(format!("Saved as PDF: {name}, 1 page, {size}"), format!("Сохранено в PDF: {name}, 1 страница, {size}")),
-                    _ => tr!(format!("Saved as PDF: {name}, {total} pages, {size}"), format!("Сохранено в PDF: {name}, страниц: {total}, {size}")),
+                    1 => tr!("Saved as PDF: {name}, 1 page, {size}"),
+                    _ => tr!("Saved as PDF: {name}, {total} pages, {size}"),
                 }
             }
-            Err(e) if e.is_empty() => tr!("Making the PDF stopped".into(), "Создание PDF остановлено".into()),
-            Err(e) => tr!(format!("Cannot save the PDF: {e}"), format!("Не удалось сохранить PDF: {e}")),
+            Err(e) if e.is_empty() => tr!("Making the PDF stopped").into(),
+            Err(e) => tr!("Cannot save the PDF: {e}"),
         });
     }
 
@@ -6026,8 +5990,8 @@ impl App {
             self.start_screen(ui, rect);
         } else {
             let text = match (&self.current, self.current.as_ref().and_then(|c| self.cache.get(c))) {
-                (Some(_), Some(Slot::Failed(e))) => Some(tr!(format!("Cannot open the image\n\n{e}"), format!("Не удалось открыть изображение\n\n{e}"))),
-                (None, _) if self.scan.is_none() => Some(tr!("No images in this folder".into(), "В этой папке нет изображений".into())),
+                (Some(_), Some(Slot::Failed(e))) => Some(tr!("Cannot open the image\n\n{e}")),
+                (None, _) if self.scan.is_none() => Some(tr!("No images in this folder").into()),
                 _ => None,
             };
             if let Some(text) = text {
@@ -6235,24 +6199,21 @@ impl App {
         ui.add_space(14.0);
         ui.label(egui::RichText::new("qview").size(30.0).strong().color(ink));
         ui.label(
-            egui::RichText::new(tr!(format!("Version {}", crate::VERSION), format!("Версия {}", crate::VERSION)))
+            egui::RichText::new(tr!("Version {}", crate::VERSION))
                 .color(ink.gamma_multiply(0.8)),
         );
         ui.add_space(18.0);
         let (open, gallery) = (crate::keymap::shortcut(Cmd::Open), crate::keymap::shortcut(Cmd::Gallery));
         let hint = match (open.is_empty(), gallery.is_empty()) {
-            (false, false) => tr!(
-                format!("Open an image with {open} or drop a file here; {gallery} opens the gallery"),
-                format!("Откройте изображение: {open} или перетащите файл сюда; {gallery} — галерея")
-            ),
-            _ => tr!("Open an image or drop a file here", "Откройте изображение или перетащите файл сюда").into(),
+            (false, false) => tr!("Open an image with {open} or drop a file here; {gallery} opens the gallery"),
+            _ => tr!("Open an image or drop a file here").into(),
         };
         ui.label(egui::RichText::new(hint).color(ink));
     }
 
     fn update_title(&mut self, ctx: &egui::Context) {
         let title = match (&self.current, &self.dir) {
-            (_, Some(_)) if self.gallery_open && self.in_favorites() => format!("{} - qview", tr!("Favorites", "Избранное")),
+            (_, Some(_)) if self.gallery_open && self.in_favorites() => format!("{} - qview", tr!("Favorites")),
             (_, Some(dir)) if self.gallery_open => format!("{} - qview", file_name(dir)),
             (Some(p), _) => format!("{} - qview", file_name(p)),
             _ => "qview".into(),
@@ -6275,15 +6236,15 @@ fn texel_scale(scale: f32, width: u32, texture_width: u32) -> f32 {
 /// The notice of `done` of `total` saved so far.
 fn batch_progress(batch: Batch, done: usize, total: usize) -> String {
     match batch {
-        Batch::Convert => tr!(format!("Converting {done} of {total}…"), format!("Конвертирование: {done} из {total}…")),
-        Batch::Metadata => tr!(format!("Removing metadata: {done} of {total}…"), format!("Удаление метаданных: {done} из {total}…")),
-        Batch::Options => tr!(format!("Saving {done} of {total}…"), format!("Сохранение: {done} из {total}…")),
+        Batch::Convert => tr!("Converting {done} of {total}…"),
+        Batch::Metadata => tr!("Removing metadata: {done} of {total}…"),
+        Batch::Options => tr!("Saving {done} of {total}…"),
     }
 }
 
 /// The notice of `done` of `total` files whose dates are changed so far.
 fn dates_progress(done: usize, total: usize) -> String {
-    tr!(format!("Changing dates: {done} of {total}…"), format!("Изменение дат: {done} из {total}…"))
+    tr!("Changing dates: {done} of {total}…")
 }
 
 /// The file name of `path` for display.
@@ -6479,11 +6440,9 @@ impl eframe::App for App {
             && let Err(e) = self.updates.launch_installer()
         {
             log::warn!("{e}");
-            win::error_box("qview", &tr!(format!("The update could not be installed.
+            win::error_box("qview", &tr!("The update could not be installed.
 
-{e}"), format!("Не удалось установить обновление.
-
-{e}")));
+{e}"));
         }
     }
 

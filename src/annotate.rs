@@ -83,9 +83,9 @@ impl Measure {
 
     pub fn label(self) -> &'static str {
         match self {
-            Measure::Line => tr!("Width", "Толщина"),
-            Measure::Text => tr!("Text", "Текст"),
-            Measure::Block => tr!("Blocks", "Блоки"),
+            Measure::Line => tr!(ctx = "line", "Width"),
+            Measure::Text => tr!("Text"),
+            Measure::Block => tr!("Blocks"),
         }
     }
 
@@ -128,9 +128,9 @@ impl TextStyle {
 
     pub fn label(self) -> &'static str {
         match self {
-            TextStyle::Outline => tr!("Outline", "Обводка"),
-            TextStyle::Plate => tr!("Plate", "Плашка"),
-            TextStyle::Plain => tr!("Plain", "Без обводки"),
+            TextStyle::Outline => tr!("Outline"),
+            TextStyle::Plate => tr!("Plate"),
+            TextStyle::Plain => tr!("Plain"),
         }
     }
 
@@ -158,9 +158,9 @@ impl ArrowHead {
 
     pub fn label(self) -> &'static str {
         match self {
-            ArrowHead::Blunt => tr!("Blunt", "Тупая"),
-            ArrowHead::Normal => tr!("Normal", "Обычная"),
-            ArrowHead::Sharp => tr!("Sharp", "Острая"),
+            ArrowHead::Blunt => tr!("Blunt"),
+            ArrowHead::Normal => tr!("Normal"),
+            ArrowHead::Sharp => tr!("Sharp"),
         }
     }
 
@@ -330,13 +330,13 @@ impl Tool {
 
     pub fn label(self) -> &'static str {
         match self {
-            Tool::Rect => tr!("Frame", "Рамка"),
-            Tool::Ellipse => tr!("Ellipse", "Овал"),
-            Tool::Line => tr!("Line", "Линия"),
-            Tool::Arrow => tr!("Arrow", "Стрелка"),
-            Tool::Pen => tr!("Pen", "Карандаш"),
-            Tool::Pixelate => tr!("Pixelate", "Пикселизация"),
-            Tool::Text => tr!("Text", "Текст"),
+            Tool::Rect => tr!("Frame"),
+            Tool::Ellipse => tr!("Ellipse"),
+            Tool::Line => tr!("Line"),
+            Tool::Arrow => tr!("Arrow"),
+            Tool::Pen => tr!("Pen"),
+            Tool::Pixelate => tr!("Pixelate"),
+            Tool::Text => tr!("Text"),
         }
     }
 

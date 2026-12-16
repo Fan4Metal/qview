@@ -38,14 +38,14 @@ impl App {
             .show(root_ui, |ui| {
                 rows(ui, |ui, part| match part {
                     Part::Right => {
-                    if ui.button(tr!("Cancel", "Отмена")).on_hover_text(shortcut(Cmd::Escape)).clicked() {
+                    if ui.button(tr!("Cancel")).on_hover_text(shortcut(Cmd::Escape)).clicked() {
                         clicked = Some(Cmd::Annotate);
                     }
-                    let save_as = egui::Button::new(tr!("Save As…", "Сохранить как…"));
+                    let save_as = egui::Button::new(tr!("Save As…"));
                     if ui.add_enabled(!saving, save_as).on_hover_text(shortcut(Cmd::SaveAs)).clicked() {
                         clicked = Some(Cmd::SaveAs);
                     }
-                    let save = egui::Button::new(tr!("Save", "Сохранить"));
+                    let save = egui::Button::new(tr!("Save"));
                     if ui.add_enabled(!saving, save).on_hover_text(keys_label(&[Action::MarkSave, Action::Save])).clicked() {
                         clicked = Some(Cmd::Save);
                     }
@@ -65,25 +65,25 @@ impl App {
                             }
                         }
                         ui.add_space(12.0);
-                        if ui.add_enabled(!a.undo.is_empty(), egui::Button::new(tr!("Undo", "Отменить"))).on_hover_text(shortcut(Cmd::Undo)).clicked() {
+                        if ui.add_enabled(!a.undo.is_empty(), egui::Button::new(tr!("Undo"))).on_hover_text(shortcut(Cmd::Undo)).clicked() {
                             clicked = Some(Cmd::Undo);
                         }
-                        let delete = egui::Button::new(tr!("Delete", "Удалить"));
+                        let delete = egui::Button::new(tr!("Delete"));
                         if ui.add_enabled(a.selected.is_some(), delete).on_hover_text(shortcut(Cmd::Delete)).clicked() {
                             clicked = Some(Cmd::Delete);
                         }
-                        let clear = egui::Button::new(tr!("Clear", "Очистить"));
-                        let tip = tr!("Delete every mark (Undo brings them back)", "Удалить все пометки (отмена возвращает их)");
+                        let clear = egui::Button::new(tr!("Clear"));
+                        let tip = tr!("Delete every mark (Undo brings them back)");
                         if ui.add_enabled(!a.marks.is_empty(), clear).on_hover_text(tip).clicked() {
                             a.clear();
                         }
                         ui.add_space(12.0);
-                        let tip = tr!("The marks in a list beside the image", "Пометки списком рядом с изображением");
+                        let tip = tr!("The marks in a list beside the image");
                         let tip = match keys_of(Scope::Marks, Cmd::MarkList) {
                             keys if keys.is_empty() => tip.to_owned(),
                             keys => format!("{tip} ({keys})"),
                         };
-                        if ui.selectable_label(list, tr!("List", "Список")).on_hover_text(tip).clicked() {
+                        if ui.selectable_label(list, tr!("List")).on_hover_text(tip).clicked() {
                             clicked = Some(Cmd::MarkList);
                         }
                     }
@@ -97,9 +97,9 @@ impl App {
                     ui.add_space(16.0);
                     let measure = a.measure();
                     let tip = match measure {
-                        Measure::Line => tr!("Width of lines ([ and ])", "Толщина линий ([ и ])"),
-                        Measure::Text => tr!("Height of text ([ and ])", "Высота текста ([ и ])"),
-                        Measure::Block => tr!("Side of the pixelation's blocks ([ and ])", "Сторона блоков пикселизации ([ и ])"),
+                        Measure::Line => tr!("Width of lines ([ and ])"),
+                        Measure::Text => tr!("Height of text ([ and ])"),
+                        Measure::Block => tr!("Side of the pixelation's blocks ([ and ])"),
                     };
                     ui.label(measure.label()).on_hover_text(tip);
                     let mut size = a.size();
@@ -188,7 +188,7 @@ fn marks_list(ui: &mut Ui, a: &mut Annotating) {
     let n = a.marks.len();
     ui.horizontal(|ui| {
         ui.add_space(4.0);
-        ui.label(RichText::new(tr!("Marks", "Пометки")).strong().color(Color32::WHITE));
+        ui.label(RichText::new(tr!("Marks")).strong().color(Color32::WHITE));
         if n > 0 {
             ui.label(RichText::new(n.to_string()).color(TEXT_WEAK));
         }
@@ -197,7 +197,7 @@ fn marks_list(ui: &mut Ui, a: &mut Annotating) {
     if n == 0 {
         ui.horizontal_wrapped(|ui| {
             ui.add_space(4.0);
-            ui.label(RichText::new(tr!("The marks drawn on the image are listed here", "Здесь появятся пометки, нарисованные на изображении")).color(TEXT_WEAK));
+            ui.label(RichText::new(tr!("The marks drawn on the image are listed here")).color(TEXT_WEAK));
         });
         return;
     }
@@ -262,9 +262,9 @@ fn mark_row(ui: &mut Ui, a: &mut Annotating, i: usize, follow: bool) -> Option<R
     if under || chosen {
         let last = a.marks.len() - 1;
         let buttons = [
-            (RowButton::Delete, true, tr!("Delete", "Удалить")),
-            (RowButton::Down, i > 0, tr!("Down: under the mark below", "Ниже: под пометку под ней")),
-            (RowButton::Up, i < last, tr!("Up: over the mark above", "Выше: поверх пометки над ней")),
+            (RowButton::Delete, true, tr!("Delete")),
+            (RowButton::Down, i > 0, tr!("Down: under the mark below")),
+            (RowButton::Up, i < last, tr!("Up: over the mark above")),
         ];
         for (k, (button, enabled, tip)) in buttons.into_iter().enumerate() {
             let r = Rect::from_center_size(pos2(right - 10.0, rect.center().y), vec2(20.0, 20.0));
@@ -312,7 +312,7 @@ fn mark_row(ui: &mut Ui, a: &mut Annotating, i: usize, follow: bool) -> Option<R
             Shape::Text(_, t) => t.clone(),
             _ => String::new(),
         };
-        response.on_hover_text(format!("{full}\n\n{}", tr!("A double click edits it", "Двойной щелчок — правка")))
+        response.on_hover_text(format!("{full}\n\n{}", tr!("A double click edits it")))
     } else {
         response
     };
@@ -360,7 +360,7 @@ fn describe(m: &Mark) -> (String, String) {
             let mut lines = t.lines().map(str::trim).filter(|l| !l.is_empty());
             let first = lines.next().unwrap_or_default();
             let more = if lines.next().is_some() { " …" } else { "" };
-            (tr!(format!("“{first}”{more}"), format!("«{first}»{more}")), String::new())
+            (tr!("“{first}”{more}"), String::new())
         }
         Shape::Rect(r) | Shape::Ellipse(r) | Shape::Pixelate(r) => (tool.label().into(), format!("{:.0} × {:.0}", r.width(), r.height())),
         Shape::Arrow(..) => (tool.label().into(), m.head.label().to_lowercase()),
@@ -481,7 +481,7 @@ fn disc(painter: &Painter, centre: Pos2, radius: f32, colour: Color32) {
 /// as `#rrggbb` and red, green and blue). The colour picked.
 fn own_colour(ui: &mut Ui, colour: Color32, custom: bool) -> Option<Color32> {
     let response = swatch(ui, custom, |p, centre, r| if custom { disc(p, centre, r, colour) } else { colour_wheel(p, centre, r) });
-    let response = response.on_hover_text(tr!("Any colour…", "Любой цвет…"));
+    let response = response.on_hover_text(tr!("Any colour…"));
     let mut picked = None;
     egui::Popup::menu(&response).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| picked = picker_fields(ui, colour));
     picked
@@ -492,8 +492,8 @@ fn own_colour(ui: &mut Ui, colour: Color32, custom: bool) -> Option<Color32> {
 /// out, a disc half of each) unless chosen in a popup like `own_colour`'s.
 fn contrast_choice(ui: &mut Ui, a: &mut Annotating) {
     let (label, tip) = match a.text_style {
-        TextStyle::Plate => (tr!("Letters", "Буквы"), tr!("Colour of the letters on the plate", "Цвет букв на плашке")),
-        _ => (tr!("Outline", "Обводка"), tr!("Colour of the outline", "Цвет обводки")),
+        TextStyle::Plate => (tr!("Letters"), tr!("Colour of the letters on the plate")),
+        _ => (tr!("Outline"), tr!("Colour of the outline")),
     };
     ui.label(RichText::new(label).color(TEXT_WEAK)).on_hover_text(tip);
     let shown = a.contrast.unwrap_or_else(|| annotate::outline(a.colour()));
@@ -509,7 +509,7 @@ fn contrast_choice(ui: &mut Ui, a: &mut Annotating) {
         }
     });
     let tip = if auto {
-        tr!(format!("{tip}: automatic, black or white"), format!("{tip}: авто, чёрный или белый"))
+        tr!("{tip}: automatic, black or white")
     } else {
         tip.to_string()
     };
@@ -517,8 +517,8 @@ fn contrast_choice(ui: &mut Ui, a: &mut Annotating) {
     let mut chosen = None;
     egui::Popup::menu(&response).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.horizontal(|ui| {
-            let tip = tr!("Black or white, whichever stands out", "Чёрный или белый — смотря что контрастнее");
-            if ui.selectable_label(auto, tr!("Automatic", "Авто")).on_hover_text(tip).clicked() {
+            let tip = tr!("Black or white, whichever stands out");
+            if ui.selectable_label(auto, tr!("Automatic")).on_hover_text(tip).clicked() {
                 chosen = Some(None);
             }
             for c in [Color32::BLACK, Color32::WHITE] {
@@ -734,7 +734,7 @@ fn font_choice(ui: &mut Ui, a: &mut Annotating) {
         .width(170.0)
         .height(420.0)
         .show_ui(ui, |ui| {
-            let filter = ui.add(egui::TextEdit::singleline(&mut a.font_filter).hint_text(tr!("Find a font", "Найти шрифт")));
+            let filter = ui.add(egui::TextEdit::singleline(&mut a.font_filter).hint_text(tr!("Find a font")));
             if !filter.has_focus() && a.font_filter.is_empty() {
                 filter.request_focus();
             }
@@ -746,11 +746,11 @@ fn font_choice(ui: &mut Ui, a: &mut Annotating) {
                 }
             }
         });
-    let bold = ui.selectable_label(font.bold, egui::RichText::new(tr!("B", "Ж")).strong()).on_hover_text(tr!("Bold", "Жирный"));
+    let bold = ui.selectable_label(font.bold, egui::RichText::new(tr!("B")).strong()).on_hover_text(tr!("Bold"));
     if bold.clicked() {
         font.bold = !font.bold;
     }
-    let italic = ui.selectable_label(font.italic, egui::RichText::new(tr!("I", "К")).italics()).on_hover_text(tr!("Italic", "Курсив"));
+    let italic = ui.selectable_label(font.italic, egui::RichText::new(tr!("I")).italics()).on_hover_text(tr!("Italic"));
     if italic.clicked() {
         font.italic = !font.italic;
     }
@@ -762,12 +762,12 @@ fn font_choice(ui: &mut Ui, a: &mut Annotating) {
 /// The user's presets (removed with ×), and the tool's style kept as a
 /// new one.
 fn presets_menu(ui: &mut Ui, a: &mut Annotating, presets: &mut Vec<Preset>) {
-    ui.menu_button(tr!("Presets", "Пресеты"), |ui| {
+    ui.menu_button(tr!("Presets"), |ui| {
         let current = a.preset();
         let mut chosen = None;
         let mut remove = None;
         if presets.is_empty() {
-            ui.label(tr!("None yet: set a tool up and save its style", "Пока нет: настройте инструмент и сохраните его стиль"));
+            ui.label(tr!("None yet: set a tool up and save its style"));
         }
         for (k, p) in presets.iter().enumerate() {
             ui.horizontal(|ui| {
@@ -776,7 +776,7 @@ fn presets_menu(ui: &mut Ui, a: &mut Annotating, presets: &mut Vec<Preset>) {
                 if ui.selectable_label(*p == current, p.label(a.unit)).clicked() {
                     chosen = Some(p.clone());
                 }
-                if ui.small_button("×").on_hover_text(tr!("Remove", "Убрать")).clicked() {
+                if ui.small_button("×").on_hover_text(tr!(ctx = "mark", "Remove")).clicked() {
                     remove = Some(k);
                 }
             });
@@ -790,8 +790,8 @@ fn presets_menu(ui: &mut Ui, a: &mut Annotating, presets: &mut Vec<Preset>) {
         }
         ui.separator();
         let known = presets.contains(&current);
-        let save = egui::Button::new(tr!("Save Current Style", "Сохранить текущий стиль"));
-        let tip = tr!("The tool with its colour, size and text style", "Инструмент с его цветом, размером и стилем текста");
+        let save = egui::Button::new(tr!("Save Current Style"));
+        let tip = tr!("The tool with its colour, size and text style");
         if ui.add_enabled(!known, save).on_hover_text(tip).clicked() {
             presets.push(current);
             ui.close();
@@ -1270,7 +1270,7 @@ fn text_field(a: &mut Annotating, ctx: &egui::Context, at: Pos2) {
             if ui.input(|i| i.key_pressed(Key::Escape)) {
                 cancel = true;
             }
-            let hint = tr!("Text; Shift+Enter for a new line", "Текст; Shift+Enter — новая строка");
+            let hint = tr!("Text; Shift+Enter for a new line");
             let edit = egui::TextEdit::multiline(&mut typing.text)
                 .id(Id::new(TEXT_ID))
                 .return_key(egui::KeyboardShortcut::new(Modifiers::SHIFT, Key::Enter))

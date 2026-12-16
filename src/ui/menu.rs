@@ -65,10 +65,10 @@ impl App {
             .show_separator_line(false)
             .show(root_ui, |ui| {
                 egui::MenuBar::new().ui(ui, |ui| {
-                    ui.menu_button(tr!("File", "Файл"), |ui| self.file_menu(ui));
-                    ui.menu_button(tr!("View", "Вид"), |ui| self.view_menu(ui));
-                    ui.menu_button(tr!("Favorites", "Избранное"), |ui| self.favorites_menu(ui));
-                    ui.menu_button(tr!("Help", "Справка"), |ui| self.help_menu(ui));
+                    ui.menu_button(tr!("File"), |ui| self.file_menu(ui));
+                    ui.menu_button(tr!("View"), |ui| self.view_menu(ui));
+                    ui.menu_button(tr!("Favorites"), |ui| self.favorites_menu(ui));
+                    ui.menu_button(tr!("Help"), |ui| self.help_menu(ui));
                 });
             });
     }
@@ -77,11 +77,11 @@ impl App {
     /// screen's (the items were always off there).
     fn file_menu(&mut self, ui: &mut Ui) {
         let e = self.enabled();
-        self.item(ui, tr!("Open…", "Открыть…").into(), Cmd::Open, true);
+        self.item(ui, tr!("Open…").into(), Cmd::Open, true);
         if !self.gallery_open {
-            self.item(ui, tr!("Save", "Сохранить").into(), Cmd::Save, e.edited);
-            self.item(ui, tr!("Save As…", "Сохранить как…").into(), Cmd::SaveAs, e.edit);
-            self.item(ui, tr!("Save With Options…", "Сохранить с параметрами…").into(), Cmd::SaveWithOptions, e.edit);
+            self.item(ui, tr!("Save").into(), Cmd::Save, e.edited);
+            self.item(ui, tr!("Save As…").into(), Cmd::SaveAs, e.edit);
+            self.item(ui, tr!("Save With Options…").into(), Cmd::SaveWithOptions, e.edit);
         } else {
             self.batch_save_item(ui);
         }
@@ -92,7 +92,7 @@ impl App {
         // The file waits while its image is cropped or marked.
         let file = e.file && !self.editing_image();
         self.editor_items(ui, file);
-        self.item(ui, tr!("Show in Explorer", "Показать в Проводнике").into(), Cmd::ShowInExplorer, file);
+        self.item(ui, tr!("Show in Explorer").into(), Cmd::ShowInExplorer, file);
         ui.separator();
         self.print_item(ui, e.file);
         self.wallpaper_item(ui, e.file);
@@ -101,13 +101,13 @@ impl App {
         self.copy_image_item(ui, e.file);
         let paste = crate::clipboard::can_paste() && !self.editing_image();
         // Fixed, not one of the keys (`keymap::fixed_reason`).
-        if ui.add_enabled(paste, Button::new(tr!("Paste", "Вставить")).shortcut_text("Ctrl+V")).clicked() {
+        if ui.add_enabled(paste, Button::new(tr!("Paste")).shortcut_text("Ctrl+V")).clicked() {
             self.clicked.push(Cmd::Paste);
             ui.close();
         }
         self.rename_item(ui, file);
         let (label, undo) = match &self.annotating {
-            Some(a) => (tr!("Undo Mark", "Отменить пометку"), !a.undo.is_empty()),
+            Some(a) => (tr!("Undo Mark"), !a.undo.is_empty()),
             None => (self.undo_label(), !self.undo.is_empty() && self.crop.is_none()),
         };
         self.item(ui, label.into(), Cmd::Undo, undo);
@@ -117,9 +117,9 @@ impl App {
         self.transfer_menu(ui, false, file);
         self.transfer_menu(ui, true, file);
         ui.separator();
-        self.item(ui, tr!("Settings…", "Настройки…").into(), Cmd::Settings, true);
+        self.item(ui, tr!("Settings…").into(), Cmd::Settings, true);
         ui.separator();
-        self.item(ui, tr!("Exit", "Выход").into(), Cmd::Close, true);
+        self.item(ui, tr!("Exit").into(), Cmd::Close, true);
     }
 
     /// What the gallery's cells show over their thumbnails, each on or off.
@@ -127,7 +127,7 @@ impl App {
     /// on or off in a row; a click outside the menus closes it.
     pub(super) fn badges_menu(&mut self, ui: &mut Ui) {
         let config = egui::containers::menu::MenuConfig::find(ui).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
-        let menu = egui::containers::menu::SubMenuButton::new(tr!("Thumbnail Badges", "Значки на миниатюрах")).config(config);
+        let menu = egui::containers::menu::SubMenuButton::new(tr!("Thumbnail Badges")).config(config);
         menu.ui(ui, |ui| {
             for b in crate::gallery::Badge::ALL {
                 if ui.add(Button::new(b.label()).selected(self.thumb_badges.has(b))).clicked() {
@@ -136,7 +136,7 @@ impl App {
             }
             ui.separator();
             let all = self.thumb_badges.all();
-            let text = if all { tr!("Hide All", "Скрыть все") } else { tr!("Show All", "Показать все") };
+            let text = if all { tr!("Hide All") } else { tr!("Show All") };
             if ui.button(text).clicked() {
                 self.clicked.push(Cmd::ThumbBadgesAll(!all));
             }
@@ -150,14 +150,14 @@ impl App {
         let on = self.dups.is_some();
         let can = on || (self.listed_count() > 1 && self.scan.is_none());
         let shortcut = if on { "Esc" } else { "" };
-        let button = Button::new(tr!("Find Duplicates", "Поиск дубликатов")).shortcut_text(shortcut).selected(on);
+        let button = Button::new(tr!("Find Duplicates")).shortcut_text(shortcut).selected(on);
         if ui.add_enabled(can, button).clicked() {
             self.clicked.push(Cmd::Duplicates);
             ui.close();
         }
         if self.dups_shown() {
             let any = !self.dup_copies().is_empty();
-            self.item(ui, tr!("Select Copies", "Выбрать копии").into(), Cmd::SelectCopies, any);
+            self.item(ui, tr!("Select Copies").into(), Cmd::SelectCopies, any);
         }
     }
 
@@ -171,42 +171,42 @@ impl App {
     fn view_menu(&mut self, ui: &mut Ui) {
         let e = self.enabled();
         let gallery = self.gallery_open;
-        ui.menu_button(tr!("Go", "Переход"), |ui| {
-            self.item(ui, tr!("Previous", "Предыдущее").into(), Cmd::Prev, e.prev);
-            self.item(ui, tr!("Next", "Следующее").into(), Cmd::Next, e.next);
-            self.item(ui, tr!("First", "Первое").into(), Cmd::First, e.any);
-            self.item(ui, tr!("Last", "Последнее").into(), Cmd::Last, e.any);
+        ui.menu_button(tr!("Go"), |ui| {
+            self.item(ui, tr!("Previous").into(), Cmd::Prev, e.prev);
+            self.item(ui, tr!("Next").into(), Cmd::Next, e.next);
+            self.item(ui, tr!("First").into(), Cmd::First, e.any);
+            self.item(ui, tr!("Last").into(), Cmd::Last, e.any);
         });
-        ui.menu_button(tr!("Sort", "Сортировка"), |ui| self.sort_menu(ui));
+        ui.menu_button(tr!("Sort"), |ui| self.sort_menu(ui));
         self.duplicates_items(ui);
         ui.separator();
         if gallery {
             self.badges_menu(ui);
-            self.item(ui, tr!("Larger Thumbnails", "Крупнее миниатюры").into(), Cmd::ZoomIn, true);
-            self.item(ui, tr!("Smaller Thumbnails", "Мельче миниатюры").into(), Cmd::ZoomOut, true);
+            self.item(ui, tr!("Larger Thumbnails").into(), Cmd::ZoomIn, true);
+            self.item(ui, tr!("Smaller Thumbnails").into(), Cmd::ZoomOut, true);
         } else {
-            ui.menu_button(tr!("Zoom", "Масштаб"), |ui| self.zoom_items(ui, &e));
+            ui.menu_button(tr!("Zoom"), |ui| self.zoom_items(ui, &e));
             self.rotate_menu(ui, &e);
             self.crop_item(ui, &e);
             self.annotate_item(ui, &e);
             self.animation_menu(ui);
         }
         ui.separator();
-        self.item(ui, tr!("Full Screen", "Полный экран").into(), Cmd::FullScreen, true);
+        self.item(ui, tr!("Full Screen").into(), Cmd::FullScreen, true);
         self.slideshow_item(ui);
         ui.separator();
-        ui.menu_button(tr!("Panels", "Панели"), |ui| {
-            self.check_item(ui, tr!("Menu Bar", "Строка меню").into(), Cmd::ToggleMenuBar, self.show_menu_bar);
-            self.check_item(ui, tr!("Toolbar", "Панель инструментов").into(), Cmd::ToggleToolbar, self.show_toolbar);
-            self.check_item(ui, tr!("Status Bar", "Строка состояния").into(), Cmd::ToggleStatusBar, self.show_status_bar);
-            self.check_item(ui, tr!("Information", "Сведения").into(), Cmd::Info, self.show_info);
+        ui.menu_button(tr!("Panels"), |ui| {
+            self.check_item(ui, tr!("Menu Bar").into(), Cmd::ToggleMenuBar, self.show_menu_bar);
+            self.check_item(ui, tr!("Toolbar").into(), Cmd::ToggleToolbar, self.show_toolbar);
+            self.check_item(ui, tr!("Status Bar").into(), Cmd::ToggleStatusBar, self.show_status_bar);
+            self.check_item(ui, tr!("Information").into(), Cmd::Info, self.show_info);
         });
         if !gallery {
-            ui.menu_button(tr!("Background", "Фон"), |ui| self.background_menu(ui));
+            ui.menu_button(tr!("Background"), |ui| self.background_menu(ui));
             self.filtering_menu(ui);
         }
         ui.separator();
-        self.item(ui, tr!("Refresh", "Обновить").into(), Cmd::Refresh, e.file);
+        self.item(ui, tr!("Refresh").into(), Cmd::Refresh, e.file);
     }
 
     /// Convert To: the formats the current image can be converted to, a
@@ -217,8 +217,8 @@ impl App {
         let own = self.current.as_deref().and_then(Format::of).filter(|&f| f != Format::WebP);
         ui.add_enabled_ui(self.can_convert(), |ui| {
             let text = match self.several() {
-                Some(n) => tr!(format!("Convert {n} Files To"), format!("Конвертировать файлы ({n}) в")),
-                None => tr!("Convert To", "Конвертировать в").into(),
+                Some(n) => tr!("Convert {n} Files To"),
+                None => tr!("Convert To").into(),
             };
             ui.menu_button(text, |ui| {
                 for format in Format::ALL {
@@ -229,29 +229,26 @@ impl App {
     }
 
     fn zoom_items(&mut self, ui: &mut Ui, e: &Enabled) {
-        self.item(ui, tr!("Zoom In", "Увеличить").into(), Cmd::ZoomIn, e.image);
-        self.item(ui, tr!("Zoom Out", "Уменьшить").into(), Cmd::ZoomOut, e.image);
-        self.item(ui, tr!("Actual Size", "Реальный размер").into(), Cmd::Actual, e.image);
-        self.item(ui, tr!("Fit Image", "Вписать в окно").into(), Cmd::Fit, e.image);
-        self.item(ui, tr!("Fill Window", "Заполнить окно").into(), Cmd::Fill, e.image);
-        self.item(ui, tr!("Fill Entire Window", "Заполнить окно целиком").into(), Cmd::Cover, e.image);
+        self.item(ui, tr!("Zoom In").into(), Cmd::ZoomIn, e.image);
+        self.item(ui, tr!("Zoom Out").into(), Cmd::ZoomOut, e.image);
+        self.item(ui, tr!("Actual Size").into(), Cmd::Actual, e.image);
+        self.item(ui, tr!("Fit Image").into(), Cmd::Fit, e.image);
+        self.item(ui, tr!("Fill Window").into(), Cmd::Fill, e.image);
+        self.item(ui, tr!("Fill Entire Window").into(), Cmd::Cover, e.image);
         let keep = self.view.keep;
-        self.check_item(ui, tr!("Keep Zoom and Position", "Сохранять масштаб и положение").into(), Cmd::KeepZoom, keep);
+        self.check_item(ui, tr!("Keep Zoom and Position").into(), Cmd::KeepZoom, keep);
         ui.separator();
-        self.check_item(ui, tr!("Navigator", "Навигатор").into(), Cmd::Navigator, self.navigator);
-        let tip = tr!(
-            "The navigator shows while the image is zoomed or moved and under the pointer, and fades out a moment later",
-            "Навигатор показывается, пока изображение увеличивают или сдвигают, и под указателем, а вскоре после этого гаснет"
-        );
+        self.check_item(ui, tr!("Navigator").into(), Cmd::Navigator, self.navigator);
+        let tip = tr!("The navigator shows while the image is zoomed or moved and under the pointer, and fades out a moment later");
         ui.add_enabled_ui(self.navigator, |ui| {
-            ui.menu_button(tr!("Navigator Position", "Положение навигатора"), |ui| {
+            ui.menu_button(tr!("Navigator Position"), |ui| {
                 for corner in crate::view::Corner::ALL {
                     self.check_item(ui, corner.label().into(), Cmd::NavigatorCorner(corner), self.navigator_corner == corner);
                 }
             });
         });
         ui.add_enabled_ui(self.navigator, |ui| {
-            self.check_item(ui, tr!("Hide Navigator When Idle", "Скрывать навигатор без действий").into(), Cmd::NavigatorHides, self.navigator_hides);
+            self.check_item(ui, tr!("Hide Navigator When Idle").into(), Cmd::NavigatorHides, self.navigator_hides);
         })
         .response
         .on_hover_text(tip);
@@ -260,7 +257,7 @@ impl App {
     /// The image's filtering (View → Filtering; in the context menu under
     /// Zoom); how reduced images are averaged is in the settings.
     fn filtering_menu(&mut self, ui: &mut Ui) {
-        ui.menu_button(tr!("Filtering", "Фильтрация"), |ui| {
+        ui.menu_button(tr!("Filtering"), |ui| {
             for filter in crate::view::Filter::ALL {
                 if ui.add(Button::new(filter.label()).selected(self.filter == filter)).clicked() {
                     self.filter = filter;
@@ -276,12 +273,12 @@ impl App {
         if let Some((path, ..)) = self.paged().filter(|_| self.player.is_none()) {
             let tiff = matches!(&self.shown, Some((p, pic)) if *p == path && pic.meta.format == "TIFF");
             let (menu, next, previous) = if tiff {
-                (tr!("Pages", "Страницы"), tr!("Next Page", "Следующая страница"), tr!("Previous Page", "Предыдущая страница"))
+                (tr!("Pages"), tr!("Next Page"), tr!("Previous Page"))
             } else {
                 (
-                    tr!("Images in the File", "Изображения файла"),
-                    tr!("Next in the File", "Следующее в файле"),
-                    tr!("Previous in the File", "Предыдущее в файле"),
+                    tr!("Images in the File"),
+                    tr!("Next in the File"),
+                    tr!("Previous in the File"),
                 )
             };
             ui.menu_button(menu, |ui| {
@@ -291,7 +288,7 @@ impl App {
             return;
         }
         ui.add_enabled_ui(self.player.is_some(), |ui| {
-            ui.menu_button(tr!("Animation", "Анимация"), |ui| self.animation_items(ui))
+            ui.menu_button(tr!("Animation"), |ui| self.animation_items(ui))
         });
     }
 
@@ -299,26 +296,26 @@ impl App {
     fn animation_items(&mut self, ui: &mut Ui) {
         let playing = self.player.is_some();
         let paused = self.player.as_ref().is_some_and(|p| p.paused());
-        let text = tr!("Pause Animation", "Приостановить анимацию");
+        let text = tr!("Pause Animation");
         if ui.add_enabled(playing, Button::new(text).shortcut_text(shortcut(Cmd::Pause)).selected(paused)).clicked() {
             self.clicked.push(Cmd::Pause);
             ui.close();
         }
-        self.item(ui, tr!("Next Frame", "Следующий кадр").into(), Cmd::NextFrame, playing);
-        self.item(ui, tr!("Previous Frame", "Предыдущий кадр").into(), Cmd::PrevFrame, playing);
+        self.item(ui, tr!("Next Frame").into(), Cmd::NextFrame, playing);
+        self.item(ui, tr!("Previous Frame").into(), Cmd::PrevFrame, playing);
     }
 
     /// Start or stop the slideshow; its interval and whether it loops are
     /// in the settings.
     fn slideshow_item(&mut self, ui: &mut Ui) {
         let running = self.slideshow.is_some();
-        let text = if running { tr!("Stop Slideshow", "Остановить слайд-шоу") } else { tr!("Slideshow", "Слайд-шоу") };
+        let text = if running { tr!("Stop Slideshow") } else { tr!("Slideshow") };
         self.item(ui, text.into(), Cmd::Slideshow, running || self.current.is_some());
     }
 
     /// The turns and the mirrors, as one submenu.
     fn rotate_menu(&mut self, ui: &mut Ui, e: &Enabled) {
-        ui.menu_button(tr!("Rotate and Flip", "Поворот и отражение"), |ui| {
+        ui.menu_button(tr!("Rotate and Flip"), |ui| {
             self.turn_items(ui, e);
             ui.separator();
             self.flip_items(ui, e);
@@ -326,23 +323,20 @@ impl App {
     }
 
     fn turn_items(&mut self, ui: &mut Ui, e: &Enabled) {
-        self.item(ui, tr!("Rotate Left", "Повернуть влево").into(), Cmd::RotateLeft, e.turn);
-        self.item(ui, tr!("Rotate Right", "Повернуть вправо").into(), Cmd::RotateRight, e.turn);
+        self.item(ui, tr!("Rotate Left").into(), Cmd::RotateLeft, e.turn);
+        self.item(ui, tr!("Rotate Right").into(), Cmd::RotateRight, e.turn);
     }
 
     fn flip_items(&mut self, ui: &mut Ui, e: &Enabled) {
-        self.item(ui, tr!("Flip Horizontally", "Отразить по горизонтали").into(), Cmd::FlipHorizontal, e.turn);
-        self.item(ui, tr!("Flip Vertically", "Отразить по вертикали").into(), Cmd::FlipVertical, e.turn);
+        self.item(ui, tr!("Flip Horizontally").into(), Cmd::FlipHorizontal, e.turn);
+        self.item(ui, tr!("Flip Vertically").into(), Cmd::FlipVertical, e.turn);
     }
 
     /// Marks over the image: frames, arrows, pixelated areas, text.
     fn annotate_item(&mut self, ui: &mut Ui, e: &Enabled) {
         let on = self.annotating.is_some();
-        let tip = tr!(
-            "Frames, ellipses, arrows, pixelated areas and text over the image, saved into it",
-            "Рамки, овалы, стрелки, пикселизация и надписи поверх изображения, сохраняемые в него"
-        );
-        let button = Button::new(tr!("Mark Up", "Пометки")).shortcut_text(shortcut(Cmd::Annotate)).selected(on);
+        let tip = tr!("Frames, ellipses, arrows, pixelated areas and text over the image, saved into it");
+        let button = Button::new(tr!("Mark Up")).shortcut_text(shortcut(Cmd::Annotate)).selected(on);
         if ui.add_enabled(e.edit, button).on_hover_text(tip).clicked() {
             self.clicked.push(Cmd::Annotate);
             ui.close();
@@ -353,7 +347,7 @@ impl App {
         let cropping = self.crop.is_some();
         // Not while marking, which waits for nothing but its own commands.
         let enabled = e.edit && self.annotating.is_none();
-        if ui.add_enabled(enabled, Button::new(tr!("Crop", "Обрезать")).shortcut_text(shortcut(Cmd::Crop)).selected(cropping)).clicked() {
+        if ui.add_enabled(enabled, Button::new(tr!("Crop")).shortcut_text(shortcut(Cmd::Crop)).selected(cropping)).clicked() {
             self.clicked.push(Cmd::Crop);
             ui.close();
         }
@@ -367,19 +361,19 @@ impl App {
         let favorites = self.in_favorites();
         for key in SortKey::ALL {
             let name = match key {
-                SortKey::Name => tr!("By Name", "По имени"),
-                SortKey::Modified => tr!("By Date Modified", "По дате изменения"),
-                SortKey::Taken => tr!("By Date Taken", "По дате съёмки"),
-                SortKey::Size => tr!("By Size", "По размеру"),
-                SortKey::Rating => tr!("By Rating", "По рейтингу"),
-                SortKey::Type => tr!("By Type", "По типу"),
-                SortKey::Added if favorites => tr!("By Date Added", "По дате добавления"),
+                SortKey::Name => tr!("By Name"),
+                SortKey::Modified => tr!("By Date Modified"),
+                SortKey::Taken => tr!("By Date Taken"),
+                SortKey::Size => tr!("By Size"),
+                SortKey::Rating => tr!("By Rating"),
+                SortKey::Type => tr!("By Type"),
+                SortKey::Added if favorites => tr!("By Date Added"),
                 SortKey::Added => continue,
             };
             self.check_item(ui, name.into(), Cmd::SortBy(key), order.key == key);
         }
         ui.separator();
-        self.check_item(ui, tr!("Descending", "По убыванию").into(), Cmd::SortDescending, order.descending);
+        self.check_item(ui, tr!("Descending").into(), Cmd::SortDescending, order.descending);
     }
 
     /// Presets, and a picker for any other colour; the picker is drawn in
@@ -393,30 +387,30 @@ impl App {
             }
         }
         ui.separator();
-        let text = tr!("Checkerboard Behind Transparency", "Шахматка под прозрачными областями");
+        let text = tr!("Checkerboard Behind Transparency");
         if ui.add(Button::new(text).selected(self.checker)).clicked() {
             self.checker = !self.checker;
             ui.close();
         }
         ui.separator();
-        ui.label(tr!("Other colour:", "Другой цвет:"));
+        ui.label(tr!("Other colour:"));
         egui::color_picker::color_picker_color32(ui, &mut self.background, egui::color_picker::Alpha::Opaque);
     }
 
     fn favorites_menu(&mut self, ui: &mut Ui) {
         let e = self.enabled();
         self.favorite_item(ui, e.file);
-        self.item(ui, tr!("Show Favorites", "Показать избранное").into(), Cmd::Favorites, true);
+        self.item(ui, tr!("Show Favorites").into(), Cmd::Favorites, true);
         self.go_to_folder_item(ui);
         ui.separator();
         self.favorites_items(ui);
         self.clear_favorites_item(ui);
         ui.separator();
-        self.item(ui, tr!("Show Quick Access", "Показать быстрый доступ").into(), Cmd::QuickAccess, true);
+        self.item(ui, tr!("Show Quick Access").into(), Cmd::QuickAccess, true);
         match self.pinnable_dir() {
             Some(dir) => self.pin_item(ui, dir, true),
             None => {
-                ui.add_enabled(false, Button::new(tr!("Pin This Folder", "Закрепить эту папку")));
+                ui.add_enabled(false, Button::new(tr!("Pin This Folder")));
             }
         }
         self.unpin_all_item(ui);
@@ -425,22 +419,19 @@ impl App {
     /// Unpin every folder from Quick Access, after a confirmation.
     pub(super) fn unpin_all_item(&mut self, ui: &mut Ui) {
         let any = self.pinned.len() > 0;
-        self.item(ui, tr!("Unpin All…", "Открепить все…").into(), Cmd::UnpinAll, any);
+        self.item(ui, tr!("Unpin All…").into(), Cmd::UnpinAll, any);
     }
 
     /// Pin `dir` to Quick Access, or unpin it; `this`: it is the folder
     /// listed ("This Folder"), otherwise a sub-folder's cell.
     pub(super) fn pin_item(&mut self, ui: &mut Ui, dir: PathBuf, this: bool) {
         let text = match (self.pinned.contains(&dir), this) {
-            (false, true) => tr!("Pin This Folder", "Закрепить эту папку"),
-            (true, true) => tr!("Unpin This Folder", "Открепить эту папку"),
-            (false, false) => tr!("Pin to Quick Access", "Закрепить на панели быстрого доступа"),
-            (true, false) => tr!("Unpin from Quick Access", "Открепить от панели быстрого доступа"),
+            (false, true) => tr!("Pin This Folder"),
+            (true, true) => tr!("Unpin This Folder"),
+            (false, false) => tr!("Pin to Quick Access"),
+            (true, false) => tr!("Unpin from Quick Access"),
         };
-        let button = ui.add(Button::new(text)).on_hover_text(tr!(
-            "Pinned folders are shown under Quick Access in the tree; given a key there, a folder takes the image with Alt+1…9",
-            "Закреплённые папки показываются в дереве под «Быстрым доступом»; папка с назначенной там клавишей принимает изображение по Alt+1…9"
-        ));
+        let button = ui.add(Button::new(text)).on_hover_text(tr!("Pinned folders are shown under Quick Access in the tree; given a key there, a folder takes the image with Alt+1…9"));
         if button.clicked() {
             self.toggle_pin(dir);
             ui.close();
@@ -458,10 +449,10 @@ impl App {
         /// The sub-folders shown without scrolling.
         const FOLDER_ROWS: f32 = 12.0;
         let text = match (copy, self.several()) {
-            (false, Some(n)) => tr!(format!("Move {n} Files to Folder"), format!("Переместить файлы ({n}) в папку")),
-            (false, None) => tr!("Move to Folder", "Переместить в папку").into(),
-            (true, Some(n)) => tr!(format!("Copy {n} Files to Folder"), format!("Копировать файлы ({n}) в папку")),
-            (true, None) => tr!("Copy to Folder", "Копировать в папку").into(),
+            (false, Some(n)) => tr!("Move {n} Files to Folder"),
+            (false, None) => tr!("Move to Folder").into(),
+            (true, Some(n)) => tr!("Copy {n} Files to Folder"),
+            (true, None) => tr!("Copy to Folder").into(),
         };
         let keyed = self.pinned.keyed();
         ui.add_enabled_ui(enabled && !self.in_archive(), |ui| {
@@ -505,10 +496,10 @@ impl App {
                         ui.separator();
                     }
                     let cmd = if copy { Cmd::CopyToNew } else { Cmd::MoveToNew };
-                    self.item(ui, tr!("New Folder…", "Новая папка…").into(), cmd, true);
+                    self.item(ui, tr!("New Folder…").into(), cmd, true);
                 }
                 let cmd = if copy { Cmd::CopyToOther } else { Cmd::MoveToOther };
-                self.item(ui, tr!("Other Folder…", "Другая папка…").into(), cmd, true);
+                self.item(ui, tr!("Other Folder…").into(), cmd, true);
             })
         });
     }
@@ -532,7 +523,7 @@ impl App {
     /// Clear the favourites, after a confirmation.
     pub(super) fn clear_favorites_item(&mut self, ui: &mut Ui) {
         let any = self.favorites.len() > 0;
-        self.item(ui, tr!("Clear Favorites…", "Очистить избранное…").into(), Cmd::ClearFavorites, any);
+        self.item(ui, tr!("Clear Favorites…").into(), Cmd::ClearFavorites, any);
     }
 
     /// Add the current image, or those chosen, to the favourites, or
@@ -541,9 +532,9 @@ impl App {
         let enabled = enabled && !self.in_archive();
         let targets = self.targets();
         let text = if !targets.is_empty() && targets.iter().all(|p| self.favorites.contains(p)) {
-            tr!("Remove from Favorites", "Убрать из избранного")
+            tr!("Remove from Favorites")
         } else {
-            tr!("Add to Favorites", "Добавить в избранное")
+            tr!("Add to Favorites")
         };
         self.item(ui, text.into(), Cmd::Favorite, enabled);
     }
@@ -554,10 +545,10 @@ impl App {
         let enabled = enabled && !self.in_archive();
         let now = self.shared_rating();
         ui.add_enabled_ui(enabled, |ui| {
-            ui.menu_button(tr!("Rating", "Рейтинг"), |ui| {
+            ui.menu_button(tr!("Rating"), |ui| {
                 for n in (0..=crate::rating::MAX).rev() {
                     let text = match n {
-                        0 => tr!("No Rating", "Без рейтинга").to_string(),
+                        0 => tr!("No Rating").to_string(),
                         n => crate::format::stars(n as u32),
                     };
                     self.check_item(ui, text, Cmd::Rate(n), now == Some(n));
@@ -573,11 +564,11 @@ impl App {
         let enabled = enabled && !self.in_archive();
         self.open_in_editor_item(ui, enabled);
         ui.add_enabled_ui(enabled, |ui| {
-            ui.menu_button(tr!("Edit With", "Редактировать в"), |ui| {
+            ui.menu_button(tr!("Edit With"), |ui| {
                 // Read from Windows only while the menu is open.
                 let choices = self.editor_choices();
                 if choices.is_empty() {
-                    ui.weak(tr!("Windows offers no programs", "Windows не предлагает программ"));
+                    ui.weak(tr!("Windows offers no programs"));
                 }
                 for (k, editor) in choices.iter().enumerate() {
                     let on = self.editor.as_ref().is_some_and(|e| e.id.eq_ignore_ascii_case(&editor.id));
@@ -588,7 +579,7 @@ impl App {
                 }
                 self.menu_editors = choices;
                 ui.separator();
-                self.item(ui, tr!("Other Program…", "Другая программа…").into(), Cmd::EditWithOther, true);
+                self.item(ui, tr!("Other Program…").into(), Cmd::EditWithOther, true);
             })
         });
     }
@@ -597,8 +588,8 @@ impl App {
     fn open_in_editor_item(&mut self, ui: &mut Ui, enabled: bool) {
         let enabled = enabled && !self.in_archive();
         let text = match &self.editor {
-            Some(e) => tr!(format!("Open in {}", e.name), format!("Открыть в {}", e.name)),
-            None => tr!("Open in Editor", "Открыть в редакторе").into(),
+            Some(e) => tr!("Open in {}", e.name),
+            None => tr!("Open in Editor").into(),
         };
         self.item(ui, text, Cmd::Edit, enabled);
     }
@@ -620,44 +611,32 @@ impl App {
     /// The file itself, as Explorer copies it.
     pub(super) fn copy_item(&mut self, ui: &mut Ui, enabled: bool) {
         let text = match self.several() {
-            Some(n) => tr!(format!("Copy {n} Files"), format!("Копировать файлы ({n})")),
-            None => tr!("Copy File", "Копировать файл").into(),
+            Some(n) => tr!("Copy {n} Files"),
+            None => tr!("Copy File").into(),
         };
-        let tip = tr!(
-            "The file, to paste into Explorer, a messenger or an e-mail",
-            "Файл — для вставки в Проводник, мессенджер или письмо"
-        );
+        let tip = tr!("The file, to paste into Explorer, a messenger or an e-mail");
         self.item_explained(ui, text, Cmd::Copy, enabled, tip);
     }
 
     /// The pixels, as shown.
     pub(super) fn copy_image_item(&mut self, ui: &mut Ui, enabled: bool) {
-        let tip = tr!(
-            "The picture as shown (rotated, cropped), to paste into an editor or a document",
-            "Картинка в показанном виде (с поворотом и обрезкой) — для вставки в редактор или документ"
-        );
+        let tip = tr!("The picture as shown (rotated, cropped), to paste into an editor or a document");
         // The clipboard holds one picture; several go as files.
         let (enabled, tip) = match self.several() {
-            Some(_) => (false, tr!(
-                "One image at a time: the clipboard holds one picture. Copy Files copies them all",
-                "Только одно изображение: в буфере обмена помещается одна картинка. Все копирует «Копировать файлы»"
-            )),
+            Some(_) => (false, tr!("One image at a time: the clipboard holds one picture. Copy Files copies them all")),
             None => (enabled, tip),
         };
-        self.item_explained(ui, tr!("Copy Image", "Копировать картинку").into(), Cmd::CopyImage, enabled, tip);
+        self.item_explained(ui, tr!("Copy Image").into(), Cmd::CopyImage, enabled, tip);
     }
 
     /// Remove Metadata's dialog for the current image, or those chosen in
     /// the gallery: for sharing photos without where and when they were
     /// taken.
     pub(super) fn remove_metadata_item(&mut self, ui: &mut Ui) {
-        let tip = tr!(
-            "Choose what to remove: the location, the date, the camera, the author…; into a copy or the file itself. A JPEG keeps its pixels as they are",
-            "Выбрать, что удалить: место съёмки, дату, камеру, автора…; в копии или в самом файле. Пиксели JPEG не пересжимаются"
-        );
+        let tip = tr!("Choose what to remove: the location, the date, the camera, the author…; into a copy or the file itself. A JPEG keeps its pixels as they are");
         let text = match self.several() {
-            Some(n) => tr!(format!("Remove Metadata from {n} Files…"), format!("Удалить метаданные файлов ({n})…")),
-            None => tr!("Remove Metadata…", "Удалить метаданные…").into(),
+            Some(n) => tr!("Remove Metadata from {n} Files…"),
+            None => tr!("Remove Metadata…").into(),
         };
         self.item_explained(ui, text, Cmd::RemoveMetadata, self.can_convert(), tip);
     }
@@ -665,13 +644,10 @@ impl App {
     /// Change Date Taken's dialog for the current image, or those chosen in
     /// the gallery: a camera whose clock was wrong, the files' own dates.
     pub(super) fn change_dates_item(&mut self, ui: &mut Ui) {
-        let tip = tr!(
-            "Set when it was taken or move the dates of a series by an amount (a camera's clock was wrong); set the files' dates created and modified to the date taken",
-            "Задать дату съёмки или сдвинуть даты серии на нужное время (неверные часы камеры); выставить даты создания и изменения файлов по дате съёмки"
-        );
+        let tip = tr!("Set when it was taken or move the dates of a series by an amount (a camera's clock was wrong); set the files' dates created and modified to the date taken");
         let text = match self.several() {
-            Some(n) => tr!(format!("Change Date Taken of {n} Files…"), format!("Изменить дату съёмки файлов ({n})…")),
-            None => tr!("Change Date Taken…", "Изменить дату съёмки…").into(),
+            Some(n) => tr!("Change Date Taken of {n} Files…"),
+            None => tr!("Change Date Taken…").into(),
         };
         self.item_explained(ui, text, Cmd::ChangeDates, self.can_convert(), tip);
     }
@@ -679,13 +655,10 @@ impl App {
     /// Save With Options in the gallery, for the images chosen or the
     /// current one: shrunk, converted, without metadata, into a folder.
     pub(super) fn batch_save_item(&mut self, ui: &mut Ui) {
-        let tip = tr!(
-            "Copies shrunk to a longer side or by a percent, in a format, a JPEG at a quality, with or without metadata, beside the files or into a folder",
-            "Копии, уменьшенные по длинной стороне или в процентах, в выбранном формате и качестве JPEG, с метаданными или без, рядом с файлами или в папку"
-        );
+        let tip = tr!("Copies shrunk to a longer side or by a percent, in a format, a JPEG at a quality, with or without metadata, beside the files or into a folder");
         let text = match self.several() {
-            Some(n) => tr!(format!("Save {n} Files With Options…"), format!("Сохранить файлы ({n}) с параметрами…")),
-            None => tr!("Save With Options…", "Сохранить с параметрами…").into(),
+            Some(n) => tr!("Save {n} Files With Options…"),
+            None => tr!("Save With Options…").into(),
         };
         let enabled = self.can_batch_save();
         self.item_explained(ui, text, Cmd::SaveWithOptions, enabled, tip);
@@ -696,50 +669,44 @@ impl App {
     /// Making PDF while one is made.
     pub(super) fn pdf_item(&mut self, ui: &mut Ui, of_targets: bool) {
         if self.making_pdf() {
-            self.item(ui, tr!("Stop Making PDF", "Остановить создание PDF").into(), Cmd::StopPdf, true);
+            self.item(ui, tr!("Stop Making PDF").into(), Cmd::StopPdf, true);
             return;
         }
         let n = self.pdf_count(of_targets);
         let text = match n {
-            0 | 1 => tr!("Save as PDF…", "Сохранить в PDF…").into(),
-            n => tr!(format!("Save {n} Images as PDF…"), format!("Сохранить изображения ({n}) в PDF…")),
+            0 | 1 => tr!("Save as PDF…").into(),
+            n => tr!("Save {n} Images as PDF…"),
         };
         let enabled = n > 0 && !self.editing_image();
         if of_targets {
-            let tip = tr!(
-                "One PDF, a page each: this image, or those chosen in the gallery. JPEG and PNG go in without recompression",
-                "Один PDF, по странице на изображение: это изображение или выбранные в галерее. JPEG и PNG вкладываются без пересжатия"
-            );
+            let tip = tr!("One PDF, a page each: this image, or those chosen in the gallery. JPEG and PNG go in without recompression");
             self.item_explained(ui, text, Cmd::SavePdfOfTargets, enabled, tip);
         } else {
-            let tip = tr!(
-                "One PDF, a page each: the images chosen in the gallery, else all those listed. JPEG and PNG go in without recompression",
-                "Один PDF, по странице на изображение: выбранные в галерее, иначе все показанные. JPEG и PNG вкладываются без пересжатия"
-            );
+            let tip = tr!("One PDF, a page each: the images chosen in the gallery, else all those listed. JPEG and PNG go in without recompression");
             self.item_explained(ui, text, Cmd::SavePdf, enabled, tip);
         }
     }
 
     pub(super) fn print_item(&mut self, ui: &mut Ui, enabled: bool) {
         let text = match self.several() {
-            Some(n) => tr!(format!("Print {n} Images…"), format!("Печать изображений ({n})…")),
-            None => tr!("Print…", "Печать…").into(),
+            Some(n) => tr!("Print {n} Images…"),
+            None => tr!("Print…").into(),
         };
         self.item(ui, text, Cmd::Print, enabled);
     }
 
     /// The current image only, even with several chosen.
     pub(super) fn wallpaper_item(&mut self, ui: &mut Ui, enabled: bool) {
-        let text = tr!("Set as Desktop Background", "Сделать фоном рабочего стола");
+        let text = tr!("Set as Desktop Background");
         self.item(ui, text.into(), Cmd::Wallpaper, enabled && self.several().is_none());
     }
 
     pub(super) fn rename_item(&mut self, ui: &mut Ui, enabled: bool) {
         let text = match (self.with_folders(), self.several()) {
-            (Some((n, true)), _) => tr!(format!("Rename {n} Folders…"), format!("Переименовать папки ({n})…")),
-            (Some((n, false)), _) => tr!(format!("Rename {n} Folders and Files…"), format!("Переименовать папки и файлы ({n})…")),
-            (None, Some(n)) => tr!(format!("Rename {n} Files…"), format!("Переименовать файлы ({n})…")),
-            (None, None) => tr!("Rename…", "Переименовать…").into(),
+            (Some((n, true)), _) => tr!("Rename {n} Folders…"),
+            (Some((n, false)), _) => tr!("Rename {n} Folders and Files…"),
+            (None, Some(n)) => tr!("Rename {n} Files…"),
+            (None, None) => tr!("Rename…").into(),
         };
         self.item(ui, text, Cmd::Rename, enabled && !self.in_archive());
     }
@@ -747,11 +714,11 @@ impl App {
     pub(super) fn delete_item(&mut self, ui: &mut Ui, enabled: bool) {
         let dots = if self.confirm_deletion { "…" } else { "" };
         let text = match (self.with_folders(), self.several()) {
-            (Some((n, true)), _) => tr!(format!("Delete {n} Folders…"), format!("Удалить папки ({n})…")),
-            (Some((n, false)), _) => tr!(format!("Delete {n} Folders and Files…"), format!("Удалить папки и файлы ({n})…")),
+            (Some((n, true)), _) => tr!("Delete {n} Folders…"),
+            (Some((n, false)), _) => tr!("Delete {n} Folders and Files…"),
             // The dots only when it asks.
-            (None, Some(n)) => tr!(format!("Delete {n} Files{dots}"), format!("Удалить файлы ({n}){dots}")),
-            (None, None) => tr!(format!("Delete{dots}"), format!("Удалить{dots}")),
+            (None, Some(n)) => tr!("Delete {n} Files{dots}"),
+            (None, None) => tr!("Delete{dots}"),
         };
         self.item(ui, text, Cmd::Delete, enabled && !self.in_archive());
     }
@@ -770,20 +737,20 @@ impl App {
     /// The current image's folder, from the favourites or the sub-folders.
     pub(super) fn go_to_folder_item(&mut self, ui: &mut Ui) {
         let enabled = self.can_go_to_folder();
-        self.item(ui, tr!("Go to Folder", "Перейти к папке").into(), Cmd::GoToFolder, enabled);
+        self.item(ui, tr!("Go to Folder").into(), Cmd::GoToFolder, enabled);
     }
 
     /// What can be done with all the favourites.
     pub(super) fn favorites_items(&mut self, ui: &mut Ui) {
         let any = self.favorites.len() > 0;
-        self.item(ui, tr!("Copy All", "Копировать все").into(), Cmd::CopyFavorites, any);
-        self.item(ui, tr!("Copy All to Folder…", "Копировать все в папку…").into(), Cmd::CopyFavoritesTo, any);
+        self.item(ui, tr!("Copy All").into(), Cmd::CopyFavorites, any);
+        self.item(ui, tr!("Copy All to Folder…").into(), Cmd::CopyFavoritesTo, any);
     }
 
     fn help_menu(&mut self, ui: &mut Ui) {
-        self.item(ui, tr!("Keyboard Shortcuts", "Сочетания клавиш").into(), Cmd::Shortcuts, true);
+        self.item(ui, tr!("Keyboard Shortcuts").into(), Cmd::Shortcuts, true);
         ui.separator();
-        self.item(ui, tr!("About qview", "О программе").into(), Cmd::About, true);
+        self.item(ui, tr!("About qview").into(), Cmd::About, true);
     }
 
     /// Right click on the image: what is done with the mouse; the zoom,
@@ -792,10 +759,10 @@ impl App {
     pub(crate) fn context_menu(&mut self, ui: &mut Ui) {
         let e = self.enabled();
         self.show_menu_bar_item(ui);
-        self.item(ui, tr!("Gallery", "Галерея").into(), Cmd::Gallery, true);
-        self.item(ui, tr!("Full Screen", "Полный экран").into(), Cmd::FullScreen, true);
+        self.item(ui, tr!("Gallery").into(), Cmd::Gallery, true);
+        self.item(ui, tr!("Full Screen").into(), Cmd::FullScreen, true);
         ui.separator();
-        ui.menu_button(tr!("Zoom", "Масштаб"), |ui| {
+        ui.menu_button(tr!("Zoom"), |ui| {
             self.zoom_items(ui, &e);
             self.filtering_menu(ui);
         });
@@ -803,7 +770,7 @@ impl App {
         self.crop_item(ui, &e);
         self.annotate_item(ui, &e);
         if e.edited {
-            self.item(ui, tr!("Save", "Сохранить").into(), Cmd::Save, true);
+            self.item(ui, tr!("Save").into(), Cmd::Save, true);
         }
         if self.player.is_some() || self.paged().is_some() {
             self.animation_menu(ui);
@@ -811,12 +778,12 @@ impl App {
         if let Some(picked) = self.menu_picked {
             ui.separator();
             let hex = picked.hex();
-            if ui.button(tr!(format!("Copy Colour {hex}"), format!("Копировать цвет {hex}"))).clicked() {
+            if ui.button(tr!("Copy Colour {hex}")).clicked() {
                 ui.ctx().copy_text(hex);
                 ui.close();
             }
             let rgb = picked.rgb();
-            if ui.button(tr!(format!("Copy RGB {rgb}"), format!("Копировать RGB {rgb}"))).clicked() {
+            if ui.button(tr!("Copy RGB {rgb}")).clicked() {
                 ui.ctx().copy_text(rgb);
                 ui.close();
             }
@@ -838,7 +805,7 @@ impl App {
     /// without it, the menus' commands would be reachable only by keys.
     pub(super) fn show_menu_bar_item(&mut self, ui: &mut Ui) {
         if !self.show_menu_bar {
-            self.item(ui, tr!("Show Menu Bar", "Показать строку меню").into(), Cmd::ToggleMenuBar, true);
+            self.item(ui, tr!("Show Menu Bar").into(), Cmd::ToggleMenuBar, true);
             ui.separator();
         }
     }
@@ -852,8 +819,8 @@ impl App {
         self.copy_item(ui, file);
         self.rename_item(ui, file);
         self.transfer_menu(ui, false, file);
-        self.item(ui, tr!("Show in Explorer", "Показать в Проводнике").into(), Cmd::ShowInExplorer, file);
-        ui.menu_button(tr!("More", "Ещё"), |ui| {
+        self.item(ui, tr!("Show in Explorer").into(), Cmd::ShowInExplorer, file);
+        ui.menu_button(tr!("More"), |ui| {
             self.copy_image_item(ui, enabled);
             self.open_in_editor_item(ui, file);
             ui.separator();

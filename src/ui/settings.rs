@@ -66,38 +66,26 @@ impl Page {
 
     fn title(self) -> &'static str {
         match self {
-            Page::General => tr!("General", "Общие"),
-            Page::Viewing => tr!("Viewing", "Просмотр"),
-            Page::Gallery => tr!("Gallery", "Галерея"),
-            Page::Editing => tr!("Editing", "Правка"),
-            Page::Files => tr!("File types", "Типы файлов"),
-            Page::Keys => tr!("Keyboard shortcuts", "Сочетания клавиш"),
-            Page::Updates => tr!("Updates", "Обновления"),
+            Page::General => tr!("General"),
+            Page::Viewing => tr!("Viewing"),
+            Page::Gallery => tr!("Gallery"),
+            Page::Editing => tr!("Editing"),
+            Page::Files => tr!("File types"),
+            Page::Keys => tr!("Keyboard shortcuts"),
+            Page::Updates => tr!("Updates"),
         }
     }
 
     /// The line under the page's title.
     fn summary(self) -> &'static str {
         match self {
-            Page::General => tr!(
-                "The language, the theme, what Esc does and whether deleting asks first. The zoom, the filtering, the background and the panels are switched in the View menu.",
-                "Язык, тема, действие Esc и вопрос перед удалением. Масштаб, фильтрация, фон и панели переключаются в меню «Вид»."
-            ),
-            Page::Viewing => tr!(
-                "The colours of images with a profile, how reduced images are averaged; the slideshow.",
-                "Цвета изображений с профилем, усреднение уменьшенных изображений; слайд-шоу."
-            ),
-            Page::Gallery => tr!(
-                "The thumbnails qview makes itself, kept on disk.",
-                "Миниатюры, которые qview делает сам и хранит на диске."
-            ),
-            Page::Editing => tr!(
-                "The JPEG quality of saving and the program Open in Editor opens images in.",
-                "Качество JPEG при сохранении и программа, в которой изображения открывает «Открыть в редакторе»."
-            ),
-            Page::Files => tr!("Registering qview with Windows for image files.", "Регистрация qview в Windows для файлов изображений."),
-            Page::Keys => tr!("The keys of qview and what they do.", "Клавиши qview и что они делают."),
-            Page::Updates => tr!("Asking GitHub whether a newer version is out.", "Проверка выхода новой версии на GitHub."),
+            Page::General => tr!("The language, the theme, what Esc does and whether deleting asks first. The zoom, the filtering, the background and the panels are switched in the View menu."),
+            Page::Viewing => tr!("The colours of images with a profile, how reduced images are averaged; the slideshow."),
+            Page::Gallery => tr!("The thumbnails qview makes itself, kept on disk."),
+            Page::Editing => tr!("The JPEG quality of saving and the program Open in Editor opens images in."),
+            Page::Files => tr!("Registering qview with Windows for image files."),
+            Page::Keys => tr!("The keys of qview and what they do."),
+            Page::Updates => tr!("Asking GitHub whether a newer version is out."),
         }
     }
 }
@@ -146,7 +134,7 @@ impl App {
                 ui.painter().text(
                     sidebar.left_top() + vec2(20.0, 20.0),
                     Align2::LEFT_TOP,
-                    tr!("Settings", "Настройки"),
+                    tr!("Settings"),
                     FontId::proportional(18.0),
                     TEXT_BRIGHT,
                 );
@@ -158,16 +146,13 @@ impl App {
                     Rect::from_min_size(pos2(sidebar.left() + 12.0, sidebar.bottom() - 14.0 - BUTTON), vec2(SIDEBAR_WIDTH - 24.0, BUTTON));
                 let reset_rect = close_rect.translate(vec2(0.0, -BUTTON - 8.0));
                 if child(ui, reset_rect)
-                    .add_sized(reset_rect.size(), egui::Button::new(tr!("Reset", "Сбросить")))
-                    .on_hover_text(tr!(
-                        "Put the settings of this window back to their defaults; the file types' registration stays",
-                        "Вернуть настройкам этого окна значения по умолчанию; регистрация типов файлов остаётся"
-                    ))
+                    .add_sized(reset_rect.size(), egui::Button::new(tr!("Reset")))
+                    .on_hover_text(tr!("Put the settings of this window back to their defaults; the file types' registration stays"))
                     .clicked()
                 {
                     self.reset_settings(ctx);
                 }
-                close |= child(ui, close_rect).add_sized(close_rect.size(), egui::Button::new(tr!("Close", "Закрыть"))).clicked();
+                close |= child(ui, close_rect).add_sized(close_rect.size(), egui::Button::new(tr!("Close"))).clicked();
 
                 // The page.
                 let page = Rect::from_min_max(pos2(sidebar.right(), rect.top()), rect.max);
@@ -250,11 +235,11 @@ impl App {
     }
 
     fn general_page(&mut self, ui: &mut Ui) {
-        section(ui, tr!("Interface", "Интерфейс"), |ui| {
+        section(ui, tr!("Interface"), |ui| {
             row(
                 ui,
-                tr!("Language", "Язык"),
-                Some(tr!("\"As in Windows\" follows the language of Windows.", "«Как в Windows» следует языку Windows.")),
+                tr!("Language"),
+                Some(tr!("\"As in Windows\" follows the language of Windows.")),
                 CHOICE_WIDTH,
                 |ui| {
                     let mut choice = self.lang;
@@ -275,11 +260,8 @@ impl App {
             divider(ui);
             row(
                 ui,
-                tr!("Theme", "Тема"),
-                Some(tr!(
-                    "The tint of the bars, the panels, the gallery and the windows, and the accent colour of the switches and of chosen images. The image's background stays as chosen in the View menu.",
-                    "Оттенок панелей, галереи и окон и акцентный цвет переключателей и выбранных изображений. Фон под изображением остаётся тем, что выбран в меню «Вид»."
-                )),
+                tr!("Theme"),
+                Some(tr!("The tint of the bars, the panels, the gallery and the windows, and the accent colour of the switches and of chosen images. The image's background stays as chosen in the View menu.")),
                 CHOICE_WIDTH,
                 |ui| {
                     if let Some(theme) = themes(ui, self.theme) {
@@ -289,25 +271,19 @@ impl App {
                 },
             );
         });
-        section(ui, tr!("Behaviour", "Поведение"), |ui| {
+        section(ui, tr!("Behaviour"), |ui| {
             row(
                 ui,
-                tr!("Esc closes qview", "Esc закрывает программу"),
-                Some(tr!(
-                    "In the viewer, instead of opening the gallery. Esc still stops a slideshow, leaves full screen and cancels cropping first, and in the gallery always closes.",
-                    "В режиме просмотра, вместо перехода в галерею. Esc по-прежнему сначала останавливает слайд-шоу, выходит из полного экрана и отменяет обрезку, а в галерее всегда закрывает программу."
-                )),
+                tr!("Esc closes qview"),
+                Some(tr!("In the viewer, instead of opening the gallery. Esc still stops a slideshow, leaves full screen and cancels cropping first, and in the gallery always closes.")),
                 SWITCH_WIDTH,
                 |ui| switch(ui, &mut self.esc_closes),
             );
             divider(ui);
             row(
                 ui,
-                tr!("Confirm deletion", "Подтверждать удаление"),
-                Some(tr!(
-                    "Files go to the Recycle Bin after a question. Off, they go at once, with a notice naming them; folders are always asked about.",
-                    "Файлы отправляются в корзину после вопроса. Если выключено — сразу, с сообщением, что удалено; о папках вопрос задаётся всегда."
-                )),
+                tr!("Confirm deletion"),
+                Some(tr!("Files go to the Recycle Bin after a question. Off, they go at once, with a notice naming them; folders are always asked about.")),
                 SWITCH_WIDTH,
                 |ui| switch(ui, &mut self.confirm_deletion),
             );
@@ -315,18 +291,15 @@ impl App {
     }
 
     fn viewing_page(&mut self, ui: &mut Ui) {
-        section(ui, tr!("Image", "Изображение"), |ui| {
+        section(ui, tr!("Image"), |ui| {
             use crate::colour::Mode;
             let label = |mode: Mode| match mode {
-                Mode::Off => tr!("Off", "Выключено"),
-                Mode::Srgb => tr!("To sRGB", "В sRGB"),
-                Mode::Monitor => tr!("To the monitor's profile", "В профиль монитора"),
+                Mode::Off => tr!("Off"),
+                Mode::Srgb => tr!("To sRGB"),
+                Mode::Monitor => tr!("To the monitor's profile"),
             };
-            let hint = tr!(
-                "Photos with a colour profile (a phone's Display P3, a camera's Adobe RGB) are shown in their colours, not oversaturated or faded. To sRGB converts only them; to the monitor's profile converts every image to the profile Windows gives the monitor, taking those without one as sRGB.",
-                "Фотографии с цветовым профилем (Display P3 телефона, Adobe RGB камеры) показываются в своих цветах, без перенасыщенности или блёклости. «В sRGB» преобразует только их; «В профиль монитора» преобразует все изображения в профиль, назначенный монитору в Windows, а изображения без профиля считает sRGB."
-            );
-            row(ui, tr!("Colour management", "Управление цветом"), Some(hint), CHOICE_WIDTH, |ui| {
+            let hint = tr!("Photos with a colour profile (a phone's Display P3, a camera's Adobe RGB) are shown in their colours, not oversaturated or faded. To sRGB converts only them; to the monitor's profile converts every image to the profile Windows gives the monitor, taking those without one as sRGB.");
+            row(ui, tr!("Colour management"), Some(hint), CHOICE_WIDTH, |ui| {
                 let mut chosen = self.colour_mode;
                 egui::ComboBox::from_id_salt("settings_colour").selected_text(label(chosen)).width(CHOICE_WIDTH - 10.0).show_ui(ui, |ui| {
                     for mode in Mode::ALL {
@@ -343,29 +316,20 @@ impl App {
                 // monitor as a value, what follows from it as the hint.
                 let (name, used) = crate::colour::monitor_profile();
                 let hint = match (&name, used) {
-                    (Some(_), true) => tr!("Every image is converted to it.", "Все изображения преобразуются в него."),
-                    (Some(_), false) => tr!(
-                        "It is sRGB: only photos with another profile are converted.",
-                        "Это sRGB: преобразуются только фотографии с другим профилем."
-                    ),
-                    (None, _) => tr!(
-                        "Windows gives the monitor none, so it is taken as sRGB: only photos with another profile are converted.",
-                        "Windows не назначила монитору профиль, поэтому он считается sRGB: преобразуются только фотографии с другим профилем."
-                    ),
+                    (Some(_), true) => tr!("Every image is converted to it."),
+                    (Some(_), false) => tr!("It is sRGB: only photos with another profile are converted."),
+                    (None, _) => tr!("Windows gives the monitor none, so it is taken as sRGB: only photos with another profile are converted."),
                 };
-                let again = row(ui, tr!("Profile of the window's monitor", "Профиль монитора окна"), Some(hint), CHOICE_WIDTH + 140.0, |ui| {
+                let again = row(ui, tr!("Profile of the window's monitor"), Some(hint), CHOICE_WIDTH + 140.0, |ui| {
                     let again = ui
-                        .button(tr!("Read again", "Прочитать снова"))
-                        .on_hover_text(tr!(
-                            "After another profile was chosen for the monitor in Windows",
-                            "После того как монитору назначили другой профиль в Windows"
-                        ))
+                        .button(tr!("Read again"))
+                        .on_hover_text(tr!("After another profile was chosen for the monitor in Windows"))
                         .clicked();
                     // The file's name without .icm or .icc, in a field of
                     // its own.
                     let shown = match &name {
                         Some(n) => std::path::Path::new(n).file_stem().map_or_else(|| n.clone(), |s| s.to_string_lossy().into_owned()),
-                        None => tr!("None", "Нет").to_owned(),
+                        None => tr!("None").to_owned(),
                     };
                     let field = egui::Frame::new()
                         .fill(ui.visuals().extreme_bg_color)
@@ -387,11 +351,8 @@ impl App {
             divider(ui);
             row(
                 ui,
-                tr!("Reduce in linear light", "Уменьшать в линейном свете"),
-                Some(tr!(
-                    "Reduced images keep their light: fine bright detail, such as leaves against a dark crown, does not darken. Off, the stored values are averaged, as most viewers do. A change decodes the open images again.",
-                    "Уменьшенные изображения сохраняют свет: мелкие светлые детали, например листья на фоне тёмной кроны, не темнеют. Если выключено — усредняются хранимые значения, как в большинстве просмотрщиков. При смене открытые изображения декодируются заново."
-                )),
+                tr!("Reduce in linear light"),
+                Some(tr!("Reduced images keep their light: fine bright detail, such as leaves against a dark crown, does not darken. Off, the stored values are averaged, as most viewers do. A change decodes the open images again.")),
                 SWITCH_WIDTH,
                 |ui| {
                     let mut on = self.linear_mips;
@@ -401,18 +362,15 @@ impl App {
                 },
             );
         });
-        section(ui, tr!("Slideshow", "Слайд-шоу"), |ui| {
+        section(ui, tr!("Slideshow"), |ui| {
             row(
                 ui,
-                tr!("Interval", "Интервал"),
-                Some(tr!(
-                    "How long each image stays. A slow file is shown in full before its time starts.",
-                    "Сколько показывается каждое изображение. Медленный файл сначала показывается целиком, и только потом начинается его время."
-                )),
+                tr!("Interval"),
+                Some(tr!("How long each image stays. A slow file is shown in full before its time starts.")),
                 CHOICE_WIDTH,
                 |ui| {
                     let mut seconds = self.slideshow_seconds;
-                    let drag = egui::DragValue::new(&mut seconds).range(1..=3600).speed(0.2).suffix(tr!(" s", " с"));
+                    let drag = egui::DragValue::new(&mut seconds).range(1..=3600).speed(0.2).suffix(tr!(" s"));
                     if ui.add(drag).changed() {
                         self.clicked.push(Cmd::SlideshowInterval(seconds));
                     }
@@ -421,34 +379,25 @@ impl App {
             divider(ui);
             row(
                 ui,
-                tr!("Loop", "По кругу"),
-                Some(tr!(
-                    "After the last image the slideshow starts over; off, it stops and leaves full screen.",
-                    "После последнего изображения слайд-шоу начинается заново; если выключено — останавливается и выходит из полного экрана."
-                )),
+                tr!("Loop"),
+                Some(tr!("After the last image the slideshow starts over; off, it stops and leaves full screen.")),
                 SWITCH_WIDTH,
                 |ui| switch(ui, &mut self.slideshow_loop),
             );
         });
         note(
             ui,
-            tr!(
-                "View → Slideshow starts it in full screen; the keys are on the Keyboard shortcuts page.",
-                "«Вид → Слайд-шоу» запускает его на полном экране; клавиши — на странице «Сочетания клавиш»."
-            ),
+            tr!("View → Slideshow starts it in full screen; the keys are on the Keyboard shortcuts page."),
         );
     }
 
     fn gallery_page(&mut self, ui: &mut Ui) {
         use crate::thumbcache;
-        section(ui, tr!("Thumbnail cache", "Кэш миниатюр"), |ui| {
+        section(ui, tr!("Thumbnail cache"), |ui| {
             row(
                 ui,
-                tr!("Keep the thumbnails qview makes", "Хранить миниатюры, сделанные qview"),
-                Some(tr!(
-                    "For what Windows has no thumbnails of: images in archives, SVG, QOI, TGA, HEIC and AVIF without Windows' extensions. The next listing of the folder takes them from the disk.",
-                    "Для того, чего нет в кэше Windows: изображения в архивах, SVG, QOI, TGA, HEIC и AVIF без расширений Windows. При следующем показе папки они берутся с диска."
-                )),
+                tr!("Keep the thumbnails qview makes"),
+                Some(tr!("For what Windows has no thumbnails of: images in archives, SVG, QOI, TGA, HEIC and AVIF without Windows' extensions. The next listing of the folder takes them from the disk.")),
                 SWITCH_WIDTH,
                 |ui| {
                     let mut on = self.thumb_cache;
@@ -462,15 +411,12 @@ impl App {
             let used = thumbcache::total();
             let limit = (self.thumb_cache_mb as u64) << 20;
             let text = match used {
-                Some(u) => tr!(
-                    format!("{} of {} MB", thumbcache::megabytes(u), self.thumb_cache_mb),
-                    format!("{} из {} МБ", thumbcache::megabytes(u), self.thumb_cache_mb)
-                ),
-                None => tr!("Counting…", "Подсчёт…").into(),
+                Some(u) => tr!("{} of {} MB", thumbcache::megabytes(u), self.thumb_cache_mb),
+                None => tr!("Counting…").into(),
             };
             let place = thumbcache::dir().map(|d| d.display().to_string());
-            let clear = row(ui, tr!("Used", "Занято"), place.as_deref(), CHOICE_WIDTH + 90.0, |ui| {
-                let clear = ui.add_enabled(used.is_some_and(|u| u > 0), egui::Button::new(tr!("Clear", "Очистить"))).clicked();
+            let clear = row(ui, tr!("Used"), place.as_deref(), CHOICE_WIDTH + 90.0, |ui| {
+                let clear = ui.add_enabled(used.is_some_and(|u| u > 0), egui::Button::new(tr!("Clear"))).clicked();
                 let bar = egui::ProgressBar::new(used.map_or(0.0, |u| u as f32 / limit as f32)).text(text).desired_width(CHOICE_WIDTH - 10.0);
                 ui.add(bar);
                 clear
@@ -481,14 +427,11 @@ impl App {
             divider(ui);
             row(
                 ui,
-                tr!("Limit", "Предел"),
-                Some(tr!(
-                    "Past it, the thumbnails used least recently are removed.",
-                    "Сверх него удаляются миниатюры, которые давно не показывались."
-                )),
+                tr!("Limit"),
+                Some(tr!("Past it, the thumbnails used least recently are removed.")),
                 CHOICE_WIDTH + 60.0,
                 |ui| {
-                    let slider = egui::Slider::new(&mut self.thumb_cache_mb, thumbcache::LIMIT_RANGE_MB).logarithmic(true).suffix(tr!(" MB", " МБ"));
+                    let slider = egui::Slider::new(&mut self.thumb_cache_mb, thumbcache::LIMIT_RANGE_MB).logarithmic(true).suffix(tr!(" MB"));
                     if ui.add(slider).changed() {
                         thumbcache::set_limit(self.thumb_cache_mb);
                     }
@@ -497,43 +440,34 @@ impl App {
         });
         note(
             ui,
-            tr!(
-                "Windows keeps the thumbnails of the other images in its own cache. The cells' size, proportions and badges are chosen above the grid and in its context menu.",
-                "Миниатюры остальных изображений Windows хранит в своём кэше. Размер, пропорции ячеек и значки выбираются над сеткой и в её контекстном меню."
-            ),
+            tr!("Windows keeps the thumbnails of the other images in its own cache. The cells' size, proportions and badges are chosen above the grid and in its context menu."),
         );
     }
 
     fn editing_page(&mut self, ui: &mut Ui) {
-        section(ui, tr!("Saving", "Сохранение"), |ui| {
+        section(ui, tr!("Saving"), |ui| {
             row(
                 ui,
-                tr!("JPEG quality", "Качество JPEG"),
-                Some(tr!(
-                    "Of a JPEG saved anew: cropped, marked, converted, made smaller. One only turned or flipped keeps its pixels as they are. Save With Options… changes it too.",
-                    "Для JPEG, который кодируется заново: обрезанного, с пометками, сконвертированного, уменьшенного. Только повёрнутый или отражённый сохраняет пиксели как есть. «Сохранить с параметрами…» тоже меняет его."
-                )),
+                tr!("JPEG quality"),
+                Some(tr!("Of a JPEG saved anew: cropped, marked, converted, made smaller. One only turned or flipped keeps its pixels as they are. Save With Options… changes it too.")),
                 CHOICE_WIDTH + 60.0,
                 |ui| {
                     ui.add(egui::Slider::new(&mut self.save_quality, 1..=100));
                 },
             );
         });
-        section(ui, tr!("Editor", "Редактор"), |ui| {
-            let windows = tr!("Windows' Edit command", "Команда Windows «Изменить»");
+        section(ui, tr!("Editor"), |ui| {
+            let windows = tr!("Windows' Edit command");
             let current = self.editor.as_ref().map_or_else(|| windows.to_owned(), |e| e.name.clone());
             let choices = self.editors_for(".jpg");
             let mut picked: Option<Option<Editor>> = None;
             let other = row(
                 ui,
-                &keymap::with_key(tr!("Open in editor", "Открыть в редакторе"), Cmd::Edit),
-                Some(tr!(
-                    "The programs Windows offers for JPEG images; Edit With in the File menu picks one for any type and keeps it.",
-                    "Программы, которые Windows предлагает для JPEG; «Редактировать в» в меню «Файл» выбирает программу для любого типа и запоминает её."
-                )),
+                &keymap::with_key(tr!("Open in editor"), Cmd::Edit),
+                Some(tr!("The programs Windows offers for JPEG images; Edit With in the File menu picks one for any type and keeps it.")),
                 CHOICE_WIDTH + 90.0,
                 |ui| {
-                    let other = ui.button(tr!("Other…", "Другая…")).on_hover_text(tr!("Choose a program file", "Выбрать файл программы")).clicked();
+                    let other = ui.button(tr!("Other…")).on_hover_text(tr!("Choose a program file")).clicked();
                     egui::ComboBox::from_id_salt("settings_editor").selected_text(current).width(CHOICE_WIDTH - 10.0).truncate().show_ui(ui, |ui| {
                         if ui.selectable_label(self.editor.is_none(), windows).clicked() {
                             picked = Some(None);
@@ -616,7 +550,7 @@ impl App {
             if let Some((chord, false)) = Chord::of_event(event, modifiers) {
                 self.key_page.capture = None;
                 if let Some(reason) = keymap::fixed_reason(chord, action.scope()) {
-                    let text = tr!(format!("{} cannot be chosen: {reason}", chord.label()), format!("{} выбрать нельзя: {reason}", chord.label()));
+                    let text = tr!("{} cannot be chosen: {reason}", chord.label());
                     self.key_page.note = Some((text, None));
                     break;
                 }
@@ -638,17 +572,14 @@ impl App {
     /// cross removes it, the round arrow gives the action its own keys
     /// back.
     fn keys_page(&mut self, ui: &mut Ui) {
-        section(ui, tr!("Choosing keys", "Выбор клавиш"), |ui| {
+        section(ui, tr!("Choosing keys"), |ui| {
             row(
                 ui,
-                tr!("Default keys", "Клавиши по умолчанию"),
-                Some(tr!(
-                    "A click on a key waits for another to take its place, + for one more; Esc gives up. A key another action of the same place had is taken from it.",
-                    "Щелчок по клавише ждёт нажатия новой на её место, «+» — ещё одной; Esc — отмена. Клавиша другого действия в том же месте переходит к этому."
-                )),
+                tr!("Default keys"),
+                Some(tr!("A click on a key waits for another to take its place, + for one more; Esc gives up. A key another action of the same place had is taken from it.")),
                 150.0,
                 |ui| {
-                    if ui.add_enabled(!self.keys.is_default(), egui::Button::new(tr!("Reset the keys", "Сбросить клавиши"))).clicked() {
+                    if ui.add_enabled(!self.keys.is_default(), egui::Button::new(tr!("Reset the keys"))).clicked() {
                         self.keys = Keymap::default();
                         keymap::publish(&self.keys);
                         self.key_page.capture = None;
@@ -663,7 +594,7 @@ impl App {
             ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new(what).size(12.5).color(KEY_NOTE));
                 if let Some(before) = before
-                    && ui.small_button(tr!("Undo", "Отменить")).clicked()
+                    && ui.small_button(tr!("Undo")).clicked()
                 {
                     undo = Some(before.clone());
                 }
@@ -676,7 +607,7 @@ impl App {
         }
         ui.add_space(12.0);
         ui.horizontal(|ui| {
-            let field = ui.add(egui::TextEdit::singleline(&mut self.key_page.filter).hint_text(tr!("Find an action or a key", "Найти действие или клавишу")).desired_width(260.0));
+            let field = ui.add(egui::TextEdit::singleline(&mut self.key_page.filter).hint_text(tr!("Find an action or a key")).desired_width(260.0));
             // Esc clears the field first, as in the Licenses window; the
             // window closes on the next Esc.
             let escape = (field.has_focus() || field.lost_focus()) && ui.input(|i| i.key_pressed(egui::Key::Escape));
@@ -721,14 +652,11 @@ impl App {
             }
         }
         if !any {
-            note(ui, tr!("Nothing found.", "Ничего не найдено."));
+            note(ui, tr!("Nothing found."));
         }
         note(
             ui,
-            tr!(
-                "The wheel browses, with Ctrl it zooms; a double click opens the gallery or the image, the middle button switches full screen, numpad * fits the image. Fixed: Ctrl+V and Shift+Insert paste; Alt+1…9 and Shift+Alt+1…9 move and copy into the pinned folders; 1–6 choose the marks' colours; Shift with the arrows, Page Up/Down, Home and End chooses images in the gallery.",
-                "Колесо листает, с Ctrl — масштабирует; двойной щелчок открывает галерею или изображение, средняя кнопка переключает полный экран, * на цифровом блоке вписывает изображение. Не меняются: Ctrl+V и Shift+Insert вставляют; Alt+1…9 и Shift+Alt+1…9 перемещают и копируют в закреплённые папки; 1–6 выбирают цвета пометок; Shift со стрелками, Page Up/Down, Home и End выбирает изображения в галерее."
-            ),
+            tr!("The wheel browses, with Ctrl it zooms; a double click opens the gallery or the image, the middle button switches full screen, numpad * fits the image. Fixed: Ctrl+V and Shift+Insert paste; Alt+1…9 and Shift+Alt+1…9 move and copy into the pinned folders; 1–6 choose the marks' colours; Shift with the arrows, Page Up/Down, Home and End chooses images in the gallery."),
         );
     }
 
@@ -757,9 +685,9 @@ impl App {
         ui.spacing_mut().item_spacing.x = 6.0;
         let defaults: Vec<String> = action.defaults().iter().map(|c| c.label()).collect();
         let tip = if defaults.is_empty() {
-            tr!("Back to the default: no key", "Вернуть по умолчанию: без клавиши").to_owned()
+            tr!("Back to the default: no key").to_owned()
         } else {
-            tr!(format!("Back to the default: {}", defaults.join(", ")), format!("Вернуть по умолчанию: {}", defaults.join(", ")))
+            tr!("Back to the default: {}", defaults.join(", "))
         };
         let changed = !self.keys.is_default_for(action);
         let back = ui.add_enabled_ui(changed, |ui| super::icon_button(ui, super::icons::Icon::Reset, false, &tip)).inner;
@@ -768,14 +696,14 @@ impl App {
             let taken = self.keys.reset(action);
             self.key_page.capture = None;
             let what = if taken.is_empty() {
-                tr!(format!("“{}” has its default keys again.", action.name()), format!("У «{}» снова клавиши по умолчанию.", action.name()))
+                tr!("“{}” has its default keys again.", action.name())
             } else {
                 lost_keys(&taken)
             };
             self.key_page.note = Some((what, Some(before)));
             keymap::publish(&self.keys);
         }
-        let add = ui.add(egui::Button::new("+").min_size(vec2(26.0, KEY_HEIGHT))).on_hover_text(tr!("Add a key", "Добавить клавишу"));
+        let add = ui.add(egui::Button::new("+").min_size(vec2(26.0, KEY_HEIGHT))).on_hover_text(tr!("Add a key"));
         if add.clicked() && self.key_page.gave_up != Some((action, None)) {
             self.key_page.capture = Some((action, None));
             self.key_page.note = None;
@@ -812,7 +740,7 @@ enum Chip {
 
 /// The label of a key waiting for a press.
 fn waiting() -> String {
-    tr!("Press a key…", "Нажмите клавишу…").to_owned()
+    tr!("Press a key…").to_owned()
 }
 
 /// What the actions that lost their keys no longer do, a sentence each.
@@ -820,7 +748,7 @@ fn lost_keys(taken: &[(Chord, Action)]) -> String {
     taken
         .iter()
         .map(|(chord, other)| {
-            tr!(format!("{} no longer does “{}”.", chord.label(), other.name()), format!("{} больше не делает «{}».", chord.label(), other.name()))
+            tr!("{} no longer does “{}”.", chord.label(), other.name())
         })
         .collect::<Vec<_>>()
         .join(" ")
@@ -837,13 +765,13 @@ fn key_chip(ui: &mut Ui, id: (Action, usize), label: &str, waiting: bool) -> Opt
     let key_rect = Rect::from_min_max(rect.min, pos2(rect.right() - cross_width, rect.bottom()));
     let id = ui.id().with(("key_chip", id));
     let key = ui.interact(key_rect, id, Sense::CLICK).on_hover_text(if waiting {
-        tr!("Esc or a click gives up", "Esc или щелчок — отмена")
+        tr!("Esc or a click gives up")
     } else {
-        tr!("Choose another key", "Выбрать другую клавишу")
+        tr!("Choose another key")
     });
     let cross = (!waiting).then(|| {
         let r = Rect::from_min_max(pos2(key_rect.right(), rect.top()), rect.max);
-        ui.interact(r, id.with("remove"), Sense::CLICK).on_hover_text(tr!("Remove the key", "Убрать клавишу"))
+        ui.interact(r, id.with("remove"), Sense::CLICK).on_hover_text(tr!("Remove the key"))
     });
     let hovered = key.hovered() || cross.as_ref().is_some_and(Response::hovered);
     let fill = if waiting {
@@ -876,17 +804,17 @@ fn key_chip(ui: &mut Ui, id: (Action, usize), label: &str, waiting: bool) -> Opt
 /// The update check.
 fn updates_page(ui: &mut Ui, updates: &mut crate::update::Updates) {
     use crate::update::Status;
-    section(ui, tr!("Update check", "Проверка обновлений"), |ui| {
-        let enabled = row(ui, tr!("Check at start-up", "Проверять при запуске"), Some(tr!("Once a day.", "Раз в сутки.")), SWITCH_WIDTH, |ui| {
+    section(ui, tr!("Update check"), |ui| {
+        let enabled = row(ui, tr!("Check at start-up"), Some(tr!("Once a day.")), SWITCH_WIDTH, |ui| {
             switch(ui, &mut updates.enabled)
         });
         if enabled.changed() && updates.enabled {
             updates.start_if_due(ui.ctx());
         }
         divider(ui);
-        let installed = tr!(format!("Installed version: {}", crate::VERSION), format!("Установленная версия: {}", crate::VERSION));
+        let installed = tr!("Installed version: {}", crate::VERSION);
         let checking = updates.status == Status::Checking;
-        let check = row(ui, &installed, None, 160.0, |ui| ui.add_enabled(!checking, egui::Button::new(tr!("Check now", "Проверить сейчас"))).clicked());
+        let check = row(ui, &installed, None, 160.0, |ui| ui.add_enabled(!checking, egui::Button::new(tr!("Check now"))).clicked());
         if check {
             updates.start(ui.ctx());
         }
@@ -896,17 +824,14 @@ fn updates_page(ui: &mut Ui, updates: &mut crate::update::Updates) {
             ui.add_space(8.0);
         }
         if let Some(date) = check_date(updates.last_check) {
-            ui.weak(tr!(format!("Last checked: {date}"), format!("Последняя проверка: {date}")));
+            ui.weak(tr!("Last checked: {date}"));
             ui.add_space(8.0);
         }
     });
-    section(ui, tr!("Privacy", "Конфиденциальность"), |ui| {
+    section(ui, tr!("Privacy"), |ui| {
         ui.add_space(8.0);
         ui.label(
-            RichText::new(tr!(
-                "Only api.github.com is asked, with the program's version in the request; nothing is downloaded until an update is installed. A newer version shows a button at the toolbar's right end; its menu installs it or opens its release page.",
-                "Запрос уходит только к api.github.com и содержит лишь версию программы; ничего не скачивается, пока не выбрана установка обновления. О новой версии сообщает кнопка в правом конце панели инструментов; её меню устанавливает её или открывает страницу выпуска."
-            ))
+            RichText::new(tr!("Only api.github.com is asked, with the program's version in the request; nothing is downloaded until an update is installed. A newer version shows a button at the toolbar's right end; its menu installs it or opens its release page."))
             .color(super::TEXT_WEAK),
         );
         ui.add_space(8.0);
@@ -933,17 +858,17 @@ fn update_status(ui: &mut Ui, updates: &mut crate::update::Updates) {
         Status::Checking => {
             ui.horizontal(|ui| {
                 ui.add(egui::Spinner::new());
-                ui.weak(tr!("Checking…", "Проверка…"));
+                ui.weak(tr!("Checking…"));
             });
         }
         Status::UpToDate => {
-            ui.weak(tr!("This is the latest version", "Установлена последняя версия"));
+            ui.weak(tr!("This is the latest version"));
         }
         Status::Newer(release) => {
             let version = version_of(&release.tag).to_owned();
             let url = release_url(&release.tag);
             if ui
-                .link(tr!(format!("Version {version} is available"), format!("Доступна версия {version}")))
+                .link(tr!("Version {version} is available"))
                 .on_hover_text(url.as_str())
                 .clicked()
                 && !crate::win::shell_open(&url)
@@ -953,7 +878,7 @@ fn update_status(ui: &mut Ui, updates: &mut crate::update::Updates) {
             super::update_actions(ui, updates, &version);
         }
         Status::Failed(e) => {
-            ui.weak(tr!("Could not check for updates", "Не удалось проверить обновления")).on_hover_text(e);
+            ui.weak(tr!("Could not check for updates")).on_hover_text(e);
         }
     }
 }
@@ -966,7 +891,7 @@ fn themes(ui: &mut Ui, theme: Theme) -> Option<Theme> {
             let id = ui.id().with(("theme_sample", t));
             let sample = egui::Atom::custom(id, vec2(26.0, 14.0));
             let label = if t == Theme::default() {
-                format!("{} {}", t.label(), tr!("(default)", "(по умолчанию)"))
+                format!("{} {}", t.label(), tr!("(default)"))
             } else {
                 t.label().to_owned()
             };

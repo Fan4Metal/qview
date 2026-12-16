@@ -1,0 +1,4223 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: src/annotate.rs
+msgctxt "line"
+msgid "Width"
+msgstr "Толщина"
+
+#: src/annotate.rs src/keymap.rs
+msgid "Text"
+msgstr "Текст"
+
+#: src/annotate.rs
+msgid "Blocks"
+msgstr "Блоки"
+
+#: src/annotate.rs src/ui/annotate.rs
+msgid "Outline"
+msgstr "Обводка"
+
+#: src/annotate.rs
+msgid "Plate"
+msgstr "Плашка"
+
+#: src/annotate.rs
+msgid "Plain"
+msgstr "Без обводки"
+
+#: src/annotate.rs
+msgid "Blunt"
+msgstr "Тупая"
+
+#: src/annotate.rs
+msgid "Normal"
+msgstr "Обычная"
+
+#: src/annotate.rs
+msgid "Sharp"
+msgstr "Острая"
+
+#: src/annotate.rs src/keymap.rs
+msgid "Frame"
+msgstr "Рамка"
+
+#: src/annotate.rs src/keymap.rs
+msgid "Ellipse"
+msgstr "Овал"
+
+#: src/annotate.rs src/keymap.rs
+msgid "Line"
+msgstr "Линия"
+
+#: src/annotate.rs src/keymap.rs
+msgid "Arrow"
+msgstr "Стрелка"
+
+#: src/annotate.rs src/keymap.rs
+msgid "Pen"
+msgstr "Карандаш"
+
+#: src/annotate.rs src/keymap.rs
+msgid "Pixelate"
+msgstr "Пикселизация"
+
+#: src/app.rs
+msgid "Dark (default)"
+msgstr "Тёмный (по умолчанию)"
+
+#: src/app.rs
+msgid "Black"
+msgstr "Чёрный"
+
+#: src/app.rs
+msgid "Grey"
+msgstr "Серый"
+
+#: src/app.rs
+msgid "White"
+msgstr "Белый"
+
+#: src/app.rs
+msgid "Pinned to Quick Access: {name}"
+msgstr "Закреплено на панели быстрого доступа: {name}"
+
+#: src/app.rs
+msgid "Unpinned from Quick Access: {name}"
+msgstr "Откреплено от панели быстрого доступа: {name}"
+
+#: src/app.rs
+msgid "Alt+{k} moves the image to {name}"
+msgstr "Alt+{k} перемещает изображение в {name}"
+
+#: src/app.rs
+msgid "No key for {name}"
+msgstr "Клавиша для {name} снята"
+
+#: src/app.rs
+msgid "The folder is still being read"
+msgstr "Папка ещё читается"
+
+#: src/app.rs
+msgid "Nothing to compare"
+msgstr "Нечего сравнивать"
+
+#: src/app.rs
+msgid "No duplicates found"
+msgstr "Дубликатов не найдено"
+
+#: src/app.rs src/ui/dialogs.rs
+msgid "Type a name or add a number"
+msgstr "Введите имя или добавьте номер"
+
+#: src/app.rs
+msgid "Renamed: {n}"
+msgstr "Переименовано: {n}"
+
+#: src/app.rs src/i18n.rs
+msgid "Files renamed: {n}"
+msgstr "Переименовано файлов: {n}"
+
+#: src/app.rs
+msgid "Saving…"
+msgstr "Сохранение…"
+
+#: src/app.rs
+msgid "Still moving or copying…"
+msgstr "Перемещение или копирование ещё идёт…"
+
+#: src/app.rs
+msgid "Copy undone"
+msgstr "Копирование отменено"
+
+#: src/app.rs
+msgid "Cannot undo the copy of {e}"
+msgstr "Не удалось отменить копирование {e}"
+
+#: src/app.rs
+msgid "Rename undone"
+msgstr "Переименование отменено"
+
+#: src/app.rs
+msgid "Cannot rename back: {e}"
+msgstr "Не удалось вернуть имена: {e}"
+
+#: src/app.rs
+msgid "Save undone: {name}"
+msgstr "Сохранение отменено: {name}"
+
+#: src/app.rs
+msgid "Saves undone"
+msgstr "Сохранения отменены"
+
+#: src/app.rs
+msgid "Cannot undo the save of {e}"
+msgstr "Не удалось отменить сохранение {e}"
+
+#: src/app.rs
+msgid "Undo Save"
+msgstr "Отменить сохранение"
+
+#: src/app.rs
+msgid "Undo Move"
+msgstr "Отменить перемещение"
+
+#: src/app.rs
+msgid "Undo Copy"
+msgstr "Отменить копирование"
+
+#: src/app.rs
+msgid "Undo Rating"
+msgstr "Отменить изменение рейтинга"
+
+#: src/app.rs
+msgid "Undo Date Change"
+msgstr "Отменить изменение дат"
+
+#: src/app.rs
+msgid "Undo Rename"
+msgstr "Отменить переименование"
+
+#: src/app.rs
+msgid "A file or folder with this name already exists"
+msgstr "Файл или папка с таким именем уже существует"
+
+#: src/app.rs
+msgid "Cannot rename: {e}"
+msgstr "Не удалось переименовать: {e}"
+
+#: src/app.rs
+msgid "Cannot list the folder: {e}"
+msgstr "Не удалось прочитать папку: {e}"
+
+#: src/app.rs src/ui/gallery.rs
+msgid "No images in this archive"
+msgstr "В этом архиве нет изображений"
+
+#: src/app.rs
+msgid "File not found: {name}"
+msgstr "Файл не найден: {name}"
+
+#: src/app.rs
+msgid "Slideshow stopped"
+msgstr "Слайд-шоу остановлено"
+
+#: src/app.rs
+msgid "Slideshow: {s} s per image; Space pauses, Esc stops"
+msgstr "Слайд-шоу: {s} с на изображение; Space — пауза, Esc — стоп"
+
+#: src/app.rs
+msgid "Slideshow finished"
+msgstr "Слайд-шоу закончено"
+
+#: src/app.rs
+msgid "Page {n} cannot be shown: {e}"
+msgstr "Страницу {n} не удалось показать: {e}"
+
+#: src/app.rs
+msgid "Not found, removed from the favorites: {n}"
+msgstr "Не найдено и убрано из избранного: {n}"
+
+#: src/app.rs
+msgid "Folder not found, unpinned: {name}; showing {shown}"
+msgstr "Папка не найдена и откреплена: {name}; показана {shown}"
+
+#: src/app.rs
+msgid "Folder not found: {name}; showing {shown}"
+msgstr "Папка не найдена: {name}; показана {shown}"
+
+#: src/app.rs
+msgid "Not found, unpinned from Quick Access: {n}"
+msgstr "Не найдено и откреплено от панели быстрого доступа: {n}"
+
+#: src/app.rs
+msgid "Cannot delete: {e}"
+msgstr "Не удалось удалить: {e}"
+
+#: src/app.rs
+msgid "\"{name}\" moved to the Recycle Bin"
+msgstr "«{name}» перемещён в корзину"
+
+#: src/app.rs
+msgid "{n} files moved to the Recycle Bin"
+msgstr "Файлы ({n}) перемещены в корзину"
+
+#: src/app.rs
+msgid "Folder moved to the Recycle Bin: {name}"
+msgstr "Папка перемещена в корзину: {name}"
+
+#: src/app.rs
+msgid "Folders moved to the Recycle Bin: {n}"
+msgstr "Папок перемещено в корзину: {n}"
+
+#: src/app.rs
+msgid "Images in an archive cannot be changed; Save As makes a copy"
+msgstr "Изображения в архиве не изменяются; копию можно сделать через «Сохранить как»"
+
+#: src/app.rs
+msgid "Thumbnail cache cleared"
+msgstr "Кэш миниатюр очищен"
+
+#: src/app.rs
+msgid "Slideshow paused"
+msgstr "Слайд-шоу приостановлено"
+
+#: src/app.rs
+msgid "Slideshow resumed"
+msgstr "Слайд-шоу продолжается"
+
+#: src/app.rs
+msgid "Choose an editor"
+msgstr "Выбор редактора"
+
+#: src/app.rs
+msgid "Programs"
+msgstr "Программы"
+
+#: src/app.rs
+msgid "Copied to the clipboard"
+msgstr "Скопировано в буфер обмена"
+
+#: src/app.rs
+msgid "Files copied to the clipboard: {n}"
+msgstr "Скопировано в буфер обмена файлов: {n}"
+
+#: src/app.rs
+msgid "Cannot copy: {e}"
+msgstr "Не удалось скопировать: {e}"
+
+#: src/app.rs
+msgid "Reduced in linear light"
+msgstr "Уменьшение в линейном свете"
+
+#: src/app.rs
+msgid "Reduced from the stored values"
+msgstr "Уменьшение по хранимым значениям"
+
+#: src/app.rs
+msgid "The next images keep the zoom and position"
+msgstr "Следующие изображения сохранят масштаб и положение"
+
+#: src/app.rs
+msgid "The next images open in the zoom mode"
+msgstr "Следующие изображения откроются в режиме масштаба"
+
+#: src/app.rs
+msgid "No favorites"
+msgstr "Избранное пусто"
+
+#: src/app.rs
+msgid "Added to the favorites"
+msgstr "Добавлено в избранное"
+
+#: src/app.rs
+msgid "Removed from the favorites"
+msgstr "Убрано из избранного"
+
+#: src/app.rs
+msgid "Still writing…"
+msgstr "Запись ещё идёт…"
+
+#: src/app.rs
+msgid "{ext} files cannot keep a rating"
+msgstr "Файлы {ext} не хранят рейтинг"
+
+#: src/app.rs
+msgid "Cannot rate {name}: {e}"
+msgstr "Не удалось поставить рейтинг {name}: {e}"
+
+#: src/app.rs
+msgid "Rated: {n}. {why}"
+msgstr "Рейтинг поставлен файлам: {n}. {why}"
+
+#: src/app.rs
+msgid "Rating undone"
+msgstr "Изменение рейтинга отменено"
+
+#: src/app.rs
+msgid "Rating removed: {}"
+msgstr "Рейтинг снят: {}"
+
+#: src/app.rs
+msgid "Rating {s}: {}"
+msgstr "Рейтинг {s}: {}"
+
+#: src/app.rs
+msgid "Ratings removed: {n}"
+msgstr "Рейтинг снят у файлов: {n}"
+
+#: src/app.rs
+msgid "Rated {s}: {n}"
+msgstr "Рейтинг {s} у файлов: {n}"
+
+#: src/app.rs
+msgid "Removed from the favorites: {n}"
+msgstr "Убрано из избранного: {n}"
+
+#: src/app.rs
+msgid "Added to the favorites: {added}"
+msgstr "Добавлено в избранное: {added}"
+
+#: src/app.rs
+msgid "Copy the favorites to"
+msgstr "Копировать избранное в папку"
+
+#: src/app.rs
+msgid "No folder has Alt+{n}: give a pinned folder the key in its context menu"
+msgstr "Клавиша Alt+{n} не назначена: назначьте её закреплённой папке в её контекстном меню"
+
+#: src/app.rs
+msgid "Folder not found: {name}"
+msgstr "Папка не найдена: {name}"
+
+#: src/app.rs
+msgid "Already in {name}"
+msgstr "Уже в папке {name}"
+
+#: src/app.rs
+msgid "Cannot move: {e}"
+msgstr "Не удалось переместить: {e}"
+
+#: src/app.rs src/keymap.rs
+msgid "New folder"
+msgstr "Новая папка"
+
+#: src/app.rs
+msgid "Folder made: {name}"
+msgstr "Папка создана: {name}"
+
+#: src/app.rs
+msgid "Copy to folder"
+msgstr "Копировать в папку"
+
+#: src/app.rs
+msgid "Move to folder"
+msgstr "Переместить в папку"
+
+#: src/app.rs
+msgid "Moved to {to}: {}"
+msgstr "Перемещено в {to}: {}"
+
+#: src/app.rs
+msgid "Moved to {to}: {n}"
+msgstr "Перемещено в {to}: {n}"
+
+#: src/app.rs
+msgid "Move undone"
+msgstr "Перемещение отменено"
+
+#: src/app.rs
+msgid "Moving cancelled"
+msgstr "Перемещение отменено"
+
+#: src/app.rs
+msgid "Not moved: {n}"
+msgstr "Не перемещено: {n}"
+
+#: src/app.rs
+msgid "Still copying…"
+msgstr "Копирование ещё идёт…"
+
+#: src/app.rs
+msgid "Copying…"
+msgstr "Копирование…"
+
+#: src/app.rs
+msgid "One image at a time can be copied as a picture; Ctrl+C copies the files"
+msgstr "Картинкой копируется только одно изображение; файлы копирует Ctrl+C"
+
+#: src/app.rs
+msgid "Copying the image…"
+msgstr "Копирование изображения…"
+
+#: src/app.rs
+msgid "Still busy with the last one…"
+msgstr "Предыдущее действие ещё выполняется…"
+
+#: src/app.rs
+msgid "Setting the desktop background…"
+msgstr "Установка фона рабочего стола…"
+
+#: src/app.rs
+msgid "Preparing to print…"
+msgstr "Подготовка к печати…"
+
+#: src/app.rs
+msgid "Set as the desktop background"
+msgstr "Установлено фоном рабочего стола"
+
+#: src/app.rs
+msgid "Cannot set the desktop background: {e}"
+msgstr "Не удалось установить фон: {e}"
+
+#: src/app.rs
+msgid "Cannot print: {e}"
+msgstr "Не удалось напечатать: {e}"
+
+#: src/app.rs
+msgid "Copying… {i} of {n}"
+msgstr "Копирование… {i} из {n}"
+
+#: src/app.rs
+msgid "Not copied: something else was put on the clipboard meanwhile"
+msgstr "Не скопировано: тем временем в буфер обмена попало другое"
+
+#: src/app.rs
+msgid "Image copied to the clipboard"
+msgstr "Изображение скопировано в буфер обмена"
+
+#: src/app.rs
+msgid "Cannot copy the image: {e}"
+msgstr "Не удалось скопировать изображение: {e}"
+
+#: src/app.rs
+msgid "Favorites copied to {to}: {n}"
+msgstr "Избранное скопировано в {to}: {n}"
+
+#: src/app.rs
+msgid "Copying cancelled"
+msgstr "Копирование отменено"
+
+#: src/app.rs
+msgid "Cannot copy the favorites: {e}"
+msgstr "Не удалось скопировать избранное: {e}"
+
+#: src/app.rs
+msgid "Copied to {name}"
+msgstr "Скопировано в {name}"
+
+#: src/app.rs
+msgid "Copied to {name}: {n}"
+msgstr "Скопировано в {name}: {n}"
+
+#: src/app.rs
+msgid "Unpinned from Quick Access: {n}"
+msgstr "Откреплено от панели быстрого доступа: {n}"
+
+#: src/app.rs
+msgid "Open image"
+msgstr "Открыть изображение"
+
+#: src/app.rs
+msgid "Images and comic books"
+msgstr "Изображения и комиксы"
+
+#: src/app.rs
+msgid "All files"
+msgstr "Все файлы"
+
+#: src/app.rs src/edit.rs
+msgid "Animated images cannot be edited"
+msgstr "Анимированные изображения не редактируются"
+
+#: src/app.rs
+msgid "Marks: {n}. Close again to discard them"
+msgstr "Пометок: {n}. Закройте ещё раз, чтобы удалить их"
+
+#: src/app.rs
+msgid "Marks: {n}. Press Esc or Cancel again to discard them"
+msgstr "Пометок: {n}. Нажмите Esc или «Отмена» ещё раз, чтобы удалить их"
+
+#: src/app.rs
+msgid "The image has changed; choose the options again"
+msgstr "Изображение изменилось; задайте параметры заново"
+
+#: src/app.rs
+msgid "Nothing to save: the image is neither turned, mirrored nor cropped"
+msgstr "Нечего сохранять: изображение не повёрнуто, не отражено и не обрезано"
+
+#: src/app.rs
+msgid "Removing metadata: 0 of {n}…"
+msgstr "Удаление метаданных: 0 из {n}…"
+
+#: src/app.rs
+msgid "Dates changed: {name}"
+msgstr "Даты изменены: {name}"
+
+#: src/app.rs
+msgid "Dates changed: {n} files"
+msgstr "Даты изменены, файлов: {n}"
+
+#: src/app.rs
+msgid "Cannot change the dates of {e}"
+msgstr "Не удалось изменить даты {e}"
+
+#: src/app.rs
+msgid "Dates changed in {n} of {total}; {e}"
+msgstr "Даты изменены в {n} из {total}; {e}"
+
+#: src/app.rs
+msgid "Date change undone"
+msgstr "Изменение дат отменено"
+
+#: src/app.rs
+msgid "Cannot undo the date change of {e}"
+msgstr "Не удалось отменить изменение дат {e}"
+
+#: src/app.rs
+msgid "Cannot save into {}: {e}"
+msgstr "Не удалось сохранить в {}: {e}"
+
+#: src/app.rs
+msgid "Converting 0 of {n}…"
+msgstr "Конвертирование: 0 из {n}…"
+
+#: src/app.rs
+msgid "Save As"
+msgstr "Сохранить как"
+
+#: src/app.rs
+msgid "Metadata removed: {name}"
+msgstr "Метаданные удалены: {name}"
+
+#: src/app.rs
+msgid "Saved without metadata: {name}"
+msgstr "Сохранено без метаданных: {name}"
+
+#: src/app.rs
+msgid "Saved: {name}"
+msgstr "Сохранено: {name}"
+
+#: src/app.rs
+msgid "Converted: {name}"
+msgstr "Сконвертировано: {name}"
+
+#: src/app.rs
+msgid "Saved without recompression: {name}"
+msgstr "Сохранено без пересжатия: {name}"
+
+#: src/app.rs
+msgid "Cannot save {name}: {e}"
+msgstr "Не удалось сохранить {name}: {e}"
+
+#: src/app.rs
+msgid "Converted: {n} files"
+msgstr "Сконвертировано файлов: {n}"
+
+#: src/app.rs
+msgid "Metadata removed: {n} files"
+msgstr "Метаданные удалены, файлов: {n}"
+
+#: src/app.rs
+msgid "Saved: {n} files"
+msgstr "Сохранено файлов: {n}"
+
+#: src/app.rs
+msgid "Converted {n} of {total}; {e}"
+msgstr "Сконвертировано {n} из {total}; {e}"
+
+#: src/app.rs
+msgid "Metadata removed from {n} of {total}; {e}"
+msgstr "Метаданные удалены у {n} из {total}; {e}"
+
+#: src/app.rs
+msgid "Saved {n} of {total}; {e}"
+msgstr "Сохранено {n} из {total}; {e}"
+
+#: src/app.rs
+msgid "Cannot open the editor: {e}"
+msgstr "Не удалось открыть редактор: {e}"
+
+#: src/app.rs
+msgid "Making the PDF: {done} of {total} pages…"
+msgstr "Создание PDF: {done} из {total} страниц…"
+
+#: src/app.rs
+msgid "Save as PDF"
+msgstr "Сохранить в PDF"
+
+#: src/app.rs
+msgid "Making the PDF: 0 of {total} pages…"
+msgstr "Создание PDF: 0 из {total} страниц…"
+
+#: src/app.rs
+msgid "Saved as PDF: {name}, 1 page, {size}"
+msgstr "Сохранено в PDF: {name}, 1 страница, {size}"
+
+#: src/app.rs
+msgid "Saved as PDF: {name}, {total} pages, {size}"
+msgstr "Сохранено в PDF: {name}, страниц: {total}, {size}"
+
+#: src/app.rs
+msgid "Making the PDF stopped"
+msgstr "Создание PDF остановлено"
+
+#: src/app.rs
+msgid "Cannot save the PDF: {e}"
+msgstr "Не удалось сохранить PDF: {e}"
+
+#: src/app.rs
+msgid "Cannot open the image\n\n{e}"
+msgstr "Не удалось открыть изображение\n\n{e}"
+
+#: src/app.rs src/ui/gallery.rs
+msgid "No images in this folder"
+msgstr "В этой папке нет изображений"
+
+#: src/app.rs src/ui/dialogs.rs
+msgid "Version {}"
+msgstr "Версия {}"
+
+#: src/app.rs
+msgid "Open an image with {open} or drop a file here; {gallery} opens the gallery"
+msgstr "Откройте изображение: {open} или перетащите файл сюда; {gallery} — галерея"
+
+#: src/app.rs
+msgid "Open an image or drop a file here"
+msgstr "Откройте изображение или перетащите файл сюда"
+
+#: src/app.rs src/tree.rs src/ui/gallery.rs src/ui/menu.rs
+msgid "Favorites"
+msgstr "Избранное"
+
+#: src/app.rs
+msgid "Converting {done} of {total}…"
+msgstr "Конвертирование: {done} из {total}…"
+
+#: src/app.rs
+msgid "Removing metadata: {done} of {total}…"
+msgstr "Удаление метаданных: {done} из {total}…"
+
+#: src/app.rs
+msgid "Saving {done} of {total}…"
+msgstr "Сохранение: {done} из {total}…"
+
+#: src/app.rs
+msgid "Changing dates: {done} of {total}…"
+msgstr "Изменение дат: {done} из {total}…"
+
+#: src/app.rs
+msgid "The update could not be installed.\n\n{e}"
+msgstr "Не удалось установить обновление.\n\n{e}"
+
+#: src/assoc.rs
+msgid "Fast and simple image viewer"
+msgstr "Быстрый и простой просмотрщик изображений"
+
+#: src/clipboard.rs
+msgid "the image is too large for the clipboard"
+msgstr "изображение слишком велико для буфера обмена"
+
+#: src/clipboard.rs
+msgid "The clipboard holds no image"
+msgstr "В буфере обмена нет изображения"
+
+#: src/clipboard.rs
+msgid "The clipboard's image cannot be read"
+msgstr "Не удалось прочитать изображение из буфера обмена"
+
+#: src/crop.rs
+msgid "Free"
+msgstr "Свободные"
+
+#: src/crop.rs
+msgid "Original"
+msgstr "Исходные"
+
+#: src/dates.rs
+msgid "the date cannot be changed in this type of file; JPEG, TIFF, PNG, WebP, HEIC and AVIF can"
+msgstr "в файлах этого типа дату не изменить; можно в JPEG, TIFF, PNG, WebP, HEIC и AVIF"
+
+#: src/dates.rs
+msgid "the date would leave the years 1 to 9999"
+msgstr "дата вышла бы за пределы 1-9999 годов"
+
+#: src/dates.rs
+msgid "no date taken in the file"
+msgstr "в файле нет даты съёмки"
+
+#: src/dates.rs
+msgid "only a JPEG can be given a date taken"
+msgstr "дату съёмки можно добавить только в JPEG"
+
+#: src/dates.rs
+msgid "the dates could not be written"
+msgstr "не удалось записать даты"
+
+#: src/dates.rs
+msgid "its metadata cannot be read"
+msgstr "его метаданные не читаются"
+
+#: src/edit.rs
+msgid "WebP (lossless)"
+msgstr "WebP (без потерь)"
+
+#: src/edit.rs
+msgid "This format cannot be saved; JPEG, PNG, WebP, TIFF and BMP can"
+msgstr "Этот формат не сохраняется; можно JPEG, PNG, WebP, TIFF и BMP"
+
+#: src/edit.rs
+msgid "A file of several pages is not saved over; save it as a new file"
+msgstr "Файл из нескольких страниц не перезаписывается; сохраните его в новый файл"
+
+#: src/edit.rs
+msgid "the metadata could not be removed: {}"
+msgstr "не удалось удалить метаданные: {}"
+
+#: src/edit.rs src/pdf.rs
+msgid "no file name"
+msgstr "нет имени файла"
+
+#: src/edit.rs
+msgid "the file is no longer there"
+msgstr "файла больше нет"
+
+#: src/edit.rs
+msgid "{e}; the new contents are in {}"
+msgstr "{e}; новое содержимое сохранено в {}"
+
+#: src/edit.rs
+msgid "The file has changed on disk; open it again"
+msgstr "Файл изменился на диске; откройте его заново"
+
+#: src/edit.rs
+msgid "the crop is outside the image"
+msgstr "рамка выходит за изображение"
+
+#: src/editors.rs
+msgid "{name} did not open the file (error {hr:#x})"
+msgstr "{name} не открыл файл (ошибка {hr:#x})"
+
+#: src/editors.rs
+msgid "{name} does not open files of this type"
+msgstr "{name} не открывает файлы этого типа"
+
+#: src/editors.rs
+msgid "The file is not there"
+msgstr "Файла нет на месте"
+
+#: src/editors.rs src/print.rs
+msgid "error {hr:#x}"
+msgstr "ошибка {hr:#x}"
+
+#: src/editors.rs
+msgid "Windows has no editor for this type: choose one in Edit With"
+msgstr "В Windows нет редактора для этого типа: выберите его в «Редактировать в»"
+
+#: src/favorites.rs
+msgid "Cannot save the pinned folders: {e}"
+msgstr "Не удалось сохранить закреплённые папки: {e}"
+
+#: src/favorites.rs
+msgid "Cannot save the favorites: {e}"
+msgstr "Не удалось сохранить избранное: {e}"
+
+#: src/filetypes.rs
+msgid "JPEG Image"
+msgstr "Изображение JPEG"
+
+#: src/filetypes.rs
+msgid "PNG Image"
+msgstr "Изображение PNG"
+
+#: src/filetypes.rs
+msgid "GIF Image"
+msgstr "Изображение GIF"
+
+#: src/filetypes.rs
+msgid "Bitmap Image"
+msgstr "Точечный рисунок"
+
+#: src/filetypes.rs
+msgid "TIFF Image"
+msgstr "Изображение TIFF"
+
+#: src/filetypes.rs
+msgid "WebP Image"
+msgstr "Изображение WebP"
+
+#: src/filetypes.rs
+msgid "Icon"
+msgstr "Значок"
+
+#: src/filetypes.rs
+msgid "Targa Image"
+msgstr "Изображение Targa"
+
+#: src/filetypes.rs
+msgid "QOI Image"
+msgstr "Изображение QOI"
+
+#: src/filetypes.rs
+msgid "Netpbm Image"
+msgstr "Изображение Netpbm"
+
+#: src/filetypes.rs
+msgid "HEIF Image"
+msgstr "Изображение HEIF"
+
+#: src/filetypes.rs
+msgid "AVIF Image"
+msgstr "Изображение AVIF"
+
+#: src/filetypes.rs
+msgid "Camera RAW Image"
+msgstr "RAW-изображение"
+
+#: src/filetypes.rs
+msgid "JPEG XR Image"
+msgstr "Изображение JPEG XR"
+
+#: src/filetypes.rs
+msgid "Comic Book Archive"
+msgstr "Архив комикса"
+
+#: src/filetypes.rs
+msgid "Comic Book Archive (RAR)"
+msgstr "Архив комикса (RAR)"
+
+#: src/filetypes.rs
+msgid "SVG Image"
+msgstr "Изображение SVG"
+
+#: src/filetypes.rs
+msgid "JPEG XL Image"
+msgstr "Изображение JPEG XL"
+
+#: src/filetypes.rs
+msgid "Photoshop Document"
+msgstr "Документ Photoshop"
+
+#: src/folder.rs
+msgid "Enter a name"
+msgstr "Введите имя"
+
+#: src/folder.rs
+msgid "A file name cannot contain any of \\ / : * ? \" < > |"
+msgstr "Имя файла не может содержать символы \\ / : * ? \" < > |"
+
+#: src/folder.rs
+msgid "A file name cannot end with a dot or a space"
+msgstr "Имя файла не может заканчиваться точкой или пробелом"
+
+#: src/folder.rs
+msgid "This name is reserved by Windows"
+msgstr "Это имя зарезервировано Windows"
+
+#: src/format.rs
+msgid "{sign}{v} m"
+msgstr "{sign}{v} м"
+
+#: src/gallery.rs
+msgid "File Type"
+msgstr "Тип файла"
+
+#: src/gallery.rs
+msgctxt "badge"
+msgid "Dimensions"
+msgstr "Разрешение"
+
+#: src/gallery.rs
+msgid "File Size"
+msgstr "Размер файла"
+
+#: src/gallery.rs
+msgid "Date Modified"
+msgstr "Дата изменения"
+
+#: src/gallery.rs
+msgid "Date Created"
+msgstr "Дата создания"
+
+#: src/gallery.rs src/ui/gallery.rs src/ui/info.rs src/ui/menu.rs
+msgid "Rating"
+msgstr "Рейтинг"
+
+#: src/i18n.rs
+msgid "As in Windows ({own})"
+msgstr "Как в Windows ({own})"
+
+#: src/i18n.rs src/ui/annotate.rs src/ui/dialogs.rs src/ui/toolbar.rs
+msgid "Delete"
+msgstr "Удалить"
+
+#: src/i18n.rs src/ui/gallery.rs
+msgid "Group {}"
+msgstr "Группа {}"
+
+#: src/i18n.rs src/ui/gallery.rs
+msgctxt "duplicate"
+msgid "Copy"
+msgstr "Копия"
+
+#: src/keymap.rs
+msgid "Mouse back"
+msgstr "Мышь назад"
+
+#: src/keymap.rs
+msgid "Mouse forward"
+msgstr "Мышь вперёд"
+
+#: src/keymap.rs
+msgid "Space"
+msgstr "Пробел"
+
+#: src/keymap.rs
+msgid "Browsing"
+msgstr "Просмотр"
+
+#: src/keymap.rs src/ui/menu.rs
+msgid "Zoom"
+msgstr "Масштаб"
+
+#: src/keymap.rs src/ui/info.rs src/ui/settings.rs
+msgid "Image"
+msgstr "Изображение"
+
+#: src/keymap.rs
+msgid "Files"
+msgstr "Файлы"
+
+#: src/keymap.rs
+msgid "Window"
+msgstr "Окно"
+
+#: src/keymap.rs
+msgid "In the gallery"
+msgstr "В галерее"
+
+#: src/keymap.rs
+msgid "While cropping"
+msgstr "При обрезке"
+
+#: src/keymap.rs
+msgid "While marking"
+msgstr "При пометках"
+
+#: src/keymap.rs
+msgid "In a slideshow"
+msgstr "В слайд-шоу"
+
+#: src/keymap.rs
+msgid "These come first there; the other keys work as everywhere, as far as they can."
+msgstr "Здесь они важнее остальных; прочие клавиши работают как везде, насколько это возможно."
+
+#: src/keymap.rs
+msgid "Next image"
+msgstr "Следующее изображение"
+
+#: src/keymap.rs
+msgid "Previous image"
+msgstr "Предыдущее изображение"
+
+#: src/keymap.rs
+msgid "First image"
+msgstr "Первое изображение"
+
+#: src/keymap.rs
+msgid "Last image"
+msgstr "Последнее изображение"
+
+#: src/keymap.rs
+msgid "Scroll right, or the next image"
+msgstr "Прокрутка вправо или следующее изображение"
+
+#: src/keymap.rs
+msgid "Scroll left, or the previous image"
+msgstr "Прокрутка влево или предыдущее изображение"
+
+#: src/keymap.rs
+msgid "Scroll up; in the gallery a row up"
+msgstr "Прокрутка вверх; в галерее на ряд выше"
+
+#: src/keymap.rs
+msgid "Scroll down; in the gallery a row down"
+msgstr "Прокрутка вниз; в галерее на ряд ниже"
+
+#: src/keymap.rs
+msgid "Gallery, or the image chosen in it"
+msgstr "Галерея или выбранное в ней изображение"
+
+#: src/keymap.rs
+msgid "Zoom in; in the gallery larger thumbnails"
+msgstr "Увеличить; в галерее крупнее миниатюры"
+
+#: src/keymap.rs
+msgid "Zoom out; in the gallery smaller thumbnails"
+msgstr "Уменьшить; в галерее мельче миниатюры"
+
+#: src/keymap.rs
+msgid "Actual size (100%)"
+msgstr "Реальный размер (100%)"
+
+#: src/keymap.rs
+msgid "Fit image to window"
+msgstr "Вписать в окно"
+
+#: src/keymap.rs
+msgid "Fill the window, enlarging too"
+msgstr "Заполнить окно, с увеличением"
+
+#: src/keymap.rs
+msgid "Fill the entire window, cropping"
+msgstr "Заполнить окно целиком, с обрезкой"
+
+#: src/keymap.rs
+msgid "Keep zoom and position for the next images"
+msgstr "Сохранять масштаб и положение для следующих"
+
+#: src/keymap.rs
+msgid "Navigator over a zoomed image"
+msgstr "Навигатор над увеличенным изображением"
+
+#: src/keymap.rs
+msgid "Rotate left"
+msgstr "Повернуть влево"
+
+#: src/keymap.rs
+msgid "Rotate right"
+msgstr "Повернуть вправо"
+
+#: src/keymap.rs
+msgid "Flip horizontally"
+msgstr "Отразить по горизонтали"
+
+#: src/keymap.rs
+msgid "Flip vertically"
+msgstr "Отразить по вертикали"
+
+#: src/keymap.rs src/ui/menu.rs src/ui/toolbar.rs
+msgid "Crop"
+msgstr "Обрезать"
+
+#: src/keymap.rs
+msgid "Mark up"
+msgstr "Пометки"
+
+#: src/keymap.rs
+msgid "Save the turned, cropped or marked image"
+msgstr "Сохранить повёрнутое, обрезанное или с пометками"
+
+#: src/keymap.rs
+msgid "Save as another file or format"
+msgstr "Сохранить в другой файл или формат"
+
+#: src/keymap.rs
+msgid "Save with options: size, format, quality"
+msgstr "Сохранить с параметрами: размер, формат, качество"
+
+#: src/keymap.rs
+msgid "Pause an animation"
+msgstr "Приостановить анимацию"
+
+#: src/keymap.rs
+msgid "Next frame of an animation, next page of a file"
+msgstr "Следующий кадр анимации, следующая страница файла"
+
+#: src/keymap.rs
+msgid "Previous frame of an animation, previous page of a file"
+msgstr "Предыдущий кадр анимации, предыдущая страница файла"
+
+#: src/keymap.rs
+msgid "Copy the image as shown"
+msgstr "Копировать картинку, как она показана"
+
+#: src/keymap.rs
+msgid "Open in the editor"
+msgstr "Открыть в редакторе"
+
+#: src/keymap.rs
+msgid "Add to or remove from the favorites"
+msgstr "Добавить в избранное или убрать из него"
+
+#: src/keymap.rs src/ui/info.rs
+msgid "Remove the rating"
+msgstr "Снять рейтинг"
+
+#: src/keymap.rs
+msgid "Rating: 1 star"
+msgstr "Рейтинг: 1 звезда"
+
+#: src/keymap.rs
+msgid "Rating: 2 stars"
+msgstr "Рейтинг: 2 звезды"
+
+#: src/keymap.rs
+msgid "Rating: 3 stars"
+msgstr "Рейтинг: 3 звезды"
+
+#: src/keymap.rs
+msgid "Rating: 4 stars"
+msgstr "Рейтинг: 4 звезды"
+
+#: src/keymap.rs
+msgid "Rating: 5 stars"
+msgstr "Рейтинг: 5 звёзд"
+
+#: src/keymap.rs
+msgid "Move to the Recycle Bin"
+msgstr "Переместить в корзину"
+
+#: src/keymap.rs src/ui/dialogs.rs
+msgid "Rename"
+msgstr "Переименовать"
+
+#: src/keymap.rs
+msgid "Undo the last rename, move, copy, save, rating or date change"
+msgstr "Отменить переименование, перемещение, копирование, сохранение, рейтинг или смену дат"
+
+#: src/keymap.rs
+msgid "Copy the file"
+msgstr "Копировать файл"
+
+#: src/keymap.rs
+msgid "Move into a new folder"
+msgstr "Переместить в новую папку"
+
+#: src/keymap.rs
+msgid "Copy into a new folder"
+msgstr "Копировать в новую папку"
+
+#: src/keymap.rs
+msgid "Print"
+msgstr "Печать"
+
+#: src/keymap.rs
+msgid "Save the images as one PDF"
+msgstr "Сохранить изображения в один PDF"
+
+#: src/keymap.rs
+msgid "Open a file"
+msgstr "Открыть файл"
+
+#: src/keymap.rs
+msgid "Filter the gallery by name and properties"
+msgstr "Фильтр галереи по имени и свойствам"
+
+#: src/keymap.rs
+msgid "Read the image and the folder again"
+msgstr "Перечитать изображение и папку"
+
+#: src/keymap.rs
+msgid "Full screen"
+msgstr "Полный экран"
+
+#: src/keymap.rs
+msgid "Start or stop a slideshow"
+msgstr "Начать или остановить слайд-шоу"
+
+#: src/keymap.rs
+msgid "Menu bar"
+msgstr "Строка меню"
+
+#: src/keymap.rs src/ui/menu.rs
+msgid "Toolbar"
+msgstr "Панель инструментов"
+
+#: src/keymap.rs
+msgid "Status bar"
+msgstr "Строка состояния"
+
+#: src/keymap.rs
+msgid "Information panel"
+msgstr "Панель сведений"
+
+#: src/keymap.rs src/ui/dialogs.rs src/ui/settings.rs src/ui/toolbar.rs
+msgid "Settings"
+msgstr "Настройки"
+
+#: src/keymap.rs
+msgid "These keys"
+msgstr "Эти клавиши"
+
+#: src/keymap.rs src/ui/menu.rs
+msgid "About qview"
+msgstr "О программе"
+
+#: src/keymap.rs
+msgid "Back: a slideshow, full screen, then the viewer or qview"
+msgstr "Назад: слайд-шоу, полный экран, затем просмотр или программа"
+
+#: src/keymap.rs
+msgid "Close qview"
+msgstr "Закрыть программу"
+
+#: src/keymap.rs
+msgid "A page up"
+msgstr "На страницу вверх"
+
+#: src/keymap.rs
+msgid "A page down"
+msgstr "На страницу вниз"
+
+#: src/keymap.rs
+msgid "Previous folder"
+msgstr "Предыдущая папка"
+
+#: src/keymap.rs
+msgid "Next folder"
+msgstr "Следующая папка"
+
+#: src/keymap.rs
+msgid "Folder above"
+msgstr "Папка уровнем выше"
+
+#: src/keymap.rs
+msgid "Choose every image"
+msgstr "Выбрать все изображения"
+
+#: src/keymap.rs
+msgid "Filter by name and properties"
+msgstr "Фильтр по имени и свойствам"
+
+#: src/keymap.rs
+msgid "Full screen with the gallery"
+msgstr "Полный экран с галереей"
+
+#: src/keymap.rs
+msgid "Save the crop"
+msgstr "Сохранить обрезку"
+
+#: src/keymap.rs
+msgid "Smaller: line, text or blocks"
+msgstr "Меньше: линия, текст или блоки"
+
+#: src/keymap.rs
+msgid "Larger: line, text or blocks"
+msgstr "Больше: линия, текст или блоки"
+
+#: src/keymap.rs
+msgid "List of the marks"
+msgstr "Список пометок"
+
+#: src/keymap.rs
+msgid "Save the marks"
+msgstr "Сохранить пометки"
+
+#: src/keymap.rs
+msgid "Pause the slideshow"
+msgstr "Приостановить слайд-шоу"
+
+#: src/keymap.rs
+msgid "Ctrl+V and Shift+Insert paste."
+msgstr "Ctrl+V и Shift+Insert вставляют."
+
+#: src/keymap.rs
+msgid "Alt+1…9 and Shift+Alt+1…9 move and copy into the pinned folders."
+msgstr "Alt+1…9 и Shift+Alt+1…9 перемещают и копируют в закреплённые папки."
+
+#: src/keymap.rs
+msgid "1–6 choose the marks' colours."
+msgstr "1–6 выбирают цвета пометок."
+
+#: src/keymap.rs
+msgid "Shift with the arrows, Page Up/Down, Home and End chooses images on the way."
+msgstr "Shift со стрелками, Page Up/Down, Home и End выбирает изображения по пути."
+
+#: src/loader.rs
+msgid "Unknown file format"
+msgstr "Неизвестный формат файла"
+
+#: src/main.rs
+msgid "qview stopped because of an internal error.\n\n{info}"
+msgstr "qview остановлен из-за внутренней ошибки.\n\n{info}"
+
+#: src/metadata.rs src/ui/info.rs
+msgid "Location"
+msgstr "Место съёмки"
+
+#: src/metadata.rs
+msgid "Date and time"
+msgstr "Дата и время"
+
+#: src/metadata.rs
+msgid "Camera and settings"
+msgstr "Камера и съёмка"
+
+#: src/metadata.rs
+msgid "Author and description"
+msgstr "Автор и описание"
+
+#: src/metadata.rs
+msgid "Software and history"
+msgstr "Программа и история правки"
+
+#: src/metadata.rs
+msgid "Embedded images"
+msgstr "Встроенные изображения"
+
+#: src/metadata.rs src/ui/info.rs
+msgid "Colour profile"
+msgstr "Цветовой профиль"
+
+#: src/metadata.rs
+msgid "GPS coordinates, altitude and direction; city and country"
+msgstr "Координаты GPS, высота и направление; город и страна"
+
+#: src/metadata.rs
+msgid "When the picture was taken, digitised and changed"
+msgstr "Когда снимок сделан, оцифрован и изменён"
+
+#: src/metadata.rs
+msgid "Make, model, lens, serial numbers, exposure, the maker's notes, and anything not recognised"
+msgstr "Производитель, модель, объектив, серийные номера, параметры съёмки, заметки производителя и всё неопознанное"
+
+#: src/metadata.rs
+msgid "Author, copyright, title, description, comment, keywords, people, rating"
+msgstr "Автор, авторские права, название, описание, комментарий, ключевые слова, люди на снимке, рейтинг"
+
+#: src/metadata.rs
+msgid "The program, the editing history, the document's identifiers"
+msgstr "Программа, история правки, идентификаторы документа"
+
+#: src/metadata.rs
+msgid "The thumbnail (it may show the picture before cropping), an HDR gain map, a depth map, a motion photo's video"
+msgstr "Миниатюра (может показывать кадр до обрезки), HDR-карта, карта глубины, видео живого фото"
+
+#: src/metadata.rs
+msgid "The meaning of the colours: without it wide-gamut colours (Display P3, Adobe RGB) are shown wrong"
+msgstr "Смысл цветов: без него цвета широкого охвата (Display P3, Adobe RGB) показываются неверно"
+
+#: src/metadata.rs
+msgid "thumbnail"
+msgstr "миниатюра"
+
+#: src/metadata.rs
+msgid "data after the image"
+msgstr "данные после изображения"
+
+#: src/metadata.rs
+msgid "appended images: {n}"
+msgstr "вложенных изображений: {n}"
+
+#: src/pdf.rs
+msgid "a PDF larger than 10 GB"
+msgstr "PDF больше 10 ГБ"
+
+#: src/print.rs
+msgid "Windows has no Print Pictures dialog (error {hr:#x})"
+msgstr "В Windows нет окна «Печать изображений» (ошибка {hr:#x})"
+
+#: src/print.rs
+msgid "the dialog refused the files (error {hr:#x})"
+msgstr "окно не приняло файлы (ошибка {hr:#x})"
+
+#: src/psd.rs
+msgid "The document has no composite image: it was saved with \"Maximize Compatibility\" off"
+msgstr "В документе нет составного изображения: он сохранён без «Максимальной совместимости»"
+
+#: src/rename.rs
+msgid "Cannot move {name}: {e}"
+msgstr "Не удалось переместить {name}: {e}"
+
+#: src/rename.rs
+msgid "{name} already exists"
+msgstr "{name} уже существует"
+
+#: src/rename.rs
+msgid "Cannot rename {name}: {e}"
+msgstr "Не удалось переименовать {name}: {e}"
+
+#: src/tree.rs src/ui/gallery.rs
+msgid "Quick Access"
+msgstr "Быстрый доступ"
+
+#: src/tree.rs
+msgid "Show in Tree"
+msgstr "Отобразить в дереве"
+
+#: src/tree.rs src/ui/menu.rs
+msgid "Unpin from Quick Access"
+msgstr "Открепить от панели быстрого доступа"
+
+#: src/tree.rs src/ui/menu.rs
+msgid "Pin to Quick Access"
+msgstr "Закрепить на панели быстрого доступа"
+
+#: src/tree.rs src/ui/gallery.rs src/ui/menu.rs
+msgid "Show in Explorer"
+msgstr "Показать в Проводнике"
+
+#: src/tree.rs src/ui/menu.rs
+msgid "Rename…"
+msgstr "Переименовать…"
+
+#: src/tree.rs
+msgid "Delete…"
+msgstr "Удалить…"
+
+#: src/tree.rs
+msgid "Key"
+msgstr "Клавиша"
+
+#: src/tree.rs src/ui/settings.rs
+msgid "None"
+msgstr "Нет"
+
+#: src/ui/annotate.rs src/ui/crop.rs src/ui/form.rs
+msgid "Cancel"
+msgstr "Отмена"
+
+#: src/ui/annotate.rs src/ui/crop.rs src/ui/menu.rs src/ui/save_options.rs
+msgid "Save As…"
+msgstr "Сохранить как…"
+
+#: src/ui/annotate.rs src/ui/batch_save.rs src/ui/crop.rs src/ui/menu.rs
+msgid "Save"
+msgstr "Сохранить"
+
+#: src/ui/annotate.rs src/ui/settings.rs
+msgid "Undo"
+msgstr "Отменить"
+
+#: src/ui/annotate.rs src/ui/dialogs.rs src/ui/settings.rs
+msgid "Clear"
+msgstr "Очистить"
+
+#: src/ui/annotate.rs
+msgid "Delete every mark (Undo brings them back)"
+msgstr "Удалить все пометки (отмена возвращает их)"
+
+#: src/ui/annotate.rs
+msgid "The marks in a list beside the image"
+msgstr "Пометки списком рядом с изображением"
+
+#: src/ui/annotate.rs
+msgid "List"
+msgstr "Список"
+
+#: src/ui/annotate.rs
+msgid "Width of lines ([ and ])"
+msgstr "Толщина линий ([ и ])"
+
+#: src/ui/annotate.rs
+msgid "Height of text ([ and ])"
+msgstr "Высота текста ([ и ])"
+
+#: src/ui/annotate.rs
+msgid "Side of the pixelation's blocks ([ and ])"
+msgstr "Сторона блоков пикселизации ([ и ])"
+
+#: src/ui/annotate.rs
+msgid "Marks"
+msgstr "Пометки"
+
+#: src/ui/annotate.rs
+msgid "The marks drawn on the image are listed here"
+msgstr "Здесь появятся пометки, нарисованные на изображении"
+
+#: src/ui/annotate.rs
+msgid "Down: under the mark below"
+msgstr "Ниже: под пометку под ней"
+
+#: src/ui/annotate.rs
+msgid "Up: over the mark above"
+msgstr "Выше: поверх пометки над ней"
+
+#: src/ui/annotate.rs
+msgid "A double click edits it"
+msgstr "Двойной щелчок — правка"
+
+#: src/ui/annotate.rs
+msgid "“{first}”{more}"
+msgstr "«{first}»{more}"
+
+#: src/ui/annotate.rs
+msgid "Any colour…"
+msgstr "Любой цвет…"
+
+#: src/ui/annotate.rs
+msgid "Letters"
+msgstr "Буквы"
+
+#: src/ui/annotate.rs
+msgid "Colour of the letters on the plate"
+msgstr "Цвет букв на плашке"
+
+#: src/ui/annotate.rs
+msgid "Colour of the outline"
+msgstr "Цвет обводки"
+
+#: src/ui/annotate.rs
+msgid "{tip}: automatic, black or white"
+msgstr "{tip}: авто, чёрный или белый"
+
+#: src/ui/annotate.rs
+msgid "Black or white, whichever stands out"
+msgstr "Чёрный или белый — смотря что контрастнее"
+
+#: src/ui/annotate.rs
+msgid "Automatic"
+msgstr "Авто"
+
+#: src/ui/annotate.rs
+msgid "Find a font"
+msgstr "Найти шрифт"
+
+#: src/ui/annotate.rs
+msgid "B"
+msgstr "Ж"
+
+#: src/ui/annotate.rs
+msgid "Bold"
+msgstr "Жирный"
+
+#: src/ui/annotate.rs
+msgid "I"
+msgstr "К"
+
+#: src/ui/annotate.rs
+msgid "Italic"
+msgstr "Курсив"
+
+#: src/ui/annotate.rs
+msgid "Presets"
+msgstr "Пресеты"
+
+#: src/ui/annotate.rs
+msgid "None yet: set a tool up and save its style"
+msgstr "Пока нет: настройте инструмент и сохраните его стиль"
+
+#: src/ui/annotate.rs
+msgctxt "mark"
+msgid "Remove"
+msgstr "Убрать"
+
+#: src/ui/annotate.rs
+msgid "Save Current Style"
+msgstr "Сохранить текущий стиль"
+
+#: src/ui/annotate.rs
+msgid "The tool with its colour, size and text style"
+msgstr "Инструмент с его цветом, размером и стилем текста"
+
+#: src/ui/annotate.rs
+msgid "Text; Shift+Enter for a new line"
+msgstr "Текст; Shift+Enter — новая строка"
+
+#: src/ui/assoc.rs
+msgid "the path of the program is unknown"
+msgstr "путь к программе неизвестен"
+
+#: src/ui/assoc.rs
+msgid "qview is registered."
+msgstr "qview зарегистрирован."
+
+#: src/ui/assoc.rs
+msgid "Registration failed: {e}"
+msgstr "Не удалось зарегистрировать: {e}"
+
+#: src/ui/assoc.rs
+msgid "Cannot open Settings."
+msgstr "Не удалось открыть параметры."
+
+#: src/ui/assoc.rs
+msgid "The registration is removed."
+msgstr "Регистрация удалена."
+
+#: src/ui/assoc.rs
+msgid "Cannot remove the registration: {e}"
+msgstr "Не удалось удалить регистрацию: {e}"
+
+#: src/ui/assoc.rs
+msgid "Registration"
+msgstr "Регистрация"
+
+#: src/ui/assoc.rs
+msgid "Not registered yet."
+msgstr "Ещё не зарегистрирован."
+
+#: src/ui/assoc.rs
+msgid "Registered for the types below."
+msgstr "Зарегистрирован для типов файлов ниже."
+
+#: src/ui/assoc.rs
+msgid "Another copy is registered: {path}"
+msgstr "Зарегистрирована другая копия: {path}"
+
+#: src/ui/assoc.rs
+msgid "Update"
+msgstr "Обновить"
+
+#: src/ui/assoc.rs
+msgid "Register"
+msgstr "Зарегистрировать"
+
+#: src/ui/assoc.rs
+msgid "qview in Windows"
+msgstr "qview в Windows"
+
+#: src/ui/assoc.rs
+msgid "Default program"
+msgstr "Программа по умолчанию"
+
+#: src/ui/assoc.rs
+msgid "Opens Default apps in Windows' Settings: there, under \"Set defaults by app\", qview and the types it should open are chosen."
+msgstr "Открывает приложения по умолчанию в параметрах Windows: там в разделе «Задать значения по умолчанию по приложению» выбираются qview и нужные типы файлов."
+
+#: src/ui/assoc.rs src/ui/batch_save.rs
+msgid "Choose…"
+msgstr "Выбрать…"
+
+#: src/ui/assoc.rs
+msgid "Windows offers qview once it is registered."
+msgstr "Windows предложит qview после регистрации."
+
+#: src/ui/assoc.rs
+msgid "Remove the registration"
+msgstr "Удаление регистрации"
+
+#: src/ui/assoc.rs
+msgid "Everything the registration wrote is removed."
+msgstr "Удаляется всё, что записала регистрация."
+
+#: src/ui/assoc.rs
+msgid "Unregister"
+msgstr "Удалить"
+
+#: src/ui/assoc.rs
+msgid "Windows lets only the user choose the default program. Windows also offers qview the next time an image is opened."
+msgstr "Программу по умолчанию Windows разрешает выбирать только пользователю. Кроме того, Windows сама предложит qview при следующем открытии изображения."
+
+#: src/ui/assoc.rs
+msgid "Types"
+msgstr "Типы"
+
+#: src/ui/assoc.rs src/ui/gallery.rs
+msgid "Type"
+msgstr "Тип"
+
+#: src/ui/assoc.rs
+msgid "Extensions"
+msgstr "Расширения"
+
+#: src/ui/assoc.rs
+msgid "Default"
+msgstr "По умолчанию"
+
+#: src/ui/assoc.rs
+msgid "{text} and {more} more"
+msgstr "{text} и ещё {more}"
+
+#: src/ui/assoc.rs
+msgid "qview opens these files, as picked in \"Open with\". Choosing qview for this type in Settings gives the files its icon and name."
+msgstr "Эти файлы открывает qview, выбранный через «Открыть с помощью». Если выбрать qview для этого типа в параметрах Windows, файлы получат его значок и название."
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "All kept"
+msgstr "Все сохраняются"
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Without the location"
+msgstr "Без места съёмки"
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Without metadata"
+msgstr "Без метаданных"
+
+#: src/ui/batch_save.rs src/ui/dates.rs src/ui/remove_metadata.rs
+msgid "Images: {}"
+msgstr "Изображений: {}"
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Save With Options"
+msgstr "Сохранение с параметрами"
+
+#: src/ui/batch_save.rs
+msgid "Images are never enlarged."
+msgstr "Изображения не увеличиваются."
+
+#: src/ui/batch_save.rs src/ui/gallery.rs src/ui/info.rs
+msgid "Size"
+msgstr "Размер"
+
+#: src/ui/batch_save.rs
+msgid "Longer side"
+msgstr "Длинная сторона"
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Scale"
+msgstr "Масштаб"
+
+#: src/ui/batch_save.rs
+msgid "As it is"
+msgstr "Не менять"
+
+#: src/ui/batch_save.rs
+msgid "Each keeps its size"
+msgstr "Каждое сохраняет свой размер"
+
+#: src/ui/batch_save.rs
+msgid "Each its own"
+msgstr "Как у исходных"
+
+#: src/ui/batch_save.rs
+msgid "Each its own: JPEG for HEIC, AVIF, JPEG XL, RAW and a lossy WebP, PNG for a drawing and a Photoshop document."
+msgstr "Как у исходных: JPEG для HEIC, AVIF, JPEG XL, RAW и WebP с потерями, PNG для рисунка и документа Photoshop."
+
+#: src/ui/batch_save.rs src/ui/info.rs src/ui/save_options.rs
+msgid "Format"
+msgstr "Формат"
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Lower: a smaller file, more visible loss; 92 is the usual"
+msgstr "Ниже — файл меньше, потери заметнее; обычно 92"
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Of JPEG only; the others lose nothing"
+msgstr "Только для JPEG; остальные форматы без потерь"
+
+#: src/ui/batch_save.rs src/ui/save_options.rs src/ui/settings.rs
+msgid "JPEG quality"
+msgstr "Качество JPEG"
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Metadata"
+msgstr "Метаданные"
+
+#: src/ui/batch_save.rs
+msgid "Beside the files: {name}"
+msgstr "Рядом с файлами: {name}"
+
+#: src/ui/batch_save.rs
+msgid "Save to"
+msgstr "Куда"
+
+#: src/ui/batch_save.rs
+msgid "Beside the files"
+msgstr "Рядом с файлами"
+
+#: src/ui/batch_save.rs
+msgid "Into a folder"
+msgstr "В папку"
+
+#: src/ui/batch_save.rs
+msgid "Nothing to change: choose a size, a format, the metadata or a folder"
+msgstr "Нечего менять: выберите размер, формат, метаданные или папку"
+
+#: src/ui/batch_save.rs
+msgid "Save Into"
+msgstr "Сохранить в папку"
+
+#: src/ui/crop.rs
+msgctxt "window title"
+msgid "Crop"
+msgstr "Обрезка"
+
+#: src/ui/crop.rs
+msgid "Proportions:"
+msgstr "Пропорции:"
+
+#: src/ui/dates.rs
+msgctxt "date and time"
+msgid "{year:04}-{month:02}-{day:02} {hour:02}:{minute:02}:{second:02}"
+msgstr "{day:02}.{month:02}.{year:04} {hour:02}:{minute:02}:{second:02}"
+
+#: src/ui/dates.rs
+msgid "d"
+msgstr "дн"
+
+#: src/ui/dates.rs
+msgid "h"
+msgstr "ч"
+
+#: src/ui/dates.rs
+msgid "min"
+msgstr "мин"
+
+#: src/ui/dates.rs
+msgid "s"
+msgstr "с"
+
+#: src/ui/dates.rs src/ui/info.rs
+msgid "Date taken"
+msgstr "Дата съёмки"
+
+#: src/ui/dates.rs src/ui/remove_metadata.rs
+msgid "not in the file"
+msgstr "нет в файле"
+
+#: src/ui/dates.rs src/ui/remove_metadata.rs
+msgid "not in the files"
+msgstr "нет в файлах"
+
+#: src/ui/dates.rs src/ui/gallery.rs
+msgid "Taken"
+msgstr "Снято"
+
+#: src/ui/dates.rs src/ui/info.rs
+msgctxt "several images"
+msgid "Taken"
+msgstr "Сняты"
+
+#: src/ui/dates.rs
+msgid "not shifted yet"
+msgstr "пока без сдвига"
+
+#: src/ui/dates.rs
+msgid "past the year 9999"
+msgstr "за пределами 9999 года"
+
+#: src/ui/dates.rs
+msgid "Photos: {dated}"
+msgstr "Снимков: {dated}"
+
+#: src/ui/dates.rs
+msgid " · without a date: {undated}, they stay as they are"
+msgstr " · без даты: {undated}, остаются как есть"
+
+#: src/ui/dates.rs
+msgid "Change Date Taken"
+msgstr "Изменение даты съёмки"
+
+#: src/ui/dates.rs
+msgid "Reading the dates: {read} of {total}…"
+msgstr "Чтение дат: {read} из {total}…"
+
+#: src/ui/dates.rs
+msgid "New date taken"
+msgstr "Новая дата съёмки"
+
+#: src/ui/dates.rs
+msgid "New date of the earliest"
+msgstr "Новая дата первого снимка"
+
+#: src/ui/dates.rs
+msgid "The others move by as much"
+msgstr "Остальные сдвинутся на столько же"
+
+#: src/ui/dates.rs
+msgid "Given to the JPEG files"
+msgstr "Добавляется в файлы JPEG"
+
+#: src/ui/dates.rs
+msgid "Not a date"
+msgstr "Это не дата"
+
+#: src/ui/dates.rs
+msgid "A camera's clock was wrong, or set to another time zone"
+msgstr "Часы камеры шли неверно или стояли в другом часовом поясе"
+
+#: src/ui/dates.rs
+msgid "Shift"
+msgstr "Сдвиг"
+
+#: src/ui/dates.rs
+msgid "earlier"
+msgstr "раньше"
+
+#: src/ui/dates.rs
+msgid "later"
+msgstr "позже"
+
+#: src/ui/dates.rs
+msgid " d"
+msgstr " дн"
+
+#: src/ui/dates.rs
+msgid " h"
+msgstr " ч"
+
+#: src/ui/dates.rs
+msgid " min"
+msgstr " мин"
+
+#: src/ui/dates.rs src/ui/settings.rs
+msgid " s"
+msgstr " с"
+
+#: src/ui/dates.rs
+msgid "+1 h"
+msgstr "+1 ч"
+
+#: src/ui/dates.rs
+msgid "−1 h"
+msgstr "−1 ч"
+
+#: src/ui/dates.rs
+msgid "For a time zone or summer time"
+msgstr "Для часового пояса или летнего времени"
+
+#: src/ui/dates.rs
+msgid "No shift"
+msgstr "Без сдвига"
+
+#: src/ui/dates.rs
+msgid "and {more} more"
+msgstr "и ещё {more}"
+
+#: src/ui/dates.rs
+msgid "{fixed} of a type whose dates qview does not change (RAW…) keep them"
+msgstr "Файлы типов, в которых qview не меняет даты (RAW…), сохраняют их: {fixed}"
+
+#: src/ui/dates.rs
+msgid "Only a JPEG can be given a date; files left as they are: {others}"
+msgstr "Дату можно добавить только в JPEG; остаются как есть: {others}"
+
+#: src/ui/dates.rs
+msgid "Set the file's dates, as Explorer shows them, to the date taken: copying a file gives it a new date created; the date modified otherwise stays as it was"
+msgstr "Выставить даты файла, которые показывает Проводник, по дате съёмки: при копировании файл получает новую дату создания; дата изменения иначе остаётся прежней"
+
+#: src/ui/dates.rs
+msgid "File dates from the date taken"
+msgstr "Даты файла по дате съёмки"
+
+#: src/ui/dates.rs
+msgid "created"
+msgstr "создания"
+
+#: src/ui/dates.rs
+msgid "modified"
+msgstr "изменения"
+
+#: src/ui/dates.rs
+msgid "The pictures stay as they are; Ctrl+Z puts the dates back."
+msgstr "Изображения не меняются; Ctrl+Z вернёт прежние даты."
+
+#: src/ui/dates.rs
+msgid "Change"
+msgstr "Изменить"
+
+#: src/ui/dialogs.rs
+msgid "Homepage"
+msgstr "Сайт проекта"
+
+#: src/ui/dialogs.rs
+msgid "{LICENSE} License"
+msgstr "Лицензия {LICENSE}"
+
+#: src/ui/dialogs.rs
+msgid "Third-party licenses…"
+msgstr "Сторонние лицензии…"
+
+#: src/ui/dialogs.rs
+msgid "libheif and libde265, dav1d, UnRAR, and the libraries and fonts compiled in"
+msgstr "libheif и libde265, dav1d, UnRAR, встроенные библиотеки и шрифты"
+
+#: src/ui/dialogs.rs
+msgid "A fast and simple image viewer for Windows."
+msgstr "Быстрый и простой просмотрщик изображений для Windows."
+
+#: src/ui/dialogs.rs
+msgid "Author: {authors}"
+msgstr "Автор: {authors}"
+
+#: src/ui/dialogs.rs
+msgid "{settings} are kept next to the program (portable)"
+msgstr "{settings} хранятся рядом с программой (портативно)"
+
+#: src/ui/dialogs.rs
+msgid "{settings} are kept in the user profile"
+msgstr "{settings} хранятся в профиле пользователя"
+
+#: src/ui/dialogs.rs
+msgid "Settings are not saved"
+msgstr "Настройки не сохраняются"
+
+#: src/ui/dialogs.rs
+msgid "Keyboard shortcuts: {key}"
+msgstr "Сочетания клавиш: {key}"
+
+#: src/ui/dialogs.rs
+msgid "Delete Folders"
+msgstr "Удаление папок"
+
+#: src/ui/dialogs.rs
+msgid "Move {n} folders with everything in them to the Recycle Bin?"
+msgstr "Переместить папки ({n}) со всем содержимым в корзину?"
+
+#: src/ui/dialogs.rs
+msgid "Delete Folders and Files"
+msgstr "Удаление папок и файлов"
+
+#: src/ui/dialogs.rs
+msgid "Move {folders} folders with everything in them and {files} files to the Recycle Bin?"
+msgstr "Переместить в корзину папки ({folders}) со всем содержимым и файлы ({files})?"
+
+#: src/ui/dialogs.rs
+msgid "Delete Folder"
+msgstr "Удаление папки"
+
+#: src/ui/dialogs.rs
+msgid "Move the folder \"{name}\" with everything in it to the Recycle Bin?"
+msgstr "Переместить папку «{name}» со всем содержимым в корзину?"
+
+#: src/ui/dialogs.rs
+msgid "Delete File"
+msgstr "Удаление файла"
+
+#: src/ui/dialogs.rs
+msgid "Move \"{name}\" to the Recycle Bin?"
+msgstr "Переместить «{name}» в корзину?"
+
+#: src/ui/dialogs.rs
+msgid "Delete Files"
+msgstr "Удаление файлов"
+
+#: src/ui/dialogs.rs
+msgid "Move {n} files to the Recycle Bin?"
+msgstr "Переместить файлы ({n}) в корзину?"
+
+#: src/ui/dialogs.rs
+msgid "Confirm deletion on the General page of the settings asks again"
+msgstr "«Подтверждать удаление» на странице «Общие» настроек включает вопрос снова"
+
+#: src/ui/dialogs.rs
+msgid "Don't ask again"
+msgstr "Больше не спрашивать"
+
+#: src/ui/dialogs.rs
+msgctxt "window title"
+msgid "Open in Editor"
+msgstr "Открытие в редакторе"
+
+#: src/ui/dialogs.rs
+msgid "Open {n} files in {name}?"
+msgstr "Открыть файлы ({n}) в {name}?"
+
+#: src/ui/dialogs.rs
+msgid "Open {n} files in the editor?"
+msgstr "Открыть файлы ({n}) в редакторе?"
+
+#: src/ui/dialogs.rs
+msgid "Programs that take one file at a time open a window for each."
+msgstr "Программы, открывающие по одному файлу, откроют окно для каждого."
+
+#: src/ui/dialogs.rs src/ui/gallery.rs
+msgid "Open"
+msgstr "Открыть"
+
+#: src/ui/dialogs.rs
+msgid "Clear Favorites"
+msgstr "Очистка избранного"
+
+#: src/ui/dialogs.rs
+msgid "Remove all {n} images from the favorites? The files stay where they are."
+msgstr "Убрать из избранного все изображения ({n})? Сами файлы останутся на месте."
+
+#: src/ui/dialogs.rs
+msgid "Unpin All"
+msgstr "Открепление всех папок"
+
+#: src/ui/dialogs.rs
+msgid "Unpin all {n} folders from Quick Access, with their keys? The folders stay where they are."
+msgstr "Открепить от панели быстрого доступа все папки ({n}) вместе с их клавишами? Сами папки останутся на месте."
+
+#: src/ui/dialogs.rs
+msgid "Unpin"
+msgstr "Открепить"
+
+#: src/ui/dialogs.rs
+msgctxt "window title"
+msgid "Rename"
+msgstr "Переименование"
+
+#: src/ui/dialogs.rs
+msgid "New Folder"
+msgstr "Новая папка"
+
+#: src/ui/dialogs.rs
+msgid "In {}"
+msgstr "В папке {}"
+
+#: src/ui/dialogs.rs
+msgid "Create"
+msgstr "Создать"
+
+#: src/ui/dialogs.rs
+msgid "Move"
+msgstr "Переместить"
+
+#: src/ui/dialogs.rs
+msgid "Copy"
+msgstr "Копировать"
+
+#: src/ui/dialogs.rs
+msgid "Rename {n} Files"
+msgstr "Переименование файлов ({n})"
+
+#: src/ui/dialogs.rs
+msgid "Rename {n} Folders"
+msgstr "Переименование папок ({n})"
+
+#: src/ui/dialogs.rs
+msgid "Rename {n} Folders and Files"
+msgstr "Переименование папок и файлов ({n})"
+
+#: src/ui/dialogs.rs
+msgid "Name:"
+msgstr "Имя:"
+
+#: src/ui/dialogs.rs
+msgid "Start at:"
+msgstr "Начать с:"
+
+#: src/ui/dialogs.rs
+msgid "Add a number"
+msgstr "Добавлять номер"
+
+#: src/ui/dialogs.rs
+msgid "Reading the dates…"
+msgstr "Чтение дат…"
+
+#: src/ui/dialogs.rs
+msgid "the number: 01, 02…"
+msgstr "номер: 01, 02…"
+
+#: src/ui/dialogs.rs
+msgid "the number with four digits: 0001"
+msgstr "номер из четырёх цифр: 0001"
+
+#: src/ui/dialogs.rs
+msgid "the old name without its extension"
+msgstr "старое имя без расширения"
+
+#: src/ui/dialogs.rs
+msgid "the date taken: 2024-05-16 10-30-15"
+msgstr "дата съёмки: 2024-05-16 10-30-15"
+
+#: src/ui/dialogs.rs
+msgid "the date modified"
+msgstr "дата изменения"
+
+#: src/ui/dialogs.rs
+msgid "a date by a pattern of YYYY, MM, DD, HH, mm, ss"
+msgstr "дата по образцу из YYYY, MM, DD, HH, mm, ss"
+
+#: src/ui/dialogs.rs
+msgid "A file without a date taken gets its date modified."
+msgstr "Если даты съёмки в файле нет, берётся дата изменения."
+
+#: src/ui/dialogs.rs
+msgid "Without {{n}} the number is added after _."
+msgstr "Без {{n}} номер добавляется после _."
+
+#: src/ui/dialogs.rs
+msgid "With \"Add a number\" off, equal names get (2), (3)…"
+msgstr "Со снятым флажком «Добавлять номер» совпавшие имена получают (2), (3)…"
+
+#: src/ui/dialogs.rs src/ui/gallery.rs src/ui/settings.rs
+msgid "Close"
+msgstr "Закрыть"
+
+#: src/ui/gallery.rs
+msgid "This folder only"
+msgstr "Только эта папка"
+
+#: src/ui/gallery.rs
+msgid "With sub-folders, one list"
+msgstr "С вложенными, общим списком"
+
+#: src/ui/gallery.rs
+msgid "With sub-folders, by folder"
+msgstr "С вложенными, по папкам"
+
+#: src/ui/gallery.rs
+msgid "One list"
+msgstr "Общим списком"
+
+#: src/ui/gallery.rs
+msgid "By folder"
+msgstr "По папкам"
+
+#: src/ui/gallery.rs
+msgid "Looking for duplicates"
+msgstr "Поиск дубликатов"
+
+#: src/ui/gallery.rs
+msgid "{n} of {all} images"
+msgstr "изображений: {n} из {all}"
+
+#: src/ui/gallery.rs
+msgid "Duplicates"
+msgstr "Дубликаты"
+
+#: src/ui/gallery.rs
+msgid "{groups} groups, {copies} copies"
+msgstr "групп: {groups}, копий: {copies}"
+
+#: src/ui/gallery.rs
+msgid "Stop"
+msgstr "Остановить"
+
+#: src/ui/gallery.rs
+msgid "All the images again (Esc)"
+msgstr "Снова все изображения (Esc)"
+
+#: src/ui/gallery.rs
+msgid "Choose every copy, marked \"Copy\", to delete them with Delete"
+msgstr "Выбрать все копии, отмеченные «Копия», чтобы удалить их клавишей Delete"
+
+#: src/ui/gallery.rs src/ui/menu.rs
+msgid "Select Copies"
+msgstr "Выбрать копии"
+
+#: src/ui/gallery.rs
+msgid "{n} columns (+ and -, Ctrl+Wheel over the grid): the cells fill the width"
+msgstr "Столбцов: {n} (+ и -, Ctrl+колесо над сеткой); ячейки заполняют ширину"
+
+#: src/ui/gallery.rs
+msgid "Thumbnail size (+ and -); Ctrl+Wheel over the grid steps between the sizes at which the cells fill the width exactly"
+msgstr "Размер миниатюр (+ и -); Ctrl+колесо над сеткой ходит по размерам, при которых ячейки заполняют ширину точно"
+
+#: src/ui/gallery.rs
+msgid "Whole columns: the slider chooses their number and the cells always fill the width; off, it sets the thumbnail size"
+msgstr "Целые столбцы: ползунок выбирает их число, и ячейки всегда заполняют ширину; без этого он задаёт размер миниатюр"
+
+#: src/ui/gallery.rs
+msgid "Fill cells"
+msgstr "Заполнять ячейки"
+
+#: src/ui/gallery.rs
+msgid "Thumbnails fill their cells, the edges cropped"
+msgstr "Миниатюры заполняют ячейки, края обрезаются"
+
+#: src/ui/gallery.rs
+msgid "Auto ({shown})"
+msgstr "Авто ({shown})"
+
+#: src/ui/gallery.rs
+msgid "Auto"
+msgstr "Авто"
+
+#: src/ui/gallery.rs
+msgid "Proportions of the cells; Auto: those of most images of the folder"
+msgstr "Пропорции ячеек; «Авто» — как у большинства изображений папки"
+
+#: src/ui/gallery.rs
+msgid "The images in one order, or folder by folder under headers"
+msgstr "Изображения общим списком или по папкам под заголовками"
+
+#: src/ui/gallery.rs
+msgid "This folder's images, or those of all its sub-folders too: in one order, or folder by folder under headers"
+msgstr "Изображения этой папки или также всех вложенных: общим списком или по папкам под заголовками"
+
+#: src/ui/gallery.rs
+msgid "Path Follows the Scrolling"
+msgstr "Путь следует за прокруткой"
+
+#: src/ui/gallery.rs
+msgid "The path above the grid goes on to the folder at the top of the grid"
+msgstr "Путь над сеткой продолжается до папки, которая вверху сетки"
+
+#: src/ui/gallery.rs
+msgid "Filter the images by name and properties ( / )"
+msgstr "Фильтр изображений по имени и свойствам ( / )"
+
+#: src/ui/gallery.rs
+msgid "Clear the filter"
+msgstr "Очистить фильтр"
+
+#: src/ui/gallery.rs
+msgid "Filter"
+msgstr "Фильтр"
+
+#: src/ui/gallery.rs
+msgid "Words of the names, masks with * and ?, and properties: type:png, >5mb, taken:2024, portrait, rating:>=3; the whole syntax under the i on the right. Esc clears it"
+msgstr "Слова имён, маски с * и ?, свойства: type:png, >5mb, taken:2024, portrait, rating:>=3; весь синтаксис — под значком i справа. Esc очищает"
+
+#: src/ui/gallery.rs
+msgid "<500 KB"
+msgstr "<500 КБ"
+
+#: src/ui/gallery.rs
+msgid ">1 MB"
+msgstr ">1 МБ"
+
+#: src/ui/gallery.rs
+msgid ">5 MB"
+msgstr ">5 МБ"
+
+#: src/ui/gallery.rs
+msgid ">20 MB"
+msgstr ">20 МБ"
+
+#: src/ui/gallery.rs
+msgid "Shape"
+msgstr "Форма"
+
+#: src/ui/gallery.rs
+msgid "Portrait"
+msgstr "Книжная"
+
+#: src/ui/gallery.rs
+msgid "Landscape"
+msgstr "Альбомная"
+
+#: src/ui/gallery.rs
+msgid "Square"
+msgstr "Квадрат"
+
+#: src/ui/gallery.rs
+msgid "Pixels"
+msgstr "Пиксели"
+
+#: src/ui/gallery.rs
+msgid "<1 MP"
+msgstr "<1 Мп"
+
+#: src/ui/gallery.rs
+msgid "≥2 MP"
+msgstr "≥2 Мп"
+
+#: src/ui/gallery.rs
+msgid "≥12 MP"
+msgstr "≥12 Мп"
+
+#: src/ui/gallery.rs
+msgid "≥24 MP"
+msgstr "≥24 Мп"
+
+#: src/ui/gallery.rs
+msgid "this month"
+msgstr "в этом месяце"
+
+#: src/ui/gallery.rs
+msgid "this year"
+msgstr "в этом году"
+
+#: src/ui/gallery.rs
+msgid "last year"
+msgstr "в прошлом году"
+
+#: src/ui/gallery.rs
+msgid "Modified"
+msgstr "Изменено"
+
+#: src/ui/gallery.rs
+msgid "today"
+msgstr "сегодня"
+
+#: src/ui/gallery.rs
+msgid "7 days"
+msgstr "за 7 дней"
+
+#: src/ui/gallery.rs
+msgid "30 days"
+msgstr "за 30 дней"
+
+#: src/ui/gallery.rs src/ui/info.rs
+msgid "none"
+msgstr "нет"
+
+#: src/ui/gallery.rs
+msgid "{label} or more: {term}"
+msgstr "{label} и больше: {term}"
+
+#: src/ui/gallery.rs
+msgid "Folders"
+msgstr "Папки"
+
+#: src/ui/gallery.rs
+msgid "Comic Books"
+msgstr "Комиксы"
+
+#: src/ui/gallery.rs
+msgid "Folders and Comic Books"
+msgstr "Папки и комиксы"
+
+#: src/ui/gallery.rs
+msgid "Looking through the sub-folders… {found} images"
+msgstr "Просмотр вложенных папок… изображений: {found}"
+
+#: src/ui/gallery.rs
+msgid "Choose a folder on the left"
+msgstr "Выберите папку слева"
+
+#: src/ui/gallery.rs
+msgid "Reading the images' properties for the filter… {done} of {total}"
+msgstr "Чтение свойств изображений для фильтра… {done} из {total}"
+
+#: src/ui/gallery.rs
+msgid "No images match the filter"
+msgstr "Нет изображений, подходящих под фильтр"
+
+#: src/ui/gallery.rs
+msgid "No favorites yet: S marks the selected image"
+msgstr "Избранного пока нет: клавиша S отмечает выбранное изображение"
+
+#: src/ui/gallery.rs
+msgid "No pinned folders yet: Pin to Quick Access is in the context menu of a folder"
+msgstr "Закреплённых папок пока нет: пункт «Закрепить на панели быстрого доступа» есть в контекстном меню папки"
+
+#: src/ui/gallery.rs
+msgid "No images in this folder and its sub-folders"
+msgstr "В этой папке и вложенных папках нет изображений"
+
+#: src/ui/gallery.rs
+msgid "Show the folders"
+msgstr "Показать папки"
+
+#: src/ui/gallery.rs
+msgid "Hide the folders"
+msgstr "Скрыть папки"
+
+#: src/ui/gallery.rs
+msgid "Images"
+msgstr "Изображения"
+
+#: src/ui/gallery.rs
+msgid "Double click: open the folder"
+msgstr "Двойной щелчок: открыть папку"
+
+#: src/ui/gallery.rs
+msgid "mod."
+msgstr "изм."
+
+#: src/ui/gallery.rs
+msgid "cr."
+msgstr "созд."
+
+#: src/ui/gallery.rs src/ui/menu.rs
+msgid "Sort"
+msgstr "Сортировка"
+
+#: src/ui/gallery.rs src/ui/menu.rs
+msgid "New Folder…"
+msgstr "Новая папка…"
+
+#: src/ui/gallery.rs
+msgctxt "duplicate"
+msgid "Original"
+msgstr "Оригинал"
+
+#: src/ui/gallery.rs
+msgid "Not understood, left out:"
+msgstr "Не понято, пропущено:"
+
+#: src/ui/gallery.rs
+msgid "Filter syntax"
+msgstr "Синтаксис фильтра"
+
+#: src/ui/gallery.rs
+msgid "Every term must hold; - before one turns it round."
+msgstr "Должны выполняться все условия; - перед условием обращает его."
+
+#: src/ui/gallery.rs src/ui/info.rs
+msgid "Name"
+msgstr "Имя"
+
+#: src/ui/gallery.rs
+msgid "else modified"
+msgstr "иначе дата изменения"
+
+#: src/ui/gallery.rs
+msgid "Created"
+msgstr "Создано"
+
+#: src/ui/gallery.rs
+msgid "0: none"
+msgstr "0 — без рейтинга"
+
+#: src/ui/gallery.rs
+msgid "Not"
+msgstr "Кроме"
+
+#: src/ui/gallery.rs
+msgid "Dates: 2024, 2024-05, 2024-05-17 or 17.05.2024; a year or a month means all its days."
+msgstr "Даты: 2024, 2024-05, 2024-05-17 или 17.05.2024; год или месяц — все его дни."
+
+#: src/ui/gallery.rs
+msgid "Comparisons: > >= < <=, a range a..b, an end may be left out."
+msgstr "Сравнения: > >= < <=, диапазон a..b, любой конец можно опустить."
+
+#: src/ui/info.rs
+msgid "No image"
+msgstr "Нет изображения"
+
+#: src/ui/info.rs
+msgid "Reading…"
+msgstr "Чтение…"
+
+#: src/ui/info.rs
+msgid "Show on Map"
+msgstr "Показать на карте"
+
+#: src/ui/info.rs
+msgid "Folder"
+msgstr "Папка"
+
+#: src/ui/info.rs
+msgctxt "file"
+msgid "Location"
+msgstr "Расположение"
+
+#: src/ui/info.rs
+msgid "Comic Book"
+msgstr "Комикс"
+
+#: src/ui/info.rs
+msgid "File size"
+msgstr "Размер файла"
+
+#: src/ui/info.rs
+msgid "Chosen"
+msgstr "Выбрано"
+
+#: src/ui/info.rs
+msgctxt "count"
+msgid "Images"
+msgstr "Изображений"
+
+#: src/ui/info.rs
+msgid "Cannot read"
+msgstr "Не читается"
+
+#: src/ui/info.rs
+msgctxt "count"
+msgid "Pages"
+msgstr "Страниц"
+
+#: src/ui/info.rs
+msgid "Sub-folders"
+msgstr "Подпапок"
+
+#: src/ui/info.rs
+msgid "In folders"
+msgstr "В папках"
+
+#: src/ui/info.rs
+msgid " ({} of {})"
+msgstr " (у {} из {})"
+
+#: src/ui/info.rs
+msgctxt "several images"
+msgid "Modified"
+msgstr "Изменены"
+
+#: src/ui/info.rs
+msgid "File modified"
+msgstr "Файл изменён"
+
+#: src/ui/info.rs
+msgid "File created"
+msgstr "Файл создан"
+
+#: src/ui/info.rs
+msgid "Folder modified"
+msgstr "Папка изменена"
+
+#: src/ui/info.rs
+msgid "Folder created"
+msgstr "Папка создана"
+
+#: src/ui/info.rs src/ui/settings.rs
+msgid "Counting…"
+msgstr "Подсчёт…"
+
+#: src/ui/info.rs src/ui/menu.rs
+msgid "File"
+msgstr "Файл"
+
+#: src/ui/info.rs
+msgctxt "file"
+msgid "Modified"
+msgstr "Изменён"
+
+#: src/ui/info.rs
+msgctxt "file"
+msgid "Created"
+msgstr "Создан"
+
+#: src/ui/info.rs
+msgid "Dimensions"
+msgstr "Размеры"
+
+#: src/ui/info.rs
+msgid "Proportions"
+msgstr "Пропорции"
+
+#: src/ui/info.rs
+msgid "Print at 300 dpi"
+msgstr "Отпечаток при 300 dpi"
+
+#: src/ui/info.rs
+msgid "Resolution"
+msgstr "Разрешение"
+
+#: src/ui/info.rs src/ui/status.rs
+msgid ", animated"
+msgstr ", анимация"
+
+#: src/ui/info.rs
+msgid "{}, vector"
+msgstr "{}, векторный"
+
+#: src/ui/info.rs
+msgid "{}, {}-bit{animated}"
+msgstr "{}, {} бит{animated}"
+
+#: src/ui/info.rs
+msgid "Page"
+msgstr "Страница"
+
+#: src/ui/info.rs
+msgid "Image in the file"
+msgstr "Изображение в файле"
+
+#: src/ui/info.rs
+msgid "{i} of {n}"
+msgstr "{i} из {n}"
+
+#: src/ui/info.rs
+msgid "Alpha channel"
+msgstr "Альфа-канал"
+
+#: src/ui/info.rs
+msgid "yes"
+msgstr "есть"
+
+#: src/ui/info.rs
+msgid "no"
+msgstr "нет"
+
+#: src/ui/info.rs
+msgid "JPEG compression"
+msgstr "Сжатие JPEG"
+
+#: src/ui/info.rs
+msgid "Frames"
+msgstr "Кадров"
+
+#: src/ui/info.rs
+msgid "Duration"
+msgstr "Длительность"
+
+#: src/ui/info.rs
+msgid "endlessly"
+msgstr "бесконечно"
+
+#: src/ui/info.rs
+msgid "Plays"
+msgstr "Проигрываний"
+
+#: src/ui/info.rs
+msgid "Drawn at"
+msgstr "Отрисовано в"
+
+#: src/ui/info.rs
+msgid "{tw} × {th}, the GPU's limit"
+msgstr "{tw} × {th}, предел видеокарты"
+
+#: src/ui/info.rs
+msgid "Shown at"
+msgstr "Показано"
+
+#: src/ui/info.rs
+msgid "Orientation"
+msgstr "Ориентация"
+
+#: src/ui/info.rs
+msgid "Shooting"
+msgstr "Съёмка"
+
+#: src/ui/info.rs
+msgid "Camera"
+msgstr "Камера"
+
+#: src/ui/info.rs
+msgid "Lens"
+msgstr "Объектив"
+
+#: src/ui/info.rs
+msgid "Exposure"
+msgstr "Выдержка"
+
+#: src/ui/info.rs
+msgid "Aperture"
+msgstr "Диафрагма"
+
+#: src/ui/info.rs
+msgid "Focal length"
+msgstr "Фокусное расстояние"
+
+#: src/ui/info.rs
+msgid "Exposure bias"
+msgstr "Экспокоррекция"
+
+#: src/ui/info.rs
+msgid "Fired"
+msgstr "Сработала"
+
+#: src/ui/info.rs
+msgid "Did not fire"
+msgstr "Не сработала"
+
+#: src/ui/info.rs
+msgid "Flash"
+msgstr "Вспышка"
+
+#: src/ui/info.rs
+msgid "Exposure program"
+msgstr "Режим съёмки"
+
+#: src/ui/info.rs
+msgid "Metering"
+msgstr "Замер экспозиции"
+
+#: src/ui/info.rs
+msgctxt "white balance"
+msgid "Auto"
+msgstr "Автоматический"
+
+#: src/ui/info.rs
+msgid "Manual"
+msgstr "Ручной"
+
+#: src/ui/info.rs
+msgid "White balance"
+msgstr "Баланс белого"
+
+#: src/ui/info.rs
+msgid "Subject distance"
+msgstr "Расстояние до объекта"
+
+#: src/ui/info.rs
+msgid "Digital zoom"
+msgstr "Цифровой зум"
+
+#: src/ui/info.rs
+msgid "Software"
+msgstr "Программа"
+
+#: src/ui/info.rs
+msgid "Description"
+msgstr "Описание"
+
+#: src/ui/info.rs
+msgid "Title"
+msgstr "Название"
+
+#: src/ui/info.rs
+msgid "Authors"
+msgstr "Авторы"
+
+#: src/ui/info.rs
+msgid "Comment"
+msgstr "Комментарий"
+
+#: src/ui/info.rs
+msgid "Tags"
+msgstr "Теги"
+
+#: src/ui/info.rs
+msgid "Copyright"
+msgstr "Авторские права"
+
+#: src/ui/info.rs
+msgid "Coordinates"
+msgstr "Координаты"
+
+#: src/ui/info.rs
+msgid "Altitude"
+msgstr "Высота"
+
+#: src/ui/info.rs
+msgid "Direction"
+msgstr "Направление"
+
+#: src/ui/info.rs
+msgid "mirrored"
+msgstr "отражение"
+
+#: src/ui/info.rs
+msgid "turned 180°"
+msgstr "поворот на 180°"
+
+#: src/ui/info.rs
+msgid "flipped upside down"
+msgstr "отражение сверху вниз"
+
+#: src/ui/info.rs
+msgid "mirrored, turned 90° anticlockwise"
+msgstr "отражение и поворот на 90° против часовой"
+
+#: src/ui/info.rs
+msgid "turned 90° clockwise"
+msgstr "поворот на 90° по часовой"
+
+#: src/ui/info.rs
+msgid "mirrored, turned 90° clockwise"
+msgstr "отражение и поворот на 90° по часовой"
+
+#: src/ui/info.rs
+msgid "turned 90° anticlockwise"
+msgstr "поворот на 90° против часовой"
+
+#: src/ui/info.rs
+msgid "lossless"
+msgstr "без потерь"
+
+#: src/ui/info.rs
+msgid "progressive"
+msgstr "прогрессивное"
+
+#: src/ui/info.rs
+msgid "extended"
+msgstr "расширенное"
+
+#: src/ui/info.rs
+msgid "baseline"
+msgstr "базовое"
+
+#: src/ui/info.rs
+msgid "arithmetic coding"
+msgstr "арифметическое кодирование"
+
+#: src/ui/info.rs
+msgid "greyscale"
+msgstr "оттенки серого"
+
+#: src/ui/info.rs
+msgid "Program"
+msgstr "Программный"
+
+#: src/ui/info.rs
+msgid "Aperture priority"
+msgstr "Приоритет диафрагмы"
+
+#: src/ui/info.rs
+msgid "Shutter priority"
+msgstr "Приоритет выдержки"
+
+#: src/ui/info.rs
+msgid "Creative (depth of field)"
+msgstr "Творческий (глубина резкости)"
+
+#: src/ui/info.rs
+msgid "Action (fast shutter)"
+msgstr "Спорт (короткая выдержка)"
+
+#: src/ui/info.rs
+msgctxt "scene"
+msgid "Portrait"
+msgstr "Портрет"
+
+#: src/ui/info.rs
+msgctxt "scene"
+msgid "Landscape"
+msgstr "Пейзаж"
+
+#: src/ui/info.rs
+msgid "Average"
+msgstr "Средний по кадру"
+
+#: src/ui/info.rs
+msgid "Centre-weighted"
+msgstr "Центровзвешенный"
+
+#: src/ui/info.rs
+msgid "Spot"
+msgstr "Точечный"
+
+#: src/ui/info.rs
+msgid "Multi-spot"
+msgstr "Многоточечный"
+
+#: src/ui/info.rs
+msgid "Pattern (matrix)"
+msgstr "Оценочный (матричный)"
+
+#: src/ui/info.rs
+msgid "Partial"
+msgstr "Частичный"
+
+#: src/ui/info.rs
+msgid "Colour"
+msgstr "Цвет"
+
+#: src/ui/info.rs
+msgid "Not available"
+msgstr "Недоступен"
+
+#: src/ui/info.rs
+msgid "Point at the image"
+msgstr "Наведите указатель на изображение"
+
+#: src/ui/info.rs
+msgid "Alpha"
+msgstr "Альфа"
+
+#: src/ui/info.rs
+msgid "Position"
+msgstr "Позиция"
+
+#: src/ui/info.rs
+msgid "Histogram"
+msgstr "Гистограмма"
+
+#: src/ui/info.rs
+msgctxt "histogram"
+msgid "Not available"
+msgstr "Недоступна"
+
+#: src/ui/info.rs
+msgid "Level {level}\n{rgb}\nLuma {}"
+msgstr "Уровень {level}\n{rgb}\nЯркость {}"
+
+#: src/ui/info.rs
+msgid "Brightness"
+msgstr "Яркость"
+
+#: src/ui/info.rs
+msgid "mean {mean}, median {median}"
+msgstr "средняя {mean}, медиана {median}"
+
+#: src/ui/info.rs
+msgid "Clipped shadows (0)"
+msgstr "Провалы (0)"
+
+#: src/ui/info.rs
+msgid "Clipped highlights (255)"
+msgstr "Пересветы (255)"
+
+#: src/ui/licenses.rs
+msgid "UnRAR: its own licence"
+msgstr "UnRAR: собственная лицензия"
+
+#: src/ui/licenses.rs
+msgid "Libraries and fonts"
+msgstr "Библиотеки и шрифты"
+
+#: src/ui/licenses.rs
+msgid "Licenses"
+msgstr "Лицензии"
+
+#: src/ui/licenses.rs
+msgid "qview is under the MIT License, without any warranty. The libraries it includes and the fonts of its interface keep their own licences, reproduced here."
+msgstr "qview распространяется под лицензией MIT, без каких-либо гарантий. Входящие в него библиотеки и шрифты интерфейса сохраняют свои лицензии, приведённые здесь."
+
+#: src/ui/licenses.rs
+msgid "Search"
+msgstr "Поиск"
+
+#: src/ui/licenses.rs
+msgid "Clear the search"
+msgstr "Очистить поиск"
+
+#: src/ui/licenses.rs
+msgid "The previous match (Shift+Enter, Shift+F3)"
+msgstr "Предыдущее совпадение (Shift+Enter, Shift+F3)"
+
+#: src/ui/licenses.rs
+msgid "The next match (Enter, F3)"
+msgstr "Следующее совпадение (Enter, F3)"
+
+#: src/ui/licenses.rs
+msgid "Not found"
+msgstr "Не найдено"
+
+#: src/ui/menu.rs
+msgid "View"
+msgstr "Вид"
+
+#: src/ui/menu.rs
+msgid "Help"
+msgstr "Справка"
+
+#: src/ui/menu.rs
+msgid "Open…"
+msgstr "Открыть…"
+
+#: src/ui/menu.rs
+msgid "Save With Options…"
+msgstr "Сохранить с параметрами…"
+
+#: src/ui/menu.rs
+msgid "Paste"
+msgstr "Вставить"
+
+#: src/ui/menu.rs
+msgid "Undo Mark"
+msgstr "Отменить пометку"
+
+#: src/ui/menu.rs
+msgid "Settings…"
+msgstr "Настройки…"
+
+#: src/ui/menu.rs
+msgid "Exit"
+msgstr "Выход"
+
+#: src/ui/menu.rs
+msgid "Thumbnail Badges"
+msgstr "Значки на миниатюрах"
+
+#: src/ui/menu.rs
+msgid "Hide All"
+msgstr "Скрыть все"
+
+#: src/ui/menu.rs
+msgid "Show All"
+msgstr "Показать все"
+
+#: src/ui/menu.rs
+msgid "Find Duplicates"
+msgstr "Поиск дубликатов"
+
+#: src/ui/menu.rs
+msgid "Go"
+msgstr "Переход"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Previous"
+msgstr "Предыдущее"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Next"
+msgstr "Следующее"
+
+#: src/ui/menu.rs
+msgid "First"
+msgstr "Первое"
+
+#: src/ui/menu.rs
+msgid "Last"
+msgstr "Последнее"
+
+#: src/ui/menu.rs
+msgid "Larger Thumbnails"
+msgstr "Крупнее миниатюры"
+
+#: src/ui/menu.rs
+msgid "Smaller Thumbnails"
+msgstr "Мельче миниатюры"
+
+#: src/ui/menu.rs
+msgid "Full Screen"
+msgstr "Полный экран"
+
+#: src/ui/menu.rs
+msgid "Panels"
+msgstr "Панели"
+
+#: src/ui/menu.rs
+msgid "Menu Bar"
+msgstr "Строка меню"
+
+#: src/ui/menu.rs
+msgid "Status Bar"
+msgstr "Строка состояния"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Information"
+msgstr "Сведения"
+
+#: src/ui/menu.rs
+msgid "Background"
+msgstr "Фон"
+
+#: src/ui/menu.rs
+msgid "Refresh"
+msgstr "Обновить"
+
+#: src/ui/menu.rs
+msgid "Convert {n} Files To"
+msgstr "Конвертировать файлы ({n}) в"
+
+#: src/ui/menu.rs
+msgid "Convert To"
+msgstr "Конвертировать в"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Zoom In"
+msgstr "Увеличить"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Zoom Out"
+msgstr "Уменьшить"
+
+#: src/ui/menu.rs
+msgid "Actual Size"
+msgstr "Реальный размер"
+
+#: src/ui/menu.rs
+msgid "Fit Image"
+msgstr "Вписать в окно"
+
+#: src/ui/menu.rs
+msgid "Fill Window"
+msgstr "Заполнить окно"
+
+#: src/ui/menu.rs
+msgid "Fill Entire Window"
+msgstr "Заполнить окно целиком"
+
+#: src/ui/menu.rs
+msgid "Keep Zoom and Position"
+msgstr "Сохранять масштаб и положение"
+
+#: src/ui/menu.rs
+msgid "Navigator"
+msgstr "Навигатор"
+
+#: src/ui/menu.rs
+msgid "The navigator shows while the image is zoomed or moved and under the pointer, and fades out a moment later"
+msgstr "Навигатор показывается, пока изображение увеличивают или сдвигают, и под указателем, а вскоре после этого гаснет"
+
+#: src/ui/menu.rs
+msgid "Navigator Position"
+msgstr "Положение навигатора"
+
+#: src/ui/menu.rs
+msgid "Hide Navigator When Idle"
+msgstr "Скрывать навигатор без действий"
+
+#: src/ui/menu.rs
+msgid "Filtering"
+msgstr "Фильтрация"
+
+#: src/ui/menu.rs
+msgid "Pages"
+msgstr "Страницы"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Next Page"
+msgstr "Следующая страница"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Previous Page"
+msgstr "Предыдущая страница"
+
+#: src/ui/menu.rs
+msgid "Images in the File"
+msgstr "Изображения файла"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Next in the File"
+msgstr "Следующее в файле"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Previous in the File"
+msgstr "Предыдущее в файле"
+
+#: src/ui/menu.rs
+msgid "Animation"
+msgstr "Анимация"
+
+#: src/ui/menu.rs
+msgid "Pause Animation"
+msgstr "Приостановить анимацию"
+
+#: src/ui/menu.rs
+msgid "Next Frame"
+msgstr "Следующий кадр"
+
+#: src/ui/menu.rs
+msgid "Previous Frame"
+msgstr "Предыдущий кадр"
+
+#: src/ui/menu.rs
+msgid "Stop Slideshow"
+msgstr "Остановить слайд-шоу"
+
+#: src/ui/menu.rs src/ui/settings.rs
+msgid "Slideshow"
+msgstr "Слайд-шоу"
+
+#: src/ui/menu.rs
+msgid "Rotate and Flip"
+msgstr "Поворот и отражение"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Rotate Left"
+msgstr "Повернуть влево"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Rotate Right"
+msgstr "Повернуть вправо"
+
+#: src/ui/menu.rs
+msgid "Flip Horizontally"
+msgstr "Отразить по горизонтали"
+
+#: src/ui/menu.rs
+msgid "Flip Vertically"
+msgstr "Отразить по вертикали"
+
+#: src/ui/menu.rs
+msgid "Frames, ellipses, arrows, pixelated areas and text over the image, saved into it"
+msgstr "Рамки, овалы, стрелки, пикселизация и надписи поверх изображения, сохраняемые в него"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Mark Up"
+msgstr "Пометки"
+
+#: src/ui/menu.rs
+msgid "By Name"
+msgstr "По имени"
+
+#: src/ui/menu.rs
+msgid "By Date Modified"
+msgstr "По дате изменения"
+
+#: src/ui/menu.rs
+msgid "By Date Taken"
+msgstr "По дате съёмки"
+
+#: src/ui/menu.rs
+msgid "By Size"
+msgstr "По размеру"
+
+#: src/ui/menu.rs
+msgid "By Rating"
+msgstr "По рейтингу"
+
+#: src/ui/menu.rs
+msgid "By Type"
+msgstr "По типу"
+
+#: src/ui/menu.rs
+msgid "By Date Added"
+msgstr "По дате добавления"
+
+#: src/ui/menu.rs
+msgid "Descending"
+msgstr "По убыванию"
+
+#: src/ui/menu.rs
+msgid "Checkerboard Behind Transparency"
+msgstr "Шахматка под прозрачными областями"
+
+#: src/ui/menu.rs
+msgid "Other colour:"
+msgstr "Другой цвет:"
+
+#: src/ui/menu.rs
+msgid "Show Favorites"
+msgstr "Показать избранное"
+
+#: src/ui/menu.rs
+msgid "Show Quick Access"
+msgstr "Показать быстрый доступ"
+
+#: src/ui/menu.rs
+msgid "Pin This Folder"
+msgstr "Закрепить эту папку"
+
+#: src/ui/menu.rs
+msgid "Unpin All…"
+msgstr "Открепить все…"
+
+#: src/ui/menu.rs
+msgid "Unpin This Folder"
+msgstr "Открепить эту папку"
+
+#: src/ui/menu.rs
+msgid "Pinned folders are shown under Quick Access in the tree; given a key there, a folder takes the image with Alt+1…9"
+msgstr "Закреплённые папки показываются в дереве под «Быстрым доступом»; папка с назначенной там клавишей принимает изображение по Alt+1…9"
+
+#: src/ui/menu.rs
+msgid "Move {n} Files to Folder"
+msgstr "Переместить файлы ({n}) в папку"
+
+#: src/ui/menu.rs
+msgid "Move to Folder"
+msgstr "Переместить в папку"
+
+#: src/ui/menu.rs
+msgid "Copy {n} Files to Folder"
+msgstr "Копировать файлы ({n}) в папку"
+
+#: src/ui/menu.rs
+msgid "Copy to Folder"
+msgstr "Копировать в папку"
+
+#: src/ui/menu.rs
+msgid "Other Folder…"
+msgstr "Другая папка…"
+
+#: src/ui/menu.rs
+msgid "Clear Favorites…"
+msgstr "Очистить избранное…"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Remove from Favorites"
+msgstr "Убрать из избранного"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Add to Favorites"
+msgstr "Добавить в избранное"
+
+#: src/ui/menu.rs
+msgid "No Rating"
+msgstr "Без рейтинга"
+
+#: src/ui/menu.rs
+msgid "Edit With"
+msgstr "Редактировать в"
+
+#: src/ui/menu.rs
+msgid "Windows offers no programs"
+msgstr "Windows не предлагает программ"
+
+#: src/ui/menu.rs
+msgid "Other Program…"
+msgstr "Другая программа…"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Open in {}"
+msgstr "Открыть в {}"
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Open in Editor"
+msgstr "Открыть в редакторе"
+
+#: src/ui/menu.rs
+msgid "Copy {n} Files"
+msgstr "Копировать файлы ({n})"
+
+#: src/ui/menu.rs
+msgid "Copy File"
+msgstr "Копировать файл"
+
+#: src/ui/menu.rs
+msgid "The file, to paste into Explorer, a messenger or an e-mail"
+msgstr "Файл — для вставки в Проводник, мессенджер или письмо"
+
+#: src/ui/menu.rs
+msgid "The picture as shown (rotated, cropped), to paste into an editor or a document"
+msgstr "Картинка в показанном виде (с поворотом и обрезкой) — для вставки в редактор или документ"
+
+#: src/ui/menu.rs
+msgid "One image at a time: the clipboard holds one picture. Copy Files copies them all"
+msgstr "Только одно изображение: в буфере обмена помещается одна картинка. Все копирует «Копировать файлы»"
+
+#: src/ui/menu.rs
+msgid "Copy Image"
+msgstr "Копировать картинку"
+
+#: src/ui/menu.rs
+msgid "Choose what to remove: the location, the date, the camera, the author…; into a copy or the file itself. A JPEG keeps its pixels as they are"
+msgstr "Выбрать, что удалить: место съёмки, дату, камеру, автора…; в копии или в самом файле. Пиксели JPEG не пересжимаются"
+
+#: src/ui/menu.rs
+msgid "Remove Metadata from {n} Files…"
+msgstr "Удалить метаданные файлов ({n})…"
+
+#: src/ui/menu.rs
+msgid "Remove Metadata…"
+msgstr "Удалить метаданные…"
+
+#: src/ui/menu.rs
+msgid "Set when it was taken or move the dates of a series by an amount (a camera's clock was wrong); set the files' dates created and modified to the date taken"
+msgstr "Задать дату съёмки или сдвинуть даты серии на нужное время (неверные часы камеры); выставить даты создания и изменения файлов по дате съёмки"
+
+#: src/ui/menu.rs
+msgid "Change Date Taken of {n} Files…"
+msgstr "Изменить дату съёмки файлов ({n})…"
+
+#: src/ui/menu.rs
+msgid "Change Date Taken…"
+msgstr "Изменить дату съёмки…"
+
+#: src/ui/menu.rs
+msgid "Copies shrunk to a longer side or by a percent, in a format, a JPEG at a quality, with or without metadata, beside the files or into a folder"
+msgstr "Копии, уменьшенные по длинной стороне или в процентах, в выбранном формате и качестве JPEG, с метаданными или без, рядом с файлами или в папку"
+
+#: src/ui/menu.rs
+msgid "Save {n} Files With Options…"
+msgstr "Сохранить файлы ({n}) с параметрами…"
+
+#: src/ui/menu.rs
+msgid "Stop Making PDF"
+msgstr "Остановить создание PDF"
+
+#: src/ui/menu.rs
+msgid "Save as PDF…"
+msgstr "Сохранить в PDF…"
+
+#: src/ui/menu.rs
+msgid "Save {n} Images as PDF…"
+msgstr "Сохранить изображения ({n}) в PDF…"
+
+#: src/ui/menu.rs
+msgid "One PDF, a page each: this image, or those chosen in the gallery. JPEG and PNG go in without recompression"
+msgstr "Один PDF, по странице на изображение: это изображение или выбранные в галерее. JPEG и PNG вкладываются без пересжатия"
+
+#: src/ui/menu.rs
+msgid "One PDF, a page each: the images chosen in the gallery, else all those listed. JPEG and PNG go in without recompression"
+msgstr "Один PDF, по странице на изображение: выбранные в галерее, иначе все показанные. JPEG и PNG вкладываются без пересжатия"
+
+#: src/ui/menu.rs
+msgid "Print {n} Images…"
+msgstr "Печать изображений ({n})…"
+
+#: src/ui/menu.rs
+msgid "Print…"
+msgstr "Печать…"
+
+#: src/ui/menu.rs
+msgid "Set as Desktop Background"
+msgstr "Сделать фоном рабочего стола"
+
+#: src/ui/menu.rs
+msgid "Rename {n} Folders…"
+msgstr "Переименовать папки ({n})…"
+
+#: src/ui/menu.rs
+msgid "Rename {n} Folders and Files…"
+msgstr "Переименовать папки и файлы ({n})…"
+
+#: src/ui/menu.rs
+msgid "Rename {n} Files…"
+msgstr "Переименовать файлы ({n})…"
+
+#: src/ui/menu.rs
+msgid "Delete {n} Folders…"
+msgstr "Удалить папки ({n})…"
+
+#: src/ui/menu.rs
+msgid "Delete {n} Folders and Files…"
+msgstr "Удалить папки и файлы ({n})…"
+
+#: src/ui/menu.rs
+msgid "Delete {n} Files{dots}"
+msgstr "Удалить файлы ({n}){dots}"
+
+#: src/ui/menu.rs
+msgid "Delete{dots}"
+msgstr "Удалить{dots}"
+
+#: src/ui/menu.rs
+msgid "Go to Folder"
+msgstr "Перейти к папке"
+
+#: src/ui/menu.rs
+msgid "Copy All"
+msgstr "Копировать все"
+
+#: src/ui/menu.rs
+msgid "Copy All to Folder…"
+msgstr "Копировать все в папку…"
+
+#: src/ui/menu.rs
+msgid "Keyboard Shortcuts"
+msgstr "Сочетания клавиш"
+
+#: src/ui/menu.rs src/ui/settings.rs src/ui/toolbar.rs
+msgid "Gallery"
+msgstr "Галерея"
+
+#: src/ui/menu.rs
+msgid "Copy Colour {hex}"
+msgstr "Копировать цвет {hex}"
+
+#: src/ui/menu.rs
+msgid "Copy RGB {rgb}"
+msgstr "Копировать RGB {rgb}"
+
+#: src/ui/menu.rs
+msgid "Show Menu Bar"
+msgstr "Показать строку меню"
+
+#: src/ui/menu.rs
+msgid "More"
+msgstr "Ещё"
+
+#: src/ui/mod.rs
+msgid "Cancel the download"
+msgstr "Отменить загрузку"
+
+#: src/ui/mod.rs
+msgid "Install version {version} now"
+msgstr "Установить версию {version} сейчас"
+
+#: src/ui/mod.rs
+msgid "Try installing version {version} again"
+msgstr "Повторить установку версии {version}"
+
+#: src/ui/mod.rs
+msgid "Install version {version}"
+msgstr "Установить версию {version}"
+
+#: src/ui/mod.rs
+msgid "Downloads the installer, closes qview, installs the update and starts qview again"
+msgstr "Скачивает установщик, закрывает qview, устанавливает обновление и снова запускает qview"
+
+#: src/ui/mod.rs
+msgid "The download failed"
+msgstr "Не удалось загрузить"
+
+#: src/ui/remove_metadata.rs
+msgid "Location only"
+msgstr "Только место съёмки"
+
+#: src/ui/remove_metadata.rs
+msgid "Where it was taken; everything else stays"
+msgstr "Где сделан снимок; всё остальное остаётся"
+
+#: src/ui/remove_metadata.rs
+msgid "All but the profile"
+msgstr "Всё, кроме профиля"
+
+#: src/ui/remove_metadata.rs
+msgid "For sharing: the colours stay as they are"
+msgstr "Для отправки: цвета остаются прежними"
+
+#: src/ui/remove_metadata.rs
+msgid "Everything"
+msgstr "Всё"
+
+#: src/ui/remove_metadata.rs
+msgid "The colour profile too"
+msgstr "Вместе с цветовым профилем"
+
+#: src/ui/remove_metadata.rs
+msgid "present"
+msgstr "есть"
+
+#: src/ui/remove_metadata.rs
+msgid "in {with} of {total}{more}"
+msgstr "в {with} из {total}{more}"
+
+#: src/ui/remove_metadata.rs
+msgid "Remove Metadata"
+msgstr "Удаление метаданных"
+
+#: src/ui/remove_metadata.rs
+msgid "⚠ Without the profile, the colours of a wide-gamut picture change"
+msgstr "⚠ Без профиля цвета снимков широкого охвата изменятся"
+
+#: src/ui/remove_metadata.rs
+msgid "The picture's orientation is always kept."
+msgstr "Ориентация снимка сохраняется всегда."
+
+#: src/ui/remove_metadata.rs
+msgid "Ctrl+Z puts the metadata back."
+msgstr "Ctrl+Z вернёт метаданные."
+
+#: src/ui/remove_metadata.rs
+msgid " {n} in formats qview does not save over (HEIC, a lossy WebP…) get copies."
+msgstr " Файлы в форматах, которые qview не перезаписывает (HEIC, WebP с потерями…), сохраняются копией: {n}."
+
+#: src/ui/remove_metadata.rs
+msgid "Beside the file: {name}"
+msgstr "Рядом с файлом: {name}"
+
+#: src/ui/remove_metadata.rs
+msgid "Beside the files, with {suffix} in their names"
+msgstr "Рядом с файлами, с {suffix} в имени"
+
+#: src/ui/remove_metadata.rs
+msgid "qview does not save over this format; a copy is made"
+msgstr "qview не перезаписывает этот формат; будет сделана копия"
+
+#: src/ui/remove_metadata.rs
+msgid "Where"
+msgstr "Куда"
+
+#: src/ui/remove_metadata.rs
+msgid "The file itself"
+msgstr "Сам файл"
+
+#: src/ui/remove_metadata.rs
+msgid "The files themselves"
+msgstr "Сами файлы"
+
+#: src/ui/remove_metadata.rs
+msgid "A copy"
+msgstr "Копия"
+
+#: src/ui/remove_metadata.rs
+msgid "Copies"
+msgstr "Копии"
+
+#: src/ui/remove_metadata.rs
+msgid "Choose what to remove"
+msgstr "Выберите, что удалить"
+
+#: src/ui/remove_metadata.rs
+msgid "Remove"
+msgstr "Удалить"
+
+#: src/ui/save_options.rs
+msgid "The image: {fw} × {fh} px"
+msgstr "Изображение: {fw} × {fh} px"
+
+#: src/ui/save_options.rs
+msgid "Width"
+msgstr "Ширина"
+
+#: src/ui/save_options.rs
+msgid "Height"
+msgstr "Высота"
+
+#: src/ui/save_options.rs
+msgid "Keep the proportions"
+msgstr "Сохранять пропорции"
+
+#: src/ui/save_options.rs
+msgid "Without metadata: no location, date, camera, author, software or thumbnail; the colour profile is kept. Kind by kind: File → Remove Metadata…"
+msgstr "Без метаданных: без места, даты, камеры, автора, программы и миниатюры; цветовой профиль сохраняется. По видам — «Файл» → «Удалить метаданные…»"
+
+#: src/ui/save_options.rs
+msgid "The JPEG is encoded anew at this quality."
+msgstr "JPEG будет закодирован заново с этим качеством."
+
+#: src/ui/settings.rs
+msgid "General"
+msgstr "Общие"
+
+#: src/ui/settings.rs
+msgid "Viewing"
+msgstr "Просмотр"
+
+#: src/ui/settings.rs
+msgid "Editing"
+msgstr "Правка"
+
+#: src/ui/settings.rs
+msgid "File types"
+msgstr "Типы файлов"
+
+#: src/ui/settings.rs
+msgid "Keyboard shortcuts"
+msgstr "Сочетания клавиш"
+
+#: src/ui/settings.rs
+msgid "Updates"
+msgstr "Обновления"
+
+#: src/ui/settings.rs
+msgid "The language, the theme, what Esc does and whether deleting asks first. The zoom, the filtering, the background and the panels are switched in the View menu."
+msgstr "Язык, тема, действие Esc и вопрос перед удалением. Масштаб, фильтрация, фон и панели переключаются в меню «Вид»."
+
+#: src/ui/settings.rs
+msgid "The colours of images with a profile, how reduced images are averaged; the slideshow."
+msgstr "Цвета изображений с профилем, усреднение уменьшенных изображений; слайд-шоу."
+
+#: src/ui/settings.rs
+msgid "The thumbnails qview makes itself, kept on disk."
+msgstr "Миниатюры, которые qview делает сам и хранит на диске."
+
+#: src/ui/settings.rs
+msgid "The JPEG quality of saving and the program Open in Editor opens images in."
+msgstr "Качество JPEG при сохранении и программа, в которой изображения открывает «Открыть в редакторе»."
+
+#: src/ui/settings.rs
+msgid "Registering qview with Windows for image files."
+msgstr "Регистрация qview в Windows для файлов изображений."
+
+#: src/ui/settings.rs
+msgid "The keys of qview and what they do."
+msgstr "Клавиши qview и что они делают."
+
+#: src/ui/settings.rs
+msgid "Asking GitHub whether a newer version is out."
+msgstr "Проверка выхода новой версии на GitHub."
+
+#: src/ui/settings.rs
+msgid "Reset"
+msgstr "Сбросить"
+
+#: src/ui/settings.rs
+msgid "Put the settings of this window back to their defaults; the file types' registration stays"
+msgstr "Вернуть настройкам этого окна значения по умолчанию; регистрация типов файлов остаётся"
+
+#: src/ui/settings.rs
+msgid "Interface"
+msgstr "Интерфейс"
+
+#: src/ui/settings.rs
+msgid "Language"
+msgstr "Язык"
+
+#: src/ui/settings.rs
+msgid "\"As in Windows\" follows the language of Windows."
+msgstr "«Как в Windows» следует языку Windows."
+
+#: src/ui/settings.rs
+msgid "Theme"
+msgstr "Тема"
+
+#: src/ui/settings.rs
+msgid "The tint of the bars, the panels, the gallery and the windows, and the accent colour of the switches and of chosen images. The image's background stays as chosen in the View menu."
+msgstr "Оттенок панелей, галереи и окон и акцентный цвет переключателей и выбранных изображений. Фон под изображением остаётся тем, что выбран в меню «Вид»."
+
+#: src/ui/settings.rs
+msgid "Behaviour"
+msgstr "Поведение"
+
+#: src/ui/settings.rs
+msgid "Esc closes qview"
+msgstr "Esc закрывает программу"
+
+#: src/ui/settings.rs
+msgid "In the viewer, instead of opening the gallery. Esc still stops a slideshow, leaves full screen and cancels cropping first, and in the gallery always closes."
+msgstr "В режиме просмотра, вместо перехода в галерею. Esc по-прежнему сначала останавливает слайд-шоу, выходит из полного экрана и отменяет обрезку, а в галерее всегда закрывает программу."
+
+#: src/ui/settings.rs
+msgid "Confirm deletion"
+msgstr "Подтверждать удаление"
+
+#: src/ui/settings.rs
+msgid "Files go to the Recycle Bin after a question. Off, they go at once, with a notice naming them; folders are always asked about."
+msgstr "Файлы отправляются в корзину после вопроса. Если выключено — сразу, с сообщением, что удалено; о папках вопрос задаётся всегда."
+
+#: src/ui/settings.rs
+msgid "Off"
+msgstr "Выключено"
+
+#: src/ui/settings.rs
+msgid "To sRGB"
+msgstr "В sRGB"
+
+#: src/ui/settings.rs
+msgid "To the monitor's profile"
+msgstr "В профиль монитора"
+
+#: src/ui/settings.rs
+msgid "Photos with a colour profile (a phone's Display P3, a camera's Adobe RGB) are shown in their colours, not oversaturated or faded. To sRGB converts only them; to the monitor's profile converts every image to the profile Windows gives the monitor, taking those without one as sRGB."
+msgstr "Фотографии с цветовым профилем (Display P3 телефона, Adobe RGB камеры) показываются в своих цветах, без перенасыщенности или блёклости. «В sRGB» преобразует только их; «В профиль монитора» преобразует все изображения в профиль, назначенный монитору в Windows, а изображения без профиля считает sRGB."
+
+#: src/ui/settings.rs
+msgid "Colour management"
+msgstr "Управление цветом"
+
+#: src/ui/settings.rs
+msgid "Every image is converted to it."
+msgstr "Все изображения преобразуются в него."
+
+#: src/ui/settings.rs
+msgid "It is sRGB: only photos with another profile are converted."
+msgstr "Это sRGB: преобразуются только фотографии с другим профилем."
+
+#: src/ui/settings.rs
+msgid "Windows gives the monitor none, so it is taken as sRGB: only photos with another profile are converted."
+msgstr "Windows не назначила монитору профиль, поэтому он считается sRGB: преобразуются только фотографии с другим профилем."
+
+#: src/ui/settings.rs
+msgid "Profile of the window's monitor"
+msgstr "Профиль монитора окна"
+
+#: src/ui/settings.rs
+msgid "Read again"
+msgstr "Прочитать снова"
+
+#: src/ui/settings.rs
+msgid "After another profile was chosen for the monitor in Windows"
+msgstr "После того как монитору назначили другой профиль в Windows"
+
+#: src/ui/settings.rs
+msgid "Reduce in linear light"
+msgstr "Уменьшать в линейном свете"
+
+#: src/ui/settings.rs
+msgid "Reduced images keep their light: fine bright detail, such as leaves against a dark crown, does not darken. Off, the stored values are averaged, as most viewers do. A change decodes the open images again."
+msgstr "Уменьшенные изображения сохраняют свет: мелкие светлые детали, например листья на фоне тёмной кроны, не темнеют. Если выключено — усредняются хранимые значения, как в большинстве просмотрщиков. При смене открытые изображения декодируются заново."
+
+#: src/ui/settings.rs
+msgid "Interval"
+msgstr "Интервал"
+
+#: src/ui/settings.rs
+msgid "How long each image stays. A slow file is shown in full before its time starts."
+msgstr "Сколько показывается каждое изображение. Медленный файл сначала показывается целиком, и только потом начинается его время."
+
+#: src/ui/settings.rs
+msgid "Loop"
+msgstr "По кругу"
+
+#: src/ui/settings.rs
+msgid "After the last image the slideshow starts over; off, it stops and leaves full screen."
+msgstr "После последнего изображения слайд-шоу начинается заново; если выключено — останавливается и выходит из полного экрана."
+
+#: src/ui/settings.rs
+msgid "View → Slideshow starts it in full screen; the keys are on the Keyboard shortcuts page."
+msgstr "«Вид → Слайд-шоу» запускает его на полном экране; клавиши — на странице «Сочетания клавиш»."
+
+#: src/ui/settings.rs
+msgid "Thumbnail cache"
+msgstr "Кэш миниатюр"
+
+#: src/ui/settings.rs
+msgid "Keep the thumbnails qview makes"
+msgstr "Хранить миниатюры, сделанные qview"
+
+#: src/ui/settings.rs
+msgid "For what Windows has no thumbnails of: images in archives, SVG, QOI, TGA, HEIC and AVIF without Windows' extensions. The next listing of the folder takes them from the disk."
+msgstr "Для того, чего нет в кэше Windows: изображения в архивах, SVG, QOI, TGA, HEIC и AVIF без расширений Windows. При следующем показе папки они берутся с диска."
+
+#: src/ui/settings.rs
+msgid "{} of {} MB"
+msgstr "{} из {} МБ"
+
+#: src/ui/settings.rs
+msgid "Used"
+msgstr "Занято"
+
+#: src/ui/settings.rs
+msgid "Limit"
+msgstr "Предел"
+
+#: src/ui/settings.rs
+msgid "Past it, the thumbnails used least recently are removed."
+msgstr "Сверх него удаляются миниатюры, которые давно не показывались."
+
+#: src/ui/settings.rs
+msgid " MB"
+msgstr " МБ"
+
+#: src/ui/settings.rs
+msgid "Windows keeps the thumbnails of the other images in its own cache. The cells' size, proportions and badges are chosen above the grid and in its context menu."
+msgstr "Миниатюры остальных изображений Windows хранит в своём кэше. Размер, пропорции ячеек и значки выбираются над сеткой и в её контекстном меню."
+
+#: src/ui/settings.rs
+msgid "Saving"
+msgstr "Сохранение"
+
+#: src/ui/settings.rs
+msgid "Of a JPEG saved anew: cropped, marked, converted, made smaller. One only turned or flipped keeps its pixels as they are. Save With Options… changes it too."
+msgstr "Для JPEG, который кодируется заново: обрезанного, с пометками, сконвертированного, уменьшенного. Только повёрнутый или отражённый сохраняет пиксели как есть. «Сохранить с параметрами…» тоже меняет его."
+
+#: src/ui/settings.rs
+msgid "Editor"
+msgstr "Редактор"
+
+#: src/ui/settings.rs
+msgid "Windows' Edit command"
+msgstr "Команда Windows «Изменить»"
+
+#: src/ui/settings.rs
+msgid "Open in editor"
+msgstr "Открыть в редакторе"
+
+#: src/ui/settings.rs
+msgid "The programs Windows offers for JPEG images; Edit With in the File menu picks one for any type and keeps it."
+msgstr "Программы, которые Windows предлагает для JPEG; «Редактировать в» в меню «Файл» выбирает программу для любого типа и запоминает её."
+
+#: src/ui/settings.rs
+msgid "Other…"
+msgstr "Другая…"
+
+#: src/ui/settings.rs
+msgid "Choose a program file"
+msgstr "Выбрать файл программы"
+
+#: src/ui/settings.rs
+msgid "{} cannot be chosen: {reason}"
+msgstr "{} выбрать нельзя: {reason}"
+
+#: src/ui/settings.rs
+msgid "Choosing keys"
+msgstr "Выбор клавиш"
+
+#: src/ui/settings.rs
+msgid "Default keys"
+msgstr "Клавиши по умолчанию"
+
+#: src/ui/settings.rs
+msgid "A click on a key waits for another to take its place, + for one more; Esc gives up. A key another action of the same place had is taken from it."
+msgstr "Щелчок по клавише ждёт нажатия новой на её место, «+» — ещё одной; Esc — отмена. Клавиша другого действия в том же месте переходит к этому."
+
+#: src/ui/settings.rs
+msgid "Reset the keys"
+msgstr "Сбросить клавиши"
+
+#: src/ui/settings.rs
+msgid "Find an action or a key"
+msgstr "Найти действие или клавишу"
+
+#: src/ui/settings.rs
+msgid "Nothing found."
+msgstr "Ничего не найдено."
+
+#: src/ui/settings.rs
+msgid "The wheel browses, with Ctrl it zooms; a double click opens the gallery or the image, the middle button switches full screen, numpad * fits the image. Fixed: Ctrl+V and Shift+Insert paste; Alt+1…9 and Shift+Alt+1…9 move and copy into the pinned folders; 1–6 choose the marks' colours; Shift with the arrows, Page Up/Down, Home and End chooses images in the gallery."
+msgstr "Колесо листает, с Ctrl — масштабирует; двойной щелчок открывает галерею или изображение, средняя кнопка переключает полный экран, * на цифровом блоке вписывает изображение. Не меняются: Ctrl+V и Shift+Insert вставляют; Alt+1…9 и Shift+Alt+1…9 перемещают и копируют в закреплённые папки; 1–6 выбирают цвета пометок; Shift со стрелками, Page Up/Down, Home и End выбирает изображения в галерее."
+
+#: src/ui/settings.rs
+msgid "Back to the default: no key"
+msgstr "Вернуть по умолчанию: без клавиши"
+
+#: src/ui/settings.rs
+msgid "Back to the default: {}"
+msgstr "Вернуть по умолчанию: {}"
+
+#: src/ui/settings.rs
+msgid "“{}” has its default keys again."
+msgstr "У «{}» снова клавиши по умолчанию."
+
+#: src/ui/settings.rs
+msgid "Add a key"
+msgstr "Добавить клавишу"
+
+#: src/ui/settings.rs
+msgid "Press a key…"
+msgstr "Нажмите клавишу…"
+
+#: src/ui/settings.rs
+msgid "{} no longer does “{}”."
+msgstr "{} больше не делает «{}»."
+
+#: src/ui/settings.rs
+msgid "Esc or a click gives up"
+msgstr "Esc или щелчок — отмена"
+
+#: src/ui/settings.rs
+msgid "Choose another key"
+msgstr "Выбрать другую клавишу"
+
+#: src/ui/settings.rs
+msgid "Remove the key"
+msgstr "Убрать клавишу"
+
+#: src/ui/settings.rs
+msgid "Update check"
+msgstr "Проверка обновлений"
+
+#: src/ui/settings.rs
+msgid "Check at start-up"
+msgstr "Проверять при запуске"
+
+#: src/ui/settings.rs
+msgid "Once a day."
+msgstr "Раз в сутки."
+
+#: src/ui/settings.rs
+msgid "Installed version: {}"
+msgstr "Установленная версия: {}"
+
+#: src/ui/settings.rs
+msgid "Check now"
+msgstr "Проверить сейчас"
+
+#: src/ui/settings.rs
+msgid "Last checked: {date}"
+msgstr "Последняя проверка: {date}"
+
+#: src/ui/settings.rs
+msgid "Privacy"
+msgstr "Конфиденциальность"
+
+#: src/ui/settings.rs
+msgid "Only api.github.com is asked, with the program's version in the request; nothing is downloaded until an update is installed. A newer version shows a button at the toolbar's right end; its menu installs it or opens its release page."
+msgstr "Запрос уходит только к api.github.com и содержит лишь версию программы; ничего не скачивается, пока не выбрана установка обновления. О новой версии сообщает кнопка в правом конце панели инструментов; её меню устанавливает её или открывает страницу выпуска."
+
+#: src/ui/settings.rs
+msgid "Checking…"
+msgstr "Проверка…"
+
+#: src/ui/settings.rs
+msgid "This is the latest version"
+msgstr "Установлена последняя версия"
+
+#: src/ui/settings.rs
+msgid "Version {version} is available"
+msgstr "Доступна версия {version}"
+
+#: src/ui/settings.rs
+msgid "Could not check for updates"
+msgstr "Не удалось проверить обновления"
+
+#: src/ui/settings.rs
+msgid "(default)"
+msgstr "(по умолчанию)"
+
+#: src/ui/status.rs
+msgid "Folder: {name}, Enter opens it"
+msgstr "Папка: {name}, Enter — открыть"
+
+#: src/ui/status.rs
+msgid "Filter \"{f}\": {n} of {all}"
+msgstr "Фильтр «{f}»: {n} из {all}"
+
+#: src/ui/status.rs
+msgid "Reading properties: {done} of {total}"
+msgstr "Чтение свойств: {done} из {total}"
+
+#: src/ui/status.rs
+msgid "Looking for duplicates: {n} of {all}"
+msgstr "Поиск дубликатов: {n} из {all}"
+
+#: src/ui/status.rs
+msgid "Duplicates: {groups} groups, {copies} copies"
+msgstr "Дубликаты: групп {groups}, копий {copies}"
+
+#: src/ui/status.rs
+msgid "Selected: {chosen}"
+msgstr "Выбрано: {chosen}"
+
+#: src/ui/status.rs
+msgctxt "status bar"
+msgid "Slideshow paused"
+msgstr "Слайд-шоу: пауза"
+
+#: src/ui/status.rs
+msgid "Slideshow: {s} s"
+msgstr "Слайд-шоу: {s} с"
+
+#: src/ui/status.rs
+msgid "★ Favorite"
+msgstr "★ Избранное"
+
+#: src/ui/status.rs
+msgid "Modified Date: {date}"
+msgstr "Дата изменения: {date}"
+
+#: src/ui/status.rs
+msgid ", paused on frame {frame} of {n}"
+msgstr ", пауза на кадре {frame} из {n}"
+
+#: src/ui/status.rs
+msgid ", paused on frame {frame}"
+msgstr ", пауза на кадре {frame}"
+
+#: src/ui/status.rs
+msgid "Decoded in {ms} ms"
+msgstr "Декодировано за {ms} мс"
+
+#: src/ui/status.rs
+msgid "{zoom} (kept)"
+msgstr "{zoom} (сохраняется)"
+
+#: src/ui/status.rs
+msgid "Loading…"
+msgstr "Загрузка…"
+
+#: src/ui/status.rs
+msgid ", page {i} of {n}"
+msgstr ", страница {i} из {n}"
+
+#: src/ui/status.rs
+msgid ", image {i} of {n}"
+msgstr ", изображение {i} из {n}"
+
+#: src/ui/status.rs
+msgid "Mirrored left to right"
+msgstr "Отражено слева направо"
+
+#: src/ui/status.rs
+msgid "Mirrored top to bottom"
+msgstr "Отражено сверху вниз"
+
+#: src/ui/status.rs
+msgid "Mirrored, turned {degrees}°"
+msgstr "Отражено и повёрнуто на {degrees}°"
+
+#: src/ui/status.rs
+msgid "Turned {degrees}°"
+msgstr "Повёрнуто на {degrees}°"
+
+#: src/ui/status.rs
+msgid "{state}, {key} saves"
+msgstr "{state}, {key} — сохранить"
+
+#: src/ui/theme.rs
+msgctxt "theme"
+msgid "Grey"
+msgstr "Серая"
+
+#: src/ui/theme.rs
+msgid "Graphite"
+msgstr "Графитовая"
+
+#: src/ui/theme.rs
+msgid "Midnight blue"
+msgstr "Тёмно-синяя"
+
+#: src/ui/theme.rs
+msgid "Plum"
+msgstr "Сливовая"
+
+#: src/ui/theme.rs
+msgid "Forest green"
+msgstr "Тёмно-зелёная"
+
+#: src/ui/theme.rs
+msgid "Espresso"
+msgstr "Кофейная"
+
+#: src/ui/toolbar.rs
+msgid "Back"
+msgstr "Назад"
+
+#: src/ui/toolbar.rs
+msgid "Forward"
+msgstr "Вперёд"
+
+#: src/ui/toolbar.rs
+msgid "Up"
+msgstr "Вверх"
+
+#: src/ui/toolbar.rs
+msgid "Page {page} of {pages}"
+msgstr "Страница {page} из {pages}"
+
+#: src/ui/toolbar.rs
+msgid "Image {page} of {pages}"
+msgstr "Изображение {page} из {pages}"
+
+#: src/ui/toolbar.rs
+msgid "Downloading version {version}"
+msgstr "Загружается версия {version}"
+
+#: src/ui/toolbar.rs
+msgid "Version {version} is available: install it or open its release page"
+msgstr "Доступна версия {version}: установить или открыть страницу выпуска"
+
+#: src/ui/toolbar.rs
+msgid "Version {version} is available: open its release page"
+msgstr "Доступна версия {version}: открыть страницу выпуска"
+
+#: src/ui/toolbar.rs
+msgid "Open the release page"
+msgstr "Открыть страницу выпуска"
+
+#: src/view.rs
+msgid "Bilinear"
+msgstr "Билинейная"
+
+#: src/view.rs
+msgid "Bicubic (sharper)"
+msgstr "Бикубическая (чётче)"
+
+#: src/view.rs
+msgid "Pixelated (When Enlarged)"
+msgstr "Пиксельная (при увеличении)"
+
+#: src/view.rs
+msgid "Top Left"
+msgstr "Слева вверху"
+
+#: src/view.rs
+msgid "Top Right"
+msgstr "Справа вверху"
+
+#: src/view.rs
+msgid "Bottom Left"
+msgstr "Слева внизу"
+
+#: src/view.rs
+msgid "Bottom Right"
+msgstr "Справа внизу"
+
+#: src/wic.rs
+msgid "HEIC needs the HEIF Image Extensions and the HEVC Video Extensions from the Microsoft Store"
+msgstr "Для HEIC нужны расширения HEIF Image Extensions и HEVC Video Extensions из Microsoft Store"
+
+#: src/wic.rs
+msgid "AVIF needs the AV1 Video Extension from the Microsoft Store"
+msgstr "Для AVIF нужно расширение AV1 Video Extension из Microsoft Store"
+
+#: src/wic.rs
+msgid "Camera RAW files need the Raw Image Extension from the Microsoft Store"
+msgstr "Для RAW-файлов нужно расширение Raw Image Extension из Microsoft Store"
+
+#: src/win.rs
+msgid "error {code:#x}"
+msgstr "ошибка {code:#x}"
+
+#: src/win.rs
+msgid "the server did not answer in time"
+msgstr "сервер не ответил вовремя"
+
+#: src/win.rs
+msgid "the server name could not be resolved"
+msgstr "не удалось найти адрес сервера"
+
+#: src/win.rs
+msgid "the connection to the server failed"
+msgstr "не удалось соединиться с сервером"
+
+#: src/win.rs
+msgid "the secure connection failed"
+msgstr "не удалось установить защищённое соединение"
+
+#: src/win.rs
+msgid "WinHTTP error {code}"
+msgstr "ошибка WinHTTP {code}"
+

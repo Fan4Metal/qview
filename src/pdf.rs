@@ -51,7 +51,7 @@ pub enum Progress {
 /// each; `stop` set gives up (an empty error). Windows' codecs may decode
 /// the images, so the calling thread has COM initialised.
 pub fn make(job: &Job, stop: &AtomicBool, progress: impl Fn(usize)) -> Result<u64, String> {
-    let tmp = temp_path(&job.dst).ok_or_else(|| tr!("no file name", "нет имени файла").to_string())?;
+    let tmp = temp_path(&job.dst).ok_or_else(|| tr!("no file name").to_string())?;
     match write_into(&tmp, job, stop, &progress) {
         Ok(size) => crate::edit::put_in_place(&job.dst, &tmp, job.dst.exists()).map(|()| size),
         Err(e) => {
@@ -395,7 +395,7 @@ impl<W: Write> Pdf<W> {
     fn page(&mut self, image: &Image, title: &str) -> io::Result<()> {
         // The objects after it, small, must still be found by the table.
         if self.at > MAX_OFFSET - (1 << 30) {
-            return Err(io::Error::other(tr!("a PDF larger than 10 GB", "PDF больше 10 ГБ")));
+            return Err(io::Error::other(tr!("a PDF larger than 10 GB")));
         }
         let channels = image.colour.channels();
         let profile = image.icc.as_deref().filter(|icc| icc_channels(icc) == Some(channels));

@@ -26,9 +26,9 @@ impl App {
             .show_separator_line(false)
             .show(root_ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.strong(tr!("Crop", "Обрезка"));
+                    ui.strong(tr!(ctx = "window title", "Crop"));
                     ui.add_space(8.0);
-                    ui.label(tr!("Proportions:", "Пропорции:"));
+                    ui.label(tr!("Proportions:"));
                     let mut aspect = crop.aspect;
                     egui::ComboBox::from_id_salt("crop_aspect").selected_text(aspect.label()).show_ui(ui, |ui| {
                         for a in ASPECTS {
@@ -41,14 +41,14 @@ impl App {
                     let [_, _, w, h] = crop::pixels(crop.rect, size);
                     ui.label(format!("{w} × {h}"));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button(tr!("Cancel", "Отмена")).on_hover_text("Esc").clicked() {
+                        if ui.button(tr!("Cancel")).on_hover_text("Esc").clicked() {
                             clicked = Some(Cmd::Crop);
                         }
-                        let save_as = egui::Button::new(tr!("Save As…", "Сохранить как…"));
+                        let save_as = egui::Button::new(tr!("Save As…"));
                         if ui.add_enabled(!saving, save_as).on_hover_text(crate::keymap::shortcut(Cmd::SaveAs)).clicked() {
                             clicked = Some(Cmd::SaveAs);
                         }
-                        let save = egui::Button::new(tr!("Save", "Сохранить"));
+                        let save = egui::Button::new(tr!("Save"));
                         let keys = crate::keymap::keys_label(&[crate::keymap::Action::CropSave, crate::keymap::Action::Save]);
                         if ui.add_enabled(!saving, save).on_hover_text(keys).clicked() {
                             clicked = Some(Cmd::Save);

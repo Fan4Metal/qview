@@ -31,7 +31,7 @@ pub fn copy_image(job: &edit::Job) -> Result<bool, String> {
     let img = edit::render(job)?;
     // A DIB's size is a u32.
     if (img.width() as u64) * (img.height() as u64) * 4 > u32::MAX as u64 {
-        return Err(tr!("the image is too large for the clipboard", "изображение слишком велико для буфера обмена").into());
+        return Err(tr!("the image is too large for the clipboard").into());
     }
     let rgba = img.to_rgba8();
     let transparent = img.color().has_alpha() && rgba.pixels().any(|p| p.0[3] < 255);
@@ -180,7 +180,7 @@ pub fn can_paste() -> bool {
 /// on it, an existing path given as text, or its image saved into
 /// [`folder`].
 pub fn paste() -> Result<PathBuf, String> {
-    let nothing = || tr!("The clipboard holds no image", "В буфере обмена нет изображения").to_string();
+    let nothing = || tr!("The clipboard holds no image").to_string();
     let contents = {
         let _clipboard = clipboard_win::Clipboard::new_attempts(10).map_err(|e| e.to_string())?;
         read()
@@ -295,7 +295,7 @@ fn dib_v5(img: &RgbaImage) -> Vec<u8> {
 /// A clipboard DIB (a BITMAPINFOHEADER or a later one, then the colour
 /// masks or palette, then the pixels) decoded as the BMP file it would be.
 fn from_dib(dib: &[u8]) -> Result<DynamicImage, String> {
-    let bad = || tr!("The clipboard's image cannot be read", "Не удалось прочитать изображение из буфера обмена").to_string();
+    let bad = || tr!("The clipboard's image cannot be read").to_string();
     let u32_at = |i: usize| dib.get(i..i + 4).map(|b| u32::from_le_bytes(b.try_into().expect("4 bytes")));
     let header = u32_at(0).ok_or_else(bad)? as usize;
     let bits = dib.get(14..16).map(|b| u16::from_le_bytes([b[0], b[1]])).ok_or_else(bad)?;

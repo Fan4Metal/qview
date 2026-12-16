@@ -26,16 +26,13 @@ pub fn is_image(path: &Path) -> bool {
 /// Why `name` cannot be a file name, if it cannot: what Explorer refuses.
 pub fn check_name(name: &str) -> Result<(), &'static str> {
     if name.trim().is_empty() {
-        return Err(tr!("Enter a name", "Введите имя"));
+        return Err(tr!("Enter a name"));
     }
     if name.chars().any(|c| c < ' ' || "<>:\"/\\|?*".contains(c)) {
-        return Err(tr!(
-            "A file name cannot contain any of \\ / : * ? \" < > |",
-            "Имя файла не может содержать символы \\ / : * ? \" < > |"
-        ));
+        return Err(tr!("A file name cannot contain any of \\ / : * ? \" < > |"));
     }
     if name.ends_with(['.', ' ']) {
-        return Err(tr!("A file name cannot end with a dot or a space", "Имя файла не может заканчиваться точкой или пробелом"));
+        return Err(tr!("A file name cannot end with a dot or a space"));
     }
     // CON, NUL, COM1 and the like, with any extension.
     let stem = name.split('.').next().unwrap_or(name).trim_end().to_ascii_uppercase();
@@ -45,7 +42,7 @@ pub fn check_name(name: &str) -> Result<(), &'static str> {
             && stem.as_bytes()[3].is_ascii_digit()
             && stem.as_bytes()[3] != b'0');
     if device {
-        return Err(tr!("This name is reserved by Windows", "Это имя зарезервировано Windows"));
+        return Err(tr!("This name is reserved by Windows"));
     }
     Ok(())
 }

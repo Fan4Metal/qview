@@ -572,7 +572,7 @@ fn read_image_page(path: &Path, page: usize) -> Result<WithIcc, String> {
     {
         reader.set_format(format);
     }
-    let format = reader.format().ok_or_else(|| tr!("Unknown file format", "Неизвестный формат файла"))?;
+    let format = reader.format().ok_or_else(|| tr!("Unknown file format"))?;
     let mut limits = image::Limits::default();
     limits.max_alloc = Some(MAX_ALLOC);
     reader.limits(limits);

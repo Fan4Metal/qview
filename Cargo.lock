@@ -2374,6 +2374,7 @@ dependencies = [
  "log",
  "png",
  "qcms",
+ "qview-macros",
  "raw-window-handle",
  "resvg",
  "rfd",
@@ -2383,6 +2384,10 @@ dependencies = [
  "winresource",
  "zip",
 ]
+
+[[package]]
+name = "qview-macros"
+version = "0.0.0"
 
 [[package]]
 name = "r-efi"

@@ -153,9 +153,9 @@ impl Favorites {
         result.map_err(|e| {
             log::warn!("cannot save {}: {e}", file.display());
             if self.folders {
-                tr!(format!("Cannot save the pinned folders: {e}"), format!("Не удалось сохранить закреплённые папки: {e}"))
+                tr!("Cannot save the pinned folders: {e}")
             } else {
-                tr!(format!("Cannot save the favorites: {e}"), format!("Не удалось сохранить избранное: {e}"))
+                tr!("Cannot save the favorites: {e}")
             }
         })
     }

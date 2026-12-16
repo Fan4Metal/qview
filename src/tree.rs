@@ -568,8 +568,8 @@ impl Tree {
                     Kind::Pinned => paint_pin(&painter, icon),
                 }
                 let name = match node.kind {
-                    Kind::Favorites => tr!("Favorites", "Избранное"),
-                    Kind::Pinned => tr!("Quick Access", "Быстрый доступ"),
+                    Kind::Favorites => tr!("Favorites"),
+                    Kind::Pinned => tr!("Quick Access"),
                     _ => &node.name,
                 };
                 let text = pos2(x + ARROW_WIDTH + ICON_WIDTH + 2.0, rect.center().y);
@@ -600,14 +600,14 @@ impl Tree {
                     let in_quick = quick.as_ref().is_some_and(|q| q.contains(&row));
                     let changeable = node.kind == Kind::Folder && node.depth > 0;
                     crate::ui::context_menu(&response, |ui| {
-                        if in_quick && ui.button(tr!("Show in Tree", "Отобразить в дереве")).clicked() {
+                        if in_quick && ui.button(tr!("Show in Tree")).clicked() {
                             action = Some(Action::ShowInTree(path.clone()));
                             ui.close();
                         }
                         let (text, asked) = if pinned_as.is_some() {
-                            (tr!("Unpin from Quick Access", "Открепить от панели быстрого доступа"), Action::Unpin(path.clone()))
+                            (tr!("Unpin from Quick Access"), Action::Unpin(path.clone()))
                         } else {
-                            (tr!("Pin to Quick Access", "Закрепить на панели быстрого доступа"), Action::Pin(path.clone()))
+                            (tr!("Pin to Quick Access"), Action::Pin(path.clone()))
                         };
                         if ui.button(text).clicked() {
                             action = Some(asked);
@@ -618,7 +618,7 @@ impl Tree {
                         {
                             action = Some(Action::SetKey(path.clone(), k));
                         }
-                        if ui.button(tr!("Show in Explorer", "Показать в Проводнике")).clicked() {
+                        if ui.button(tr!("Show in Explorer")).clicked() {
                             action = Some(Action::ShowInExplorer(path.clone()));
                             ui.close();
                         }
@@ -626,11 +626,11 @@ impl Tree {
                         // (Pictures, Desktop).
                         if changeable {
                             ui.separator();
-                            if ui.add(Button::new(tr!("Rename…", "Переименовать…")).shortcut_text("F2")).clicked() {
+                            if ui.add(Button::new(tr!("Rename…")).shortcut_text("F2")).clicked() {
                                 action = Some(Action::Rename(path.clone()));
                                 ui.close();
                             }
-                            if ui.add(Button::new(tr!("Delete…", "Удалить…")).shortcut_text("Delete")).clicked() {
+                            if ui.add(Button::new(tr!("Delete…")).shortcut_text("Delete")).clicked() {
                                 action = Some(Action::Delete(path.clone()));
                                 ui.close();
                             }
@@ -664,7 +664,7 @@ fn system_roots() -> Vec<(PathBuf, Kind)> {
 /// from it.
 pub fn key_menu(ui: &mut Ui, pinned: &[(PathBuf, Option<u8>)], path: &Path, key: Option<u8>) -> Option<Option<u8>> {
     let mut chosen = None;
-    ui.menu_button(tr!("Key", "Клавиша"), |ui| {
+    ui.menu_button(tr!("Key"), |ui| {
         for n in crate::favorites::KEYS {
             let other = pinned.iter().find(|(p, k)| *k == Some(n) && !same_path(p, path)).map(|(p, _)| crate::app::folder_label(p));
             let button = Button::new(format!("Alt+{n}")).shortcut_text(other.unwrap_or_default()).selected(key == Some(n));
@@ -674,7 +674,7 @@ pub fn key_menu(ui: &mut Ui, pinned: &[(PathBuf, Option<u8>)], path: &Path, key:
             }
         }
         ui.separator();
-        if ui.add(Button::new(tr!("None", "Нет")).selected(key.is_none())).clicked() {
+        if ui.add(Button::new(tr!("None")).selected(key.is_none())).clicked() {
             chosen = Some(None);
             ui.close();
         }

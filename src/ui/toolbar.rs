@@ -67,17 +67,17 @@ impl App {
         // Marking takes neither turns nor a crop.
         let turn = has_image && !marking;
         let edit_tip = match &self.editor {
-            Some(e) => with_key(&tr!(format!("Open in {}", e.name), format!("Открыть в {}", e.name)), Cmd::Edit),
-            None => with_key(tr!("Open in Editor", "Открыть в редакторе"), Cmd::Edit),
+            Some(e) => with_key(&tr!("Open in {}", e.name), Cmd::Edit),
+            None => with_key(tr!("Open in Editor"), Cmd::Edit),
         };
         let edit = (Icon::Edit, Cmd::Edit, edit_tip, file);
-        let open = (Icon::Gallery, Cmd::Gallery, with_key(tr!("Gallery", "Галерея"), Cmd::Gallery), !cropping);
-        let delete = (Icon::Delete, Cmd::Delete, with_key(tr!("Delete", "Удалить"), Cmd::Delete), file);
+        let open = (Icon::Gallery, Cmd::Gallery, with_key(tr!("Gallery"), Cmd::Gallery), !cropping);
+        let delete = (Icon::Delete, Cmd::Delete, with_key(tr!("Delete"), Cmd::Delete), file);
         let favorite = self.current.as_deref().is_some_and(|c| self.favorites.contains(c));
         let star = if favorite {
-            tr!("Remove from Favorites", "Убрать из избранного")
+            tr!("Remove from Favorites")
         } else {
-            tr!("Add to Favorites", "Добавить в избранное")
+            tr!("Add to Favorites")
         };
         let star = (Icon::Star(favorite), Cmd::Favorite, with_key(star, Cmd::Favorite), file);
         egui::Panel::top("toolbar")
@@ -90,9 +90,9 @@ impl App {
                         vec![
                             vec![open],
                             vec![
-                                (Icon::Prev, Cmd::Back, with_key(tr!("Back", "Назад"), Cmd::Back), self.history.can_go_back()),
-                                (Icon::Next, Cmd::Forward, with_key(tr!("Forward", "Вперёд"), Cmd::Forward), self.history.can_go_forward()),
-                                (Icon::Up, Cmd::Up, with_key(tr!("Up", "Вверх"), Cmd::Up), self.parent_dir().is_some()),
+                                (Icon::Prev, Cmd::Back, with_key(tr!("Back"), Cmd::Back), self.history.can_go_back()),
+                                (Icon::Next, Cmd::Forward, with_key(tr!("Forward"), Cmd::Forward), self.history.can_go_forward()),
+                                (Icon::Up, Cmd::Up, with_key(tr!("Up"), Cmd::Up), self.parent_dir().is_some()),
                             ],
                             vec![edit, star, delete],
                         ]
@@ -100,19 +100,19 @@ impl App {
                         vec![
                             vec![open],
                             vec![
-                                (Icon::Prev, Cmd::Prev, with_key(tr!("Previous", "Предыдущее"), Cmd::Prev), prev),
-                                (Icon::Next, Cmd::Next, with_key(tr!("Next", "Следующее"), Cmd::Next), next),
+                                (Icon::Prev, Cmd::Prev, with_key(tr!("Previous"), Cmd::Prev), prev),
+                                (Icon::Next, Cmd::Next, with_key(tr!("Next"), Cmd::Next), next),
                             ],
                             vec![
-                                (Icon::RotateLeft, Cmd::RotateLeft, with_key(tr!("Rotate Left", "Повернуть влево"), Cmd::RotateLeft), turn),
-                                (Icon::RotateRight, Cmd::RotateRight, with_key(tr!("Rotate Right", "Повернуть вправо"), Cmd::RotateRight), turn),
-                                (Icon::Crop, Cmd::Crop, with_key(tr!("Crop", "Обрезать"), Cmd::Crop), turn),
-                                (Icon::Annotate, Cmd::Annotate, with_key(tr!("Mark Up", "Пометки"), Cmd::Annotate), crop),
+                                (Icon::RotateLeft, Cmd::RotateLeft, with_key(tr!("Rotate Left"), Cmd::RotateLeft), turn),
+                                (Icon::RotateRight, Cmd::RotateRight, with_key(tr!("Rotate Right"), Cmd::RotateRight), turn),
+                                (Icon::Crop, Cmd::Crop, with_key(tr!("Crop"), Cmd::Crop), turn),
+                                (Icon::Annotate, Cmd::Annotate, with_key(tr!("Mark Up"), Cmd::Annotate), crop),
                                 edit,
                             ],
                             vec![
-                                (Icon::ZoomIn, Cmd::ZoomIn, with_key(tr!("Zoom In", "Увеличить"), Cmd::ZoomIn), has_image),
-                                (Icon::ZoomOut, Cmd::ZoomOut, with_key(tr!("Zoom Out", "Уменьшить"), Cmd::ZoomOut), has_image),
+                                (Icon::ZoomIn, Cmd::ZoomIn, with_key(tr!("Zoom In"), Cmd::ZoomIn), has_image),
+                                (Icon::ZoomOut, Cmd::ZoomOut, with_key(tr!("Zoom Out"), Cmd::ZoomOut), has_image),
                             ],
                             vec![star, delete],
                         ]
@@ -138,11 +138,11 @@ impl App {
                     // the settings left of it, and a newer release found by
                     // the update check left of them.
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let tip = with_key(tr!("Information", "Сведения"), Cmd::Info);
+                        let tip = with_key(tr!("Information"), Cmd::Info);
                         if icon_button(ui, Icon::Info, &tip, true, self.show_info).clicked() {
                             self.clicked.push(Cmd::Info);
                         }
-                        let tip = with_key(tr!("Settings", "Настройки"), Cmd::Settings);
+                        let tip = with_key(tr!("Settings"), Cmd::Settings);
                         if icon_button(ui, Icon::Settings, &tip, true, false).clicked() {
                             self.clicked.push(Cmd::Settings);
                         }
@@ -162,15 +162,15 @@ impl App {
     fn page_buttons(&mut self, ui: &mut Ui, page: usize, pages: usize, tiff: bool) {
         let (prev, next, text) = if tiff {
             (
-                tr!("Previous Page", "Предыдущая страница"),
-                tr!("Next Page", "Следующая страница"),
-                tr!(format!("Page {page} of {pages}"), format!("Страница {page} из {pages}")),
+                tr!("Previous Page"),
+                tr!("Next Page"),
+                tr!("Page {page} of {pages}"),
             )
         } else {
             (
-                tr!("Previous in the File", "Предыдущее в файле"),
-                tr!("Next in the File", "Следующее в файле"),
-                tr!(format!("Image {page} of {pages}"), format!("Изображение {page} из {pages}")),
+                tr!("Previous in the File"),
+                tr!("Next in the File"),
+                tr!("Image {page} of {pages}"),
             )
         };
         if icon_button(ui, Icon::PagePrev, &with_key(prev, Cmd::PrevFrame), true, false).clicked() {
@@ -199,11 +199,11 @@ fn update_button(ui: &mut Ui, updates: &mut crate::update::Updates) {
     let icon = ui.id().with("update_icon");
     let resp = egui::Button::new((egui::Atom::custom(icon, vec2(12.0, 14.0)), text)).atom_ui(ui);
     let tip = if progress.is_some() {
-        tr!(format!("Downloading version {version}"), format!("Загружается версия {version}"))
+        tr!("Downloading version {version}")
     } else if updates.can_install() {
-        tr!(format!("Version {version} is available: install it or open its release page"), format!("Доступна версия {version}: установить или открыть страницу выпуска"))
+        tr!("Version {version} is available: install it or open its release page")
     } else {
-        tr!(format!("Version {version} is available: open its release page"), format!("Доступна версия {version}: открыть страницу выпуска"))
+        tr!("Version {version} is available: open its release page")
     };
     let response = resp.response.clone().on_hover_text(tip);
     if let Some(rect) = resp.rect(icon) {
@@ -219,7 +219,7 @@ fn update_button(ui: &mut Ui, updates: &mut crate::update::Updates) {
     }
     egui::Popup::menu(&response).show(|ui| {
         super::update_actions(ui, updates, &version);
-        if ui.button(tr!("Open the release page", "Открыть страницу выпуска")).clicked() {
+        if ui.button(tr!("Open the release page")).clicked() {
             let url = crate::update::release_url(&tag);
             if !crate::win::shell_open(&url) {
                 log::warn!("could not open {url}");

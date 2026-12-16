@@ -127,11 +127,11 @@ impl Listing {
 
     fn name(self) -> &'static str {
         match self {
-            Listing::Alone => tr!("This folder only", "Только эта папка"),
-            Listing::Deep => tr!("With sub-folders, one list", "С вложенными, общим списком"),
-            Listing::DeepByFolder => tr!("With sub-folders, by folder", "С вложенными, по папкам"),
-            Listing::Flat => tr!("One list", "Общим списком"),
-            Listing::ByFolder => tr!("By folder", "По папкам"),
+            Listing::Alone => tr!("This folder only"),
+            Listing::Deep => tr!("With sub-folders, one list"),
+            Listing::DeepByFolder => tr!("With sub-folders, by folder"),
+            Listing::Flat => tr!("One list"),
+            Listing::ByFolder => tr!("By folder"),
         }
     }
 }
@@ -190,9 +190,9 @@ impl App {
         let copies = if searching.is_some() { 0 } else { self.dup_copies().len() };
         let (title, detail) = match searching {
             Some((n, all)) => {
-                (tr!("Looking for duplicates", "Поиск дубликатов"), tr!(format!("{n} of {all} images"), format!("изображений: {n} из {all}")))
+                (tr!("Looking for duplicates"), tr!("{n} of {all} images"))
             }
-            None => (tr!("Duplicates", "Дубликаты"), tr!(format!("{groups} groups, {copies} copies"), format!("групп: {groups}, копий: {copies}"))),
+            None => (tr!("Duplicates"), tr!("{groups} groups, {copies} copies")),
         };
         let searching = searching.is_some();
         egui::Panel::top("dups_bar")
@@ -206,17 +206,14 @@ impl App {
                     ui.label(RichText::new(title).strong().color(TEXT));
                     ui.label(RichText::new(detail).color(TEXT_WEAK));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        let close = if searching { tr!("Stop", "Остановить") } else { tr!("Close", "Закрыть") };
-                        let tip = tr!("All the images again (Esc)", "Снова все изображения (Esc)");
+                        let close = if searching { tr!("Stop") } else { tr!("Close") };
+                        let tip = tr!("All the images again (Esc)");
                         if ui.button(close).on_hover_text(tip).clicked() {
                             self.clicked.push(Cmd::Duplicates);
                         }
                         if !searching {
-                            let tip = tr!(
-                                "Choose every copy, marked \"Copy\", to delete them with Delete",
-                                "Выбрать все копии, отмеченные «Копия», чтобы удалить их клавишей Delete"
-                            );
-                            if ui.add_enabled(copies > 0, egui::Button::new(tr!("Select Copies", "Выбрать копии"))).on_hover_text(tip).clicked() {
+                            let tip = tr!("Choose every copy, marked \"Copy\", to delete them with Delete");
+                            if ui.add_enabled(copies > 0, egui::Button::new(tr!("Select Copies"))).on_hover_text(tip).clicked() {
                                 self.clicked.push(Cmd::SelectCopies);
                             }
                         }
@@ -256,22 +253,13 @@ impl App {
                     visuals.widgets.inactive.bg_fill = SLIDER_RAIL.get();
                     visuals.selection.bg_fill = SLIDER_FILL;
                     let tip = match self.thumb_columns {
-                        Some(n) => tr!(
-                            format!("{n} columns (+ and -, Ctrl+Wheel over the grid): the cells fill the width"),
-                            format!("Столбцов: {n} (+ и -, Ctrl+колесо над сеткой); ячейки заполняют ширину")
-                        ),
-                        None => tr!(
-                            "Thumbnail size (+ and -); Ctrl+Wheel over the grid steps between the sizes at which the cells fill the width exactly",
-                            "Размер миниатюр (+ и -); Ctrl+колесо над сеткой ходит по размерам, при которых ячейки заполняют ширину точно"
-                        )
+                        Some(n) => tr!("{n} columns (+ and -, Ctrl+Wheel over the grid): the cells fill the width"),
+                        None => tr!("Thumbnail size (+ and -); Ctrl+Wheel over the grid steps between the sizes at which the cells fill the width exactly")
                         .to_string(),
                     };
                     // Whole columns: the slider chooses how many, and the
                     // cells fill the width whatever it becomes.
-                    let columns_tip = tr!(
-                        "Whole columns: the slider chooses their number and the cells always fill the width; off, it sets the thumbnail size",
-                        "Целые столбцы: ползунок выбирает их число, и ячейки всегда заполняют ширину; без этого он задаёт размер миниатюр"
-                    );
+                    let columns_tip = tr!("Whole columns: the slider chooses their number and the cells always fill the width; off, it sets the thumbnail size");
                     if columns_button(ui, self.thumb_columns.is_some()).on_hover_text(columns_tip).clicked() {
                         self.thumb_columns = match self.thumb_columns {
                             // The cells as they are, grown to fill the width.
@@ -298,32 +286,26 @@ impl App {
                     ui.add(slider).on_hover_text(tip);
                     size_icon(ui, 7.0);
                     ui.add_space(12.0);
-                    ui.checkbox(&mut self.thumb_fill, tr!("Fill cells", "Заполнять ячейки")).on_hover_text(tr!(
-                        "Thumbnails fill their cells, the edges cropped",
-                        "Миниатюры заполняют ячейки, края обрезаются"
-                    ));
+                    ui.checkbox(&mut self.thumb_fill, tr!("Fill cells")).on_hover_text(tr!("Thumbnails fill their cells, the edges cropped"));
                     ui.add_space(12.0);
                     let name = match self.thumb_aspect {
                         Some(a) => gallery::aspect_name(a).to_string(),
                         None => {
                             let shown = gallery::aspect_name(shown);
-                            tr!(format!("Auto ({shown})"), format!("Авто ({shown})"))
+                            tr!("Auto ({shown})")
                         }
                     };
                     egui::ComboBox::from_id_salt("cell_aspect")
                         .selected_text(name)
                         .width(96.0)
                         .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut self.thumb_aspect, None, tr!("Auto", "Авто"));
+                            ui.selectable_value(&mut self.thumb_aspect, None, tr!("Auto"));
                             for (name, aspect) in ASPECTS {
                                 ui.selectable_value(&mut self.thumb_aspect, Some(aspect), name);
                             }
                         })
                         .response
-                        .on_hover_text(tr!(
-                            "Proportions of the cells; Auto: those of most images of the folder",
-                            "Пропорции ячеек; «Авто» — как у большинства изображений папки"
-                        ));
+                        .on_hover_text(tr!("Proportions of the cells; Auto: those of most images of the folder"));
                     // What is listed, set apart from how the cells look.
                     ui.add_space(10.0);
                     bar_separator(ui);
@@ -333,15 +315,9 @@ impl App {
                     // folders chosen next.
                     let choice = Listing::current(from_folders, deep, by_folder);
                     let tip = if from_folders {
-                        tr!(
-                            "The images in one order, or folder by folder under headers",
-                            "Изображения общим списком или по папкам под заголовками"
-                        )
+                        tr!("The images in one order, or folder by folder under headers")
                     } else {
-                        tr!(
-                            "This folder's images, or those of all its sub-folders too: in one order, or folder by folder under headers",
-                            "Изображения этой папки или также всех вложенных: общим списком или по папкам под заголовками"
-                        )
+                        tr!("This folder's images, or those of all its sub-folders too: in one order, or folder by folder under headers")
                     };
                     ui.add_enabled_ui(!quick_access, |ui| {
                         egui::ComboBox::from_id_salt("listing")
@@ -365,14 +341,14 @@ impl App {
                     ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                         if in_favorites {
                             let n = self.favorites.len();
-                            ui.label(RichText::new(tr!("Favorites", "Избранное")).size(CRUMB_FONT).color(TEXT));
+                            ui.label(RichText::new(tr!("Favorites")).size(CRUMB_FONT).color(TEXT));
                             ui.label(RichText::new(n.to_string()).size(CRUMB_FONT).color(TEXT_WEAK));
                             if !crumbs.is_empty() {
                                 ui.label(RichText::new("›").size(CRUMB_FONT).color(TEXT_WEAK));
                             }
                         } else if quick_access {
                             let n = self.pinned.len();
-                            ui.label(RichText::new(tr!("Quick Access", "Быстрый доступ")).size(CRUMB_FONT).color(TEXT));
+                            ui.label(RichText::new(tr!("Quick Access")).size(CRUMB_FONT).color(TEXT));
                             ui.label(RichText::new(n.to_string()).size(CRUMB_FONT).color(TEXT_WEAK));
                         }
                         let (clicked, responses) = breadcrumbs(ui, &crumbs);
@@ -461,11 +437,8 @@ impl App {
     /// Whether the path above the grid follows it (the path's and the
     /// grid's context menus, by folder).
     fn follow_item(&mut self, ui: &mut Ui) {
-        let text = tr!("Path Follows the Scrolling", "Путь следует за прокруткой");
-        let response = ui.add(egui::Button::new(text).selected(self.path_follows_grid)).on_hover_text(tr!(
-            "The path above the grid goes on to the folder at the top of the grid",
-            "Путь над сеткой продолжается до папки, которая вверху сетки"
-        ));
+        let text = tr!("Path Follows the Scrolling");
+        let response = ui.add(egui::Button::new(text).selected(self.path_follows_grid)).on_hover_text(tr!("The path above the grid goes on to the folder at the top of the grid"));
         if response.clicked() {
             self.path_follows_grid = !self.path_follows_grid;
             ui.close();
@@ -491,7 +464,7 @@ impl App {
             .is_some_and(|(r, drawn)| drawn + 1 >= frame && ui.input(|i| i.pointer.latest_pos().is_some_and(|p| r.contains(p))));
         if self.name_filter.is_empty() && !open && !over_chips && !ui.memory(|m| m.has_focus(id)) {
             self.filter_chips_rect = None;
-            let tip = tr!("Filter the images by name and properties ( / )", "Фильтр изображений по имени и свойствам ( / )");
+            let tip = tr!("Filter the images by name and properties ( / )");
             if magnifier(ui).on_hover_text(tip).clicked() {
                 ui.memory_mut(|m| m.request_focus(id));
                 self.filter_open = true;
@@ -511,12 +484,12 @@ impl App {
         info.on_hover_ui(|ui| filter_syntax(ui, &unknown));
         if !self.name_filter.is_empty() {
             let clear = ui.add(egui::Button::new(RichText::new("×").color(TEXT_WEAK)).frame(false));
-            if clear.on_hover_text(tr!("Clear the filter", "Очистить фильтр")).clicked() {
+            if clear.on_hover_text(tr!("Clear the filter")).clicked() {
                 self.name_filter.clear();
             }
         }
         let escape = ui.input(|i| i.key_pressed(egui::Key::Escape));
-        let hint = RichText::new(tr!("Filter", "Фильтр")).color(TEXT_WEAK);
+        let hint = RichText::new(tr!("Filter")).color(TEXT_WEAK);
         let mut edit = egui::TextEdit::singleline(&mut self.name_filter).id(id).hint_text(hint).desired_width(FILTER_WIDTH);
         if !unknown.is_empty() {
             edit = edit.text_color(FILTER_UNKNOWN);
@@ -525,10 +498,9 @@ impl App {
         let response = if response.has_focus() {
             response
         } else {
+            // Not the ⓘ itself: no font of egui has it.
             response.on_hover_text(tr!(
-                // Not the ⓘ itself: no font of egui has it.
-                "Words of the names, masks with * and ?, and properties: type:png, >5mb, taken:2024, portrait, rating:>=3; the whole syntax under the i on the right. Esc clears it",
-                "Слова имён, маски с * и ?, свойства: type:png, >5mb, taken:2024, portrait, rating:>=3; весь синтаксис — под значком i справа. Esc очищает"
+                "Words of the names, masks with * and ?, and properties: type:png, >5mb, taken:2024, portrait, rating:>=3; the whole syntax under the i on the right. Esc clears it"
             ))
         };
         // egui takes the focus away on Esc (before the frame: see
@@ -567,51 +539,51 @@ impl App {
         let terms = |list: &[(&str, &str)]| list.iter().map(|(l, t)| (l.to_string(), t.to_string())).collect::<Vec<_>>();
         let rows: [(&str, Vec<(String, String)>); 7] = [
             (
-                tr!("Type", "Тип"),
+                tr!("Type"),
                 ["JPG", "PNG", "HEIC", "AVIF", "WebP", "GIF", "RAW"].iter().map(|t| (t.to_string(), format!("type:{}", t.to_lowercase()))).collect(),
             ),
             (
-                tr!("Size", "Размер"),
+                tr!("Size"),
                 terms(&[
-                    (tr!("<500 KB", "<500 КБ"), "<500kb"),
-                    (tr!(">1 MB", ">1 МБ"), ">1mb"),
-                    (tr!(">5 MB", ">5 МБ"), ">5mb"),
-                    (tr!(">20 MB", ">20 МБ"), ">20mb"),
+                    (tr!("<500 KB"), "<500kb"),
+                    (tr!(">1 MB"), ">1mb"),
+                    (tr!(">5 MB"), ">5mb"),
+                    (tr!(">20 MB"), ">20mb"),
                 ]),
             ),
             (
-                tr!("Shape", "Форма"),
+                tr!("Shape"),
                 terms(&[
-                    (tr!("Portrait", "Книжная"), "portrait"),
-                    (tr!("Landscape", "Альбомная"), "landscape"),
-                    (tr!("Square", "Квадрат"), "square"),
+                    (tr!("Portrait"), "portrait"),
+                    (tr!("Landscape"), "landscape"),
+                    (tr!("Square"), "square"),
                 ]),
             ),
             (
-                tr!("Pixels", "Пиксели"),
-                terms(&[(tr!("<1 MP", "<1 Мп"), "mp:<1"), (tr!("≥2 MP", "≥2 Мп"), "mp:>=2"), (tr!("≥12 MP", "≥12 Мп"), "mp:>=12"), (tr!("≥24 MP", "≥24 Мп"), "mp:>=24")]),
+                tr!("Pixels"),
+                terms(&[(tr!("<1 MP"), "mp:<1"), (tr!("≥2 MP"), "mp:>=2"), (tr!("≥12 MP"), "mp:>=12"), (tr!("≥24 MP"), "mp:>=24")]),
             ),
             (
-                tr!("Taken", "Снято"),
+                tr!("Taken"),
                 vec![
-                    (tr!("this month", "в этом месяце").into(), format!("taken:{this_month}")),
-                    (tr!("this year", "в этом году").into(), format!("taken:{year}")),
-                    (tr!("last year", "в прошлом году").into(), format!("taken:{last_year}")),
+                    (tr!("this month").into(), format!("taken:{this_month}")),
+                    (tr!("this year").into(), format!("taken:{year}")),
+                    (tr!("last year").into(), format!("taken:{last_year}")),
                 ],
             ),
             (
-                tr!("Modified", "Изменено"),
+                tr!("Modified"),
                 vec![
-                    (tr!("today", "сегодня").into(), format!("date:{today}")),
-                    (tr!("7 days", "за 7 дней").into(), format!("date:>={week}")),
-                    (tr!("30 days", "за 30 дней").into(), format!("date:>={month}")),
+                    (tr!("today").into(), format!("date:{today}")),
+                    (tr!("7 days").into(), format!("date:>={week}")),
+                    (tr!("30 days").into(), format!("date:>={month}")),
                 ],
             ),
             (
-                tr!("Rating", "Рейтинг"),
+                tr!("Rating"),
                 (1..=5u32)
                     .map(|n| (format!("{n}★"), format!("rating:>={n}")))
-                    .chain([(tr!("none", "нет").to_string(), "rating:0".to_string())])
+                    .chain([(tr!("none").to_string(), "rating:0".to_string())])
                     .collect(),
             ),
         ];
@@ -631,7 +603,7 @@ impl App {
                                     let on = query::has(&self.name_filter, term);
                                     let chip = egui::Button::selectable(on, RichText::new(label).size(12.0)).corner_radius(8.0);
                                     let tip = if term.starts_with("rating:>=") {
-                                        tr!(format!("{label} or more: {term}"), format!("{label} и больше: {term}"))
+                                        tr!("{label} or more: {term}")
                                     } else {
                                         term.clone()
                                     };
@@ -681,9 +653,9 @@ impl App {
         let comic_cells: Vec<bool> = self.folders.iter().map(|p| self.is_comic_cell(p)).collect();
         let comics = comic_cells.iter().filter(|&&c| c).count();
         let folders_title = match (comics, self.folders.len() - comics) {
-            (0, _) => tr!("Folders", "Папки"),
-            (_, 0) => tr!("Comic Books", "Комиксы"),
-            _ => tr!("Folders and Comic Books", "Папки и комиксы"),
+            (0, _) => tr!("Folders"),
+            (_, 0) => tr!("Comic Books"),
+            _ => tr!("Folders and Comic Books"),
         };
         let gallery = self.gallery.as_mut()?;
         if n == 0 && self.folders.is_empty() {
@@ -693,38 +665,26 @@ impl App {
                 self.deep.then(|| {
                     ctx.request_repaint_after(std::time::Duration::from_millis(100));
                     let found = scan.found();
-                    tr!(
-                        format!("Looking through the sub-folders… {found} images"),
-                        format!("Просмотр вложенных папок… изображений: {found}")
-                    )
+                    tr!("Looking through the sub-folders… {found} images")
                 })
             } else if self.dir.is_none() {
-                Some(tr!("Choose a folder on the left", "Выберите папку слева").to_string())
+                Some(tr!("Choose a folder on the left").to_string())
             } else if let Some((done, total)) = self.props_progress() {
-                Some(tr!(
-                    format!("Reading the images' properties for the filter… {done} of {total}"),
-                    format!("Чтение свойств изображений для фильтра… {done} из {total}")
-                ))
+                Some(tr!("Reading the images' properties for the filter… {done} of {total}"))
             } else if !self.name_filter.trim().is_empty() && self.listed_count() > 0 {
-                Some(tr!("No images match the filter", "Нет изображений, подходящих под фильтр").into())
+                Some(tr!("No images match the filter").into())
             } else if self.in_archive() {
-                Some(tr!("No images in this archive", "В этом архиве нет изображений").into())
+                Some(tr!("No images in this archive").into())
             } else if in_favorites {
-                Some(tr!(
-                    "No favorites yet: S marks the selected image",
-                    "Избранного пока нет: клавиша S отмечает выбранное изображение"
-                )
+                Some(tr!("No favorites yet: S marks the selected image")
                 .into())
             } else if self.in_quick_access() {
-                Some(tr!(
-                    "No pinned folders yet: Pin to Quick Access is in the context menu of a folder",
-                    "Закреплённых папок пока нет: пункт «Закрепить на панели быстрого доступа» есть в контекстном меню папки"
-                )
+                Some(tr!("No pinned folders yet: Pin to Quick Access is in the context menu of a folder")
                 .into())
             } else if self.deep {
-                Some(tr!("No images in this folder and its sub-folders", "В этой папке и вложенных папках нет изображений").into())
+                Some(tr!("No images in this folder and its sub-folders").into())
             } else {
-                Some(tr!("No images in this folder", "В этой папке нет изображений").into())
+                Some(tr!("No images in this folder").into())
             };
             if let Some(text) = text {
                 ui.painter().text(rect.center(), Align2::CENTER_CENTER, text, FontId::proportional(16.0), TEXT_WEAK);
@@ -881,7 +841,7 @@ impl App {
             if layout.folders_header > 0.0 && viewport.min.y < layout.folders_header {
                 let rect = Rect::from_min_size(origin, vec2(ui.max_rect().width(), layout.folders_header));
                 folder_header(&painter, rect, folders_title, folders.len(), Some(folded));
-                let tip = if folded { tr!("Show the folders", "Показать папки") } else { tr!("Hide the folders", "Скрыть папки") };
+                let tip = if folded { tr!("Show the folders") } else { tr!("Hide the folders") };
                 if ui.interact(rect, ui.id().with("folders_header"), Sense::CLICK).on_hover_text(tip).clicked() {
                     fold_clicked = true;
                 }
@@ -894,9 +854,9 @@ impl App {
                     }
                     let rect = Rect::from_min_size(origin + vec2(0.0, s.y), vec2(ui.max_rect().width(), layout.header));
                     let name = match files[s.first].parent() {
-                        _ if groups => tr!(format!("Group {}", k + 1), format!("Группа {}", k + 1)),
+                        _ if groups => tr!("Group {}", k + 1),
                         // The images after the folders' section.
-                        _ if !sections => tr!("Images", "Изображения").to_string(),
+                        _ if !sections => tr!("Images").to_string(),
                         // From anywhere: the whole path.
                         Some(parent) if in_favorites => parent.display().to_string(),
                         _ => folder_name(dir, &files[s.first]),
@@ -908,7 +868,7 @@ impl App {
                     if let Some(parent) = parent.filter(|p| !archive && dir.is_none_or(|d| !crate::folder::same_path(p, d))) {
                         let response = ui
                             .interact(rect, ui.id().with(("header", k)), Sense::CLICK)
-                            .on_hover_text(tr!("Double click: open the folder", "Двойной щелчок: открыть папку"));
+                            .on_hover_text(tr!("Double click: open the folder"));
                         if crate::input::double_clicked(&response) {
                             folder = Some(parent.to_path_buf());
                         }
@@ -1124,12 +1084,12 @@ impl App {
                     }
                     let date = |prefix: &str, filetime: u64| crate::win::local_date(filetime).map(|d| format!("{prefix} {d}"));
                     if shows(Badge::DateModified, Criterion::Modified)
-                        && let Some(d) = date(tr!("mod.", "изм."), modified)
+                        && let Some(d) = date(tr!("mod."), modified)
                     {
                         lines.push(vec![(d, tone(Criterion::Modified))]);
                     }
                     if shows(Badge::DateCreated, Criterion::Created)
-                        && let Some(d) = date(tr!("cr.", "созд."), created)
+                        && let Some(d) = date(tr!("cr."), created)
                     {
                         lines.push(vec![(d, tone(Criterion::Created))]);
                     }
@@ -1252,7 +1212,7 @@ impl App {
         let sections = mixed && self.by_folder && !self.dups_shown();
         crate::ui::context_menu(&background, |ui| {
             self.show_menu_bar_item(ui);
-            ui.menu_button(tr!("Sort", "Сортировка"), |ui| self.sort_menu(ui));
+            ui.menu_button(tr!("Sort"), |ui| self.sort_menu(ui));
             self.duplicates_items(ui);
             self.badges_menu(ui);
             if sections {
@@ -1291,13 +1251,13 @@ impl App {
     /// Right click on a sub-folder's cell, which then has the cursor.
     fn folder_menu(&mut self, ui: &mut Ui) {
         self.show_menu_bar_item(ui);
-        self.item(ui, tr!("Open", "Открыть").into(), Cmd::OpenFolder, true);
-        self.item(ui, tr!("Show in Explorer", "Показать в Проводнике").into(), Cmd::ShowInExplorer, true);
+        self.item(ui, tr!("Open").into(), Cmd::OpenFolder, true);
+        self.item(ui, tr!("Show in Explorer").into(), Cmd::ShowInExplorer, true);
         ui.separator();
         self.rename_item(ui, true);
         self.delete_item(ui, true);
         ui.separator();
-        ui.menu_button(tr!("Sort", "Сортировка"), |ui| self.sort_menu(ui));
+        ui.menu_button(tr!("Sort"), |ui| self.sort_menu(ui));
         self.new_folder_item(ui);
         // A comic book archive's cell is not pinned.
         if let Some(dir) = self.focused_folder().filter(|d| !self.is_comic_cell(d)) {
@@ -1316,7 +1276,7 @@ impl App {
     /// or an archive).
     fn new_folder_item(&mut self, ui: &mut Ui) {
         let enabled = self.dir.as_deref().is_some_and(|d| !crate::favorites::is_virtual(d)) && !self.archive;
-        self.item(ui, tr!("New Folder…", "Новая папка…").into(), Cmd::NewFolder, enabled);
+        self.item(ui, tr!("New Folder…").into(), Cmd::NewFolder, enabled);
     }
 
     /// The frame dragged over the grid (from anywhere on it): the images it
@@ -1383,7 +1343,7 @@ impl App {
     /// Right click on a cell, which is then the current image.
     fn cell_menu(&mut self, ui: &mut Ui) {
         self.show_menu_bar_item(ui);
-        self.item(ui, tr!("Open", "Открыть").into(), Cmd::Gallery, true);
+        self.item(ui, tr!("Open").into(), Cmd::Gallery, true);
         ui.separator();
         self.favorite_item(ui, true);
         self.rating_menu(ui, true);
@@ -1396,7 +1356,7 @@ impl App {
         ui.separator();
         self.file_items(ui, true);
         ui.separator();
-        ui.menu_button(tr!("Sort", "Сортировка"), |ui| self.sort_menu(ui));
+        ui.menu_button(tr!("Sort"), |ui| self.sort_menu(ui));
         ui.separator();
         self.delete_item(ui, true);
     }
@@ -1631,8 +1591,8 @@ fn label(painter: &Painter, name: &str, cell: Rect, top: f32) {
 fn duplicate_badge(painter: &Painter, corner: Pos2, kind: crate::duplicates::Kind) {
     use crate::duplicates::Kind;
     let (text, n, fill) = match kind {
-        Kind::Original(n) => (tr!("Original", "Оригинал"), n, accent()),
-        Kind::Copy(n) => (tr!("Copy", "Копия"), n, COPY_BADGE),
+        Kind::Original(n) => (tr!(ctx = "duplicate", "Original"), n, accent()),
+        Kind::Copy(n) => (tr!(ctx = "duplicate", "Copy"), n, COPY_BADGE),
         Kind::Alike => return,
     };
     let text = if n > 0 { format!("{text} {n}") } else { text.to_owned() };
@@ -1680,34 +1640,31 @@ fn filter_syntax(ui: &mut Ui, unknown: &[String]) {
     if !unknown.is_empty() {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
-            ui.label(RichText::new(tr!("Not understood, left out:", "Не понято, пропущено:")).color(FILTER_UNKNOWN));
+            ui.label(RichText::new(tr!("Not understood, left out:")).color(FILTER_UNKNOWN));
             for word in unknown {
                 code(ui, word, FILTER_UNKNOWN);
             }
         });
         ui.separator();
     }
-    ui.label(RichText::new(tr!("Filter syntax", "Синтаксис фильтра")).strong().color(TEXT));
+    ui.label(RichText::new(tr!("Filter syntax")).strong().color(TEXT));
     ui.label(
-        RichText::new(tr!(
-            "Every term must hold; - before one turns it round.",
-            "Должны выполняться все условия; - перед условием обращает его."
-        ))
+        RichText::new(tr!("Every term must hold; - before one turns it round."))
         .size(12.0)
         .color(TEXT_WEAK),
     );
     ui.add_space(2.0);
     let rows: [(&str, &[&str], Option<&str>); 10] = [
-        (tr!("Name", "Имя"), &["beach", "*.png", "IMG_20??*"], None),
-        (tr!("Type", "Тип"), &["type:jpg,png", "type:raw"], None),
-        (tr!("Size", "Размер"), &[">5mb", "<200kb", "size:1mb..5mb"], None),
-        (tr!("Modified", "Изменено"), &["date:2024-05", "date:>=17.05.2024"], None),
-        (tr!("Taken", "Снято"), &["taken:2023"], Some(tr!("else modified", "иначе дата изменения"))),
-        (tr!("Created", "Создано"), &["created:2024.."], None),
-        (tr!("Shape", "Форма"), &["portrait", "landscape", "square"], None),
-        (tr!("Pixels", "Пиксели"), &["width:>=1920", "height:<1000", "mp:>12"], None),
-        (tr!("Rating", "Рейтинг"), &["rating:>=3", "rating:0"], Some(tr!("0: none", "0 — без рейтинга"))),
-        (tr!("Not", "Кроме"), &["-copy", "-type:gif"], None),
+        (tr!("Name"), &["beach", "*.png", "IMG_20??*"], None),
+        (tr!("Type"), &["type:jpg,png", "type:raw"], None),
+        (tr!("Size"), &[">5mb", "<200kb", "size:1mb..5mb"], None),
+        (tr!("Modified"), &["date:2024-05", "date:>=17.05.2024"], None),
+        (tr!("Taken"), &["taken:2023"], Some(tr!("else modified"))),
+        (tr!("Created"), &["created:2024.."], None),
+        (tr!("Shape"), &["portrait", "landscape", "square"], None),
+        (tr!("Pixels"), &["width:>=1920", "height:<1000", "mp:>12"], None),
+        (tr!("Rating"), &["rating:>=3", "rating:0"], Some(tr!("0: none"))),
+        (tr!("Not"), &["-copy", "-type:gif"], None),
     ];
     egui::Grid::new("gallery_filter_syntax").num_columns(2).spacing(vec2(12.0, 5.0)).show(ui, |ui| {
         for (kind, examples, note) in rows {
@@ -1730,12 +1687,9 @@ fn filter_syntax(ui: &mut Ui, unknown: &[String]) {
     };
     note(
         ui,
-        tr!(
-            "Dates: 2024, 2024-05, 2024-05-17 or 17.05.2024; a year or a month means all its days.",
-            "Даты: 2024, 2024-05, 2024-05-17 или 17.05.2024; год или месяц — все его дни."
-        ),
+        tr!("Dates: 2024, 2024-05, 2024-05-17 or 17.05.2024; a year or a month means all its days."),
     );
-    note(ui, tr!("Comparisons: > >= < <=, a range a..b, an end may be left out.", "Сравнения: > >= < <=, диапазон a..b, любой конец можно опустить."));
+    note(ui, tr!("Comparisons: > >= < <=, a range a..b, an end may be left out."));
     if crate::i18n::lang() == crate::i18n::Lang::Ru {
         note(ui, "Ключи можно писать и по-русски: тип: размер: дата: снят: создан: ширина: высота: мп: рейтинг:");
     }

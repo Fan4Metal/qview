@@ -110,10 +110,7 @@ pub fn show(files: &[PathBuf]) -> Result<(), String> {
         CoCreateInstance(&CLSID_PRINT_PHOTOS_DROP_TARGET, null_mut(), CLSCTX_INPROC_SERVER, &IID_IDROP_TARGET, &mut target)
     };
     if hr < 0 || target.is_null() {
-        return Err(tr!(
-            format!("Windows has no Print Pictures dialog (error {hr:#x})"),
-            format!("В Windows нет окна «Печать изображений» (ошибка {hr:#x})")
-        ));
+        return Err(tr!("Windows has no Print Pictures dialog (error {hr:#x})"));
     }
     let target = Com(target);
     let at = POINTL { x: 0, y: 0 };
@@ -125,11 +122,11 @@ pub fn show(files: &[PathBuf]) -> Result<(), String> {
         if hr >= 0 {
             unsafe { target.method::<Leave>(DRAG_LEAVE)(target.0) };
         }
-        return Err(tr!(format!("the dialog refused the files (error {hr:#x})"), format!("окно не приняло файлы (ошибка {hr:#x})")));
+        return Err(tr!("the dialog refused the files (error {hr:#x})"));
     }
     let hr = unsafe { target.method::<DropMethod>(DROP)(target.0, data.0, 0, at, &mut effect) };
     if hr < 0 {
-        return Err(tr!(format!("error {hr:#x}"), format!("ошибка {hr:#x}")));
+        return Err(tr!("error {hr:#x}"));
     }
     Ok(())
 }

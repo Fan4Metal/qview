@@ -142,12 +142,12 @@ impl Badge {
 
     pub fn label(self) -> &'static str {
         match self {
-            Badge::Type => tr!("File Type", "Тип файла"),
-            Badge::Dimensions => tr!("Dimensions", "Разрешение"),
-            Badge::FileSize => tr!("File Size", "Размер файла"),
-            Badge::DateModified => tr!("Date Modified", "Дата изменения"),
-            Badge::DateCreated => tr!("Date Created", "Дата создания"),
-            Badge::Rating => tr!("Rating", "Рейтинг"),
+            Badge::Type => tr!("File Type"),
+            Badge::Dimensions => tr!(ctx = "badge", "Dimensions"),
+            Badge::FileSize => tr!("File Size"),
+            Badge::DateModified => tr!("Date Modified"),
+            Badge::DateCreated => tr!("Date Created"),
+            Badge::Rating => tr!("Rating"),
         }
     }
 }

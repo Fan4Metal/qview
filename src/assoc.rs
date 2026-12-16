@@ -173,13 +173,12 @@ pub fn open_default_apps() -> bool {
 fn register_in(r: &Roots, exe: &Path) -> Result<(), String> {
     let command = open_command(exe);
     let exe_text = exe.display();
-    let ru = crate::i18n::lang() == crate::i18n::Lang::Ru;
     let capabilities = format!(r"{}\Capabilities", r.software);
     let exe_lower = exe_text.to_string().to_lowercase();
     for (i, t) in FILE_TYPES.iter().enumerate() {
         let id = prog_id(t.id);
         let key = format!(r"{}\{id}", r.classes);
-        let (name, icon) = (if ru { t.name_ru } else { t.name_en }, format!("\"{exe_text}\",-{}", icon_id(i)));
+        let (name, icon) = (crate::i18n::translate(t.name), format!("\"{exe_text}\",-{}", icon_id(i)));
         reg::set(&key, None, name)?;
         reg::set(&format!(r"{key}\DefaultIcon"), None, &icon)?;
         reg::set(&format!(r"{key}\shell\open\command"), None, &command)?;
@@ -209,7 +208,7 @@ fn register_in(r: &Roots, exe: &Path) -> Result<(), String> {
     reg::set(
         &capabilities,
         Some("ApplicationDescription"),
-        if ru { "Быстрый и простой просмотрщик изображений" } else { "Fast and simple image viewer" },
+        tr!("Fast and simple image viewer"),
     )?;
     reg::set(&capabilities, Some("ApplicationIcon"), &format!("\"{exe_text}\",0"))?;
     reg::set(&r.registered_apps, Some(APP_NAME), &capabilities)?;
@@ -228,7 +227,7 @@ fn unregister_in(r: &Roots) -> Result<(), String> {
                 let ours = |icon: String| icon.to_lowercase().contains("qview.exe") && icon.ends_with(&format!(",-{}", icon_id(i)));
                 if reg::get(&format!(r"{other}\DefaultIcon"), None).is_some_and(ours) {
                     reg::delete_tree(&format!(r"{other}\DefaultIcon"))?;
-                    if reg::get(&other, None).is_some_and(|n| n == t.name_en || n == t.name_ru) {
+                    if reg::get(&other, None).is_some_and(|n| crate::i18n::every_translation(t.name).any(|t| t == n)) {
                         reg::delete_value(&other, "")?;
                     }
                 }

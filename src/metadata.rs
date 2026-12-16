@@ -62,46 +62,25 @@ impl Kind {
 
     pub fn name(self) -> &'static str {
         match self {
-            Kind::Location => tr!("Location", "Место съёмки"),
-            Kind::Date => tr!("Date and time", "Дата и время"),
-            Kind::Camera => tr!("Camera and settings", "Камера и съёмка"),
-            Kind::Author => tr!("Author and description", "Автор и описание"),
-            Kind::Software => tr!("Software and history", "Программа и история правки"),
-            Kind::Embedded => tr!("Embedded images", "Встроенные изображения"),
-            Kind::Profile => tr!("Colour profile", "Цветовой профиль"),
+            Kind::Location => tr!("Location"),
+            Kind::Date => tr!("Date and time"),
+            Kind::Camera => tr!("Camera and settings"),
+            Kind::Author => tr!("Author and description"),
+            Kind::Software => tr!("Software and history"),
+            Kind::Embedded => tr!("Embedded images"),
+            Kind::Profile => tr!("Colour profile"),
         }
     }
 
     pub fn hint(self) -> &'static str {
         match self {
-            Kind::Location => tr!(
-                "GPS coordinates, altitude and direction; city and country",
-                "Координаты GPS, высота и направление; город и страна"
-            ),
-            Kind::Date => tr!(
-                "When the picture was taken, digitised and changed",
-                "Когда снимок сделан, оцифрован и изменён"
-            ),
-            Kind::Camera => tr!(
-                "Make, model, lens, serial numbers, exposure, the maker's notes, and anything not recognised",
-                "Производитель, модель, объектив, серийные номера, параметры съёмки, заметки производителя и всё неопознанное"
-            ),
-            Kind::Author => tr!(
-                "Author, copyright, title, description, comment, keywords, people, rating",
-                "Автор, авторские права, название, описание, комментарий, ключевые слова, люди на снимке, рейтинг"
-            ),
-            Kind::Software => tr!(
-                "The program, the editing history, the document's identifiers",
-                "Программа, история правки, идентификаторы документа"
-            ),
-            Kind::Embedded => tr!(
-                "The thumbnail (it may show the picture before cropping), an HDR gain map, a depth map, a motion photo's video",
-                "Миниатюра (может показывать кадр до обрезки), HDR-карта, карта глубины, видео живого фото"
-            ),
-            Kind::Profile => tr!(
-                "The meaning of the colours: without it wide-gamut colours (Display P3, Adobe RGB) are shown wrong",
-                "Смысл цветов: без него цвета широкого охвата (Display P3, Adobe RGB) показываются неверно"
-            ),
+            Kind::Location => tr!("GPS coordinates, altitude and direction; city and country"),
+            Kind::Date => tr!("When the picture was taken, digitised and changed"),
+            Kind::Camera => tr!("Make, model, lens, serial numbers, exposure, the maker's notes, and anything not recognised"),
+            Kind::Author => tr!("Author, copyright, title, description, comment, keywords, people, rating"),
+            Kind::Software => tr!("The program, the editing history, the document's identifiers"),
+            Kind::Embedded => tr!("The thumbnail (it may show the picture before cropping), an HDR gain map, a depth map, a motion photo's video"),
+            Kind::Profile => tr!("The meaning of the colours: without it wide-gamut colours (Display P3, Adobe RGB) are shown wrong"),
         }
     }
 }
@@ -807,11 +786,11 @@ fn embedded_detail(jpeg: &[u8]) -> Option<String> {
     let images = end.map(|end| mpf.and_then(|s| mpf_images(jpeg, s.2 + MPF.len(), end)).map_or(0, |i| i.len()));
     let mut parts = Vec::new();
     if thumbnail {
-        parts.push(tr!("thumbnail".to_string(), "миниатюра".to_string()));
+        parts.push(tr!("thumbnail").to_string());
     }
     match images {
-        Some(0) => parts.push(tr!("data after the image".to_string(), "данные после изображения".to_string())),
-        Some(n) => parts.push(tr!(format!("appended images: {n}"), format!("вложенных изображений: {n}"))),
+        Some(0) => parts.push(tr!("data after the image").to_string()),
+        Some(n) => parts.push(tr!("appended images: {n}")),
         None => {}
     }
     (!parts.is_empty()).then(|| parts.join(", "))

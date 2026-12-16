@@ -1,0 +1,4226 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: qview\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/annotate.rs
+msgctxt "line"
+msgid "Width"
+msgstr ""
+
+#: src/annotate.rs src/keymap.rs
+msgid "Text"
+msgstr ""
+
+#: src/annotate.rs
+msgid "Blocks"
+msgstr ""
+
+#: src/annotate.rs src/ui/annotate.rs
+msgid "Outline"
+msgstr ""
+
+#: src/annotate.rs
+msgid "Plate"
+msgstr ""
+
+#: src/annotate.rs
+msgid "Plain"
+msgstr ""
+
+#: src/annotate.rs
+msgid "Blunt"
+msgstr ""
+
+#: src/annotate.rs
+msgid "Normal"
+msgstr ""
+
+#: src/annotate.rs
+msgid "Sharp"
+msgstr ""
+
+#: src/annotate.rs src/keymap.rs
+msgid "Frame"
+msgstr ""
+
+#: src/annotate.rs src/keymap.rs
+msgid "Ellipse"
+msgstr ""
+
+#: src/annotate.rs src/keymap.rs
+msgid "Line"
+msgstr ""
+
+#: src/annotate.rs src/keymap.rs
+msgid "Arrow"
+msgstr ""
+
+#: src/annotate.rs src/keymap.rs
+msgid "Pen"
+msgstr ""
+
+#: src/annotate.rs src/keymap.rs
+msgid "Pixelate"
+msgstr ""
+
+#: src/app.rs
+msgid "Dark (default)"
+msgstr ""
+
+#: src/app.rs
+msgid "Black"
+msgstr ""
+
+#: src/app.rs
+msgid "Grey"
+msgstr ""
+
+#: src/app.rs
+msgid "White"
+msgstr ""
+
+#: src/app.rs
+msgid "Pinned to Quick Access: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Unpinned from Quick Access: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Alt+{k} moves the image to {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "No key for {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "The folder is still being read"
+msgstr ""
+
+#: src/app.rs
+msgid "Nothing to compare"
+msgstr ""
+
+#: src/app.rs
+msgid "No duplicates found"
+msgstr ""
+
+#: src/app.rs src/ui/dialogs.rs
+msgid "Type a name or add a number"
+msgstr ""
+
+#: src/app.rs
+msgid "Renamed: {n}"
+msgstr ""
+
+#: src/app.rs src/i18n.rs
+msgid "Files renamed: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Saving…"
+msgstr ""
+
+#: src/app.rs
+msgid "Still moving or copying…"
+msgstr ""
+
+#: src/app.rs
+msgid "Copy undone"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot undo the copy of {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Rename undone"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot rename back: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Save undone: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Saves undone"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot undo the save of {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Undo Save"
+msgstr ""
+
+#: src/app.rs
+msgid "Undo Move"
+msgstr ""
+
+#: src/app.rs
+msgid "Undo Copy"
+msgstr ""
+
+#: src/app.rs
+msgid "Undo Rating"
+msgstr ""
+
+#: src/app.rs
+msgid "Undo Date Change"
+msgstr ""
+
+#: src/app.rs
+msgid "Undo Rename"
+msgstr ""
+
+#: src/app.rs
+msgid "A file or folder with this name already exists"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot rename: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot list the folder: {e}"
+msgstr ""
+
+#: src/app.rs src/ui/gallery.rs
+msgid "No images in this archive"
+msgstr ""
+
+#: src/app.rs
+msgid "File not found: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Slideshow stopped"
+msgstr ""
+
+#: src/app.rs
+msgid "Slideshow: {s} s per image; Space pauses, Esc stops"
+msgstr ""
+
+#: src/app.rs
+msgid "Slideshow finished"
+msgstr ""
+
+#: src/app.rs
+msgid "Page {n} cannot be shown: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Not found, removed from the favorites: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Folder not found, unpinned: {name}; showing {shown}"
+msgstr ""
+
+#: src/app.rs
+msgid "Folder not found: {name}; showing {shown}"
+msgstr ""
+
+#: src/app.rs
+msgid "Not found, unpinned from Quick Access: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot delete: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "\"{name}\" moved to the Recycle Bin"
+msgstr ""
+
+#: src/app.rs
+msgid "{n} files moved to the Recycle Bin"
+msgstr ""
+
+#: src/app.rs
+msgid "Folder moved to the Recycle Bin: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Folders moved to the Recycle Bin: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Images in an archive cannot be changed; Save As makes a copy"
+msgstr ""
+
+#: src/app.rs
+msgid "Thumbnail cache cleared"
+msgstr ""
+
+#: src/app.rs
+msgid "Slideshow paused"
+msgstr ""
+
+#: src/app.rs
+msgid "Slideshow resumed"
+msgstr ""
+
+#: src/app.rs
+msgid "Choose an editor"
+msgstr ""
+
+#: src/app.rs
+msgid "Programs"
+msgstr ""
+
+#: src/app.rs
+msgid "Copied to the clipboard"
+msgstr ""
+
+#: src/app.rs
+msgid "Files copied to the clipboard: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot copy: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Reduced in linear light"
+msgstr ""
+
+#: src/app.rs
+msgid "Reduced from the stored values"
+msgstr ""
+
+#: src/app.rs
+msgid "The next images keep the zoom and position"
+msgstr ""
+
+#: src/app.rs
+msgid "The next images open in the zoom mode"
+msgstr ""
+
+#: src/app.rs
+msgid "No favorites"
+msgstr ""
+
+#: src/app.rs
+msgid "Added to the favorites"
+msgstr ""
+
+#: src/app.rs
+msgid "Removed from the favorites"
+msgstr ""
+
+#: src/app.rs
+msgid "Still writing…"
+msgstr ""
+
+#: src/app.rs
+msgid "{ext} files cannot keep a rating"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot rate {name}: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Rated: {n}. {why}"
+msgstr ""
+
+#: src/app.rs
+msgid "Rating undone"
+msgstr ""
+
+#: src/app.rs
+msgid "Rating removed: {}"
+msgstr ""
+
+#: src/app.rs
+msgid "Rating {s}: {}"
+msgstr ""
+
+#: src/app.rs
+msgid "Ratings removed: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Rated {s}: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Removed from the favorites: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Added to the favorites: {added}"
+msgstr ""
+
+#: src/app.rs
+msgid "Copy the favorites to"
+msgstr ""
+
+#: src/app.rs
+msgid "No folder has Alt+{n}: give a pinned folder the key in its context menu"
+msgstr ""
+
+#: src/app.rs
+msgid "Folder not found: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Already in {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot move: {e}"
+msgstr ""
+
+#: src/app.rs src/keymap.rs
+msgid "New folder"
+msgstr ""
+
+#: src/app.rs
+msgid "Folder made: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Copy to folder"
+msgstr ""
+
+#: src/app.rs
+msgid "Move to folder"
+msgstr ""
+
+#: src/app.rs
+msgid "Moved to {to}: {}"
+msgstr ""
+
+#: src/app.rs
+msgid "Moved to {to}: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Move undone"
+msgstr ""
+
+#: src/app.rs
+msgid "Moving cancelled"
+msgstr ""
+
+#: src/app.rs
+msgid "Not moved: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Still copying…"
+msgstr ""
+
+#: src/app.rs
+msgid "Copying…"
+msgstr ""
+
+#: src/app.rs
+msgid "One image at a time can be copied as a picture; Ctrl+C copies the files"
+msgstr ""
+
+#: src/app.rs
+msgid "Copying the image…"
+msgstr ""
+
+#: src/app.rs
+msgid "Still busy with the last one…"
+msgstr ""
+
+#: src/app.rs
+msgid "Setting the desktop background…"
+msgstr ""
+
+#: src/app.rs
+msgid "Preparing to print…"
+msgstr ""
+
+#: src/app.rs
+msgid "Set as the desktop background"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot set the desktop background: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot print: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Copying… {i} of {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Not copied: something else was put on the clipboard meanwhile"
+msgstr ""
+
+#: src/app.rs
+msgid "Image copied to the clipboard"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot copy the image: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Favorites copied to {to}: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Copying cancelled"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot copy the favorites: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Copied to {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Copied to {name}: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Unpinned from Quick Access: {n}"
+msgstr ""
+
+#: src/app.rs
+msgid "Open image"
+msgstr ""
+
+#: src/app.rs
+msgid "Images and comic books"
+msgstr ""
+
+#: src/app.rs
+msgid "All files"
+msgstr ""
+
+#: src/app.rs src/edit.rs
+msgid "Animated images cannot be edited"
+msgstr ""
+
+#: src/app.rs
+msgid "Marks: {n}. Close again to discard them"
+msgstr ""
+
+#: src/app.rs
+msgid "Marks: {n}. Press Esc or Cancel again to discard them"
+msgstr ""
+
+#: src/app.rs
+msgid "The image has changed; choose the options again"
+msgstr ""
+
+#: src/app.rs
+msgid "Nothing to save: the image is neither turned, mirrored nor cropped"
+msgstr ""
+
+#: src/app.rs
+msgid "Removing metadata: 0 of {n}…"
+msgstr ""
+
+#: src/app.rs
+msgid "Dates changed: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Dates changed: {n} files"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot change the dates of {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Dates changed in {n} of {total}; {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Date change undone"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot undo the date change of {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot save into {}: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Converting 0 of {n}…"
+msgstr ""
+
+#: src/app.rs
+msgid "Save As"
+msgstr ""
+
+#: src/app.rs
+msgid "Metadata removed: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Saved without metadata: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Saved: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Converted: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Saved without recompression: {name}"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot save {name}: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Converted: {n} files"
+msgstr ""
+
+#: src/app.rs
+msgid "Metadata removed: {n} files"
+msgstr ""
+
+#: src/app.rs
+msgid "Saved: {n} files"
+msgstr ""
+
+#: src/app.rs
+msgid "Converted {n} of {total}; {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Metadata removed from {n} of {total}; {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Saved {n} of {total}; {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot open the editor: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Making the PDF: {done} of {total} pages…"
+msgstr ""
+
+#: src/app.rs
+msgid "Save as PDF"
+msgstr ""
+
+#: src/app.rs
+msgid "Making the PDF: 0 of {total} pages…"
+msgstr ""
+
+#: src/app.rs
+msgid "Saved as PDF: {name}, 1 page, {size}"
+msgstr ""
+
+#: src/app.rs
+msgid "Saved as PDF: {name}, {total} pages, {size}"
+msgstr ""
+
+#: src/app.rs
+msgid "Making the PDF stopped"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot save the PDF: {e}"
+msgstr ""
+
+#: src/app.rs
+msgid "Cannot open the image\n\n{e}"
+msgstr ""
+
+#: src/app.rs src/ui/gallery.rs
+msgid "No images in this folder"
+msgstr ""
+
+#: src/app.rs src/ui/dialogs.rs
+msgid "Version {}"
+msgstr ""
+
+#: src/app.rs
+msgid "Open an image with {open} or drop a file here; {gallery} opens the gallery"
+msgstr ""
+
+#: src/app.rs
+msgid "Open an image or drop a file here"
+msgstr ""
+
+#: src/app.rs src/tree.rs src/ui/gallery.rs src/ui/menu.rs
+msgid "Favorites"
+msgstr ""
+
+#: src/app.rs
+msgid "Converting {done} of {total}…"
+msgstr ""
+
+#: src/app.rs
+msgid "Removing metadata: {done} of {total}…"
+msgstr ""
+
+#: src/app.rs
+msgid "Saving {done} of {total}…"
+msgstr ""
+
+#: src/app.rs
+msgid "Changing dates: {done} of {total}…"
+msgstr ""
+
+#: src/app.rs
+msgid "The update could not be installed.\n\n{e}"
+msgstr ""
+
+#: src/assoc.rs
+msgid "Fast and simple image viewer"
+msgstr ""
+
+#: src/clipboard.rs
+msgid "the image is too large for the clipboard"
+msgstr ""
+
+#: src/clipboard.rs
+msgid "The clipboard holds no image"
+msgstr ""
+
+#: src/clipboard.rs
+msgid "The clipboard's image cannot be read"
+msgstr ""
+
+#: src/crop.rs
+msgid "Free"
+msgstr ""
+
+#: src/crop.rs
+msgid "Original"
+msgstr ""
+
+#: src/dates.rs
+msgid "the date cannot be changed in this type of file; JPEG, TIFF, PNG, WebP, HEIC and AVIF can"
+msgstr ""
+
+#: src/dates.rs
+msgid "the date would leave the years 1 to 9999"
+msgstr ""
+
+#: src/dates.rs
+msgid "no date taken in the file"
+msgstr ""
+
+#: src/dates.rs
+msgid "only a JPEG can be given a date taken"
+msgstr ""
+
+#: src/dates.rs
+msgid "the dates could not be written"
+msgstr ""
+
+#: src/dates.rs
+msgid "its metadata cannot be read"
+msgstr ""
+
+#: src/edit.rs
+msgid "WebP (lossless)"
+msgstr ""
+
+#: src/edit.rs
+msgid "This format cannot be saved; JPEG, PNG, WebP, TIFF and BMP can"
+msgstr ""
+
+#: src/edit.rs
+msgid "A file of several pages is not saved over; save it as a new file"
+msgstr ""
+
+#: src/edit.rs
+msgid "the metadata could not be removed: {}"
+msgstr ""
+
+#: src/edit.rs src/pdf.rs
+msgid "no file name"
+msgstr ""
+
+#: src/edit.rs
+msgid "the file is no longer there"
+msgstr ""
+
+#: src/edit.rs
+msgid "{e}; the new contents are in {}"
+msgstr ""
+
+#: src/edit.rs
+msgid "The file has changed on disk; open it again"
+msgstr ""
+
+#: src/edit.rs
+msgid "the crop is outside the image"
+msgstr ""
+
+#: src/editors.rs
+msgid "{name} did not open the file (error {hr:#x})"
+msgstr ""
+
+#: src/editors.rs
+msgid "{name} does not open files of this type"
+msgstr ""
+
+#: src/editors.rs
+msgid "The file is not there"
+msgstr ""
+
+#: src/editors.rs src/print.rs
+msgid "error {hr:#x}"
+msgstr ""
+
+#: src/editors.rs
+msgid "Windows has no editor for this type: choose one in Edit With"
+msgstr ""
+
+#: src/favorites.rs
+msgid "Cannot save the pinned folders: {e}"
+msgstr ""
+
+#: src/favorites.rs
+msgid "Cannot save the favorites: {e}"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "JPEG Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "PNG Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "GIF Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "Bitmap Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "TIFF Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "WebP Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "Icon"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "Targa Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "QOI Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "Netpbm Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "HEIF Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "AVIF Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "Camera RAW Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "JPEG XR Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "Comic Book Archive"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "Comic Book Archive (RAR)"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "SVG Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "JPEG XL Image"
+msgstr ""
+
+#: src/filetypes.rs
+msgid "Photoshop Document"
+msgstr ""
+
+#: src/folder.rs
+msgid "Enter a name"
+msgstr ""
+
+#: src/folder.rs
+msgid "A file name cannot contain any of \\ / : * ? \" < > |"
+msgstr ""
+
+#: src/folder.rs
+msgid "A file name cannot end with a dot or a space"
+msgstr ""
+
+#: src/folder.rs
+msgid "This name is reserved by Windows"
+msgstr ""
+
+#: src/format.rs
+msgid "{sign}{v} m"
+msgstr ""
+
+#: src/gallery.rs
+msgid "File Type"
+msgstr ""
+
+#: src/gallery.rs
+msgctxt "badge"
+msgid "Dimensions"
+msgstr ""
+
+#: src/gallery.rs
+msgid "File Size"
+msgstr ""
+
+#: src/gallery.rs
+msgid "Date Modified"
+msgstr ""
+
+#: src/gallery.rs
+msgid "Date Created"
+msgstr ""
+
+#: src/gallery.rs src/ui/gallery.rs src/ui/info.rs src/ui/menu.rs
+msgid "Rating"
+msgstr ""
+
+#: src/i18n.rs
+msgid "As in Windows ({own})"
+msgstr ""
+
+#: src/i18n.rs src/ui/annotate.rs src/ui/dialogs.rs src/ui/toolbar.rs
+msgid "Delete"
+msgstr ""
+
+#: src/i18n.rs src/ui/gallery.rs
+msgid "Group {}"
+msgstr ""
+
+#: src/i18n.rs src/ui/gallery.rs
+msgctxt "duplicate"
+msgid "Copy"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Mouse back"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Mouse forward"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Space"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Browsing"
+msgstr ""
+
+#: src/keymap.rs src/ui/menu.rs
+msgid "Zoom"
+msgstr ""
+
+#: src/keymap.rs src/ui/info.rs src/ui/settings.rs
+msgid "Image"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Files"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Window"
+msgstr ""
+
+#: src/keymap.rs
+msgid "In the gallery"
+msgstr ""
+
+#: src/keymap.rs
+msgid "While cropping"
+msgstr ""
+
+#: src/keymap.rs
+msgid "While marking"
+msgstr ""
+
+#: src/keymap.rs
+msgid "In a slideshow"
+msgstr ""
+
+#: src/keymap.rs
+msgid "These come first there; the other keys work as everywhere, as far as they can."
+msgstr ""
+
+#: src/keymap.rs
+msgid "Next image"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Previous image"
+msgstr ""
+
+#: src/keymap.rs
+msgid "First image"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Last image"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Scroll right, or the next image"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Scroll left, or the previous image"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Scroll up; in the gallery a row up"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Scroll down; in the gallery a row down"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Gallery, or the image chosen in it"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Zoom in; in the gallery larger thumbnails"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Zoom out; in the gallery smaller thumbnails"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Actual size (100%)"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Fit image to window"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Fill the window, enlarging too"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Fill the entire window, cropping"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Keep zoom and position for the next images"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Navigator over a zoomed image"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Rotate left"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Rotate right"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Flip horizontally"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Flip vertically"
+msgstr ""
+
+#: src/keymap.rs src/ui/menu.rs src/ui/toolbar.rs
+msgid "Crop"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Mark up"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Save the turned, cropped or marked image"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Save as another file or format"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Save with options: size, format, quality"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Pause an animation"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Next frame of an animation, next page of a file"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Previous frame of an animation, previous page of a file"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Copy the image as shown"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Open in the editor"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Add to or remove from the favorites"
+msgstr ""
+
+#: src/keymap.rs src/ui/info.rs
+msgid "Remove the rating"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Rating: 1 star"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Rating: 2 stars"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Rating: 3 stars"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Rating: 4 stars"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Rating: 5 stars"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Move to the Recycle Bin"
+msgstr ""
+
+#: src/keymap.rs src/ui/dialogs.rs
+msgid "Rename"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Undo the last rename, move, copy, save, rating or date change"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Copy the file"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Move into a new folder"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Copy into a new folder"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Print"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Save the images as one PDF"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Open a file"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Filter the gallery by name and properties"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Read the image and the folder again"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Full screen"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Start or stop a slideshow"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Menu bar"
+msgstr ""
+
+#: src/keymap.rs src/ui/menu.rs
+msgid "Toolbar"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Status bar"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Information panel"
+msgstr ""
+
+#: src/keymap.rs src/ui/dialogs.rs src/ui/settings.rs src/ui/toolbar.rs
+msgid "Settings"
+msgstr ""
+
+#: src/keymap.rs
+msgid "These keys"
+msgstr ""
+
+#: src/keymap.rs src/ui/menu.rs
+msgid "About qview"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Back: a slideshow, full screen, then the viewer or qview"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Close qview"
+msgstr ""
+
+#: src/keymap.rs
+msgid "A page up"
+msgstr ""
+
+#: src/keymap.rs
+msgid "A page down"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Previous folder"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Next folder"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Folder above"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Choose every image"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Filter by name and properties"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Full screen with the gallery"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Save the crop"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Smaller: line, text or blocks"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Larger: line, text or blocks"
+msgstr ""
+
+#: src/keymap.rs
+msgid "List of the marks"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Save the marks"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Pause the slideshow"
+msgstr ""
+
+#: src/keymap.rs
+msgid "Ctrl+V and Shift+Insert paste."
+msgstr ""
+
+#: src/keymap.rs
+msgid "Alt+1…9 and Shift+Alt+1…9 move and copy into the pinned folders."
+msgstr ""
+
+#: src/keymap.rs
+msgid "1–6 choose the marks' colours."
+msgstr ""
+
+#: src/keymap.rs
+msgid "Shift with the arrows, Page Up/Down, Home and End chooses images on the way."
+msgstr ""
+
+#: src/loader.rs
+msgid "Unknown file format"
+msgstr ""
+
+#: src/main.rs
+msgid "qview stopped because of an internal error.\n\n{info}"
+msgstr ""
+
+#: src/metadata.rs src/ui/info.rs
+msgid "Location"
+msgstr ""
+
+#: src/metadata.rs
+msgid "Date and time"
+msgstr ""
+
+#: src/metadata.rs
+msgid "Camera and settings"
+msgstr ""
+
+#: src/metadata.rs
+msgid "Author and description"
+msgstr ""
+
+#: src/metadata.rs
+msgid "Software and history"
+msgstr ""
+
+#: src/metadata.rs
+msgid "Embedded images"
+msgstr ""
+
+#: src/metadata.rs src/ui/info.rs
+msgid "Colour profile"
+msgstr ""
+
+#: src/metadata.rs
+msgid "GPS coordinates, altitude and direction; city and country"
+msgstr ""
+
+#: src/metadata.rs
+msgid "When the picture was taken, digitised and changed"
+msgstr ""
+
+#: src/metadata.rs
+msgid "Make, model, lens, serial numbers, exposure, the maker's notes, and anything not recognised"
+msgstr ""
+
+#: src/metadata.rs
+msgid "Author, copyright, title, description, comment, keywords, people, rating"
+msgstr ""
+
+#: src/metadata.rs
+msgid "The program, the editing history, the document's identifiers"
+msgstr ""
+
+#: src/metadata.rs
+msgid "The thumbnail (it may show the picture before cropping), an HDR gain map, a depth map, a motion photo's video"
+msgstr ""
+
+#: src/metadata.rs
+msgid "The meaning of the colours: without it wide-gamut colours (Display P3, Adobe RGB) are shown wrong"
+msgstr ""
+
+#: src/metadata.rs
+msgid "thumbnail"
+msgstr ""
+
+#: src/metadata.rs
+msgid "data after the image"
+msgstr ""
+
+#: src/metadata.rs
+msgid "appended images: {n}"
+msgstr ""
+
+#: src/pdf.rs
+msgid "a PDF larger than 10 GB"
+msgstr ""
+
+#: src/print.rs
+msgid "Windows has no Print Pictures dialog (error {hr:#x})"
+msgstr ""
+
+#: src/print.rs
+msgid "the dialog refused the files (error {hr:#x})"
+msgstr ""
+
+#: src/psd.rs
+msgid "The document has no composite image: it was saved with \"Maximize Compatibility\" off"
+msgstr ""
+
+#: src/rename.rs
+msgid "Cannot move {name}: {e}"
+msgstr ""
+
+#: src/rename.rs
+msgid "{name} already exists"
+msgstr ""
+
+#: src/rename.rs
+msgid "Cannot rename {name}: {e}"
+msgstr ""
+
+#: src/tree.rs src/ui/gallery.rs
+msgid "Quick Access"
+msgstr ""
+
+#: src/tree.rs
+msgid "Show in Tree"
+msgstr ""
+
+#: src/tree.rs src/ui/menu.rs
+msgid "Unpin from Quick Access"
+msgstr ""
+
+#: src/tree.rs src/ui/menu.rs
+msgid "Pin to Quick Access"
+msgstr ""
+
+#: src/tree.rs src/ui/gallery.rs src/ui/menu.rs
+msgid "Show in Explorer"
+msgstr ""
+
+#: src/tree.rs src/ui/menu.rs
+msgid "Rename…"
+msgstr ""
+
+#: src/tree.rs
+msgid "Delete…"
+msgstr ""
+
+#: src/tree.rs
+msgid "Key"
+msgstr ""
+
+#: src/tree.rs src/ui/settings.rs
+msgid "None"
+msgstr ""
+
+#: src/ui/annotate.rs src/ui/crop.rs src/ui/form.rs
+msgid "Cancel"
+msgstr ""
+
+#: src/ui/annotate.rs src/ui/crop.rs src/ui/menu.rs src/ui/save_options.rs
+msgid "Save As…"
+msgstr ""
+
+#: src/ui/annotate.rs src/ui/batch_save.rs src/ui/crop.rs src/ui/menu.rs
+msgid "Save"
+msgstr ""
+
+#: src/ui/annotate.rs src/ui/settings.rs
+msgid "Undo"
+msgstr ""
+
+#: src/ui/annotate.rs src/ui/dialogs.rs src/ui/settings.rs
+msgid "Clear"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Delete every mark (Undo brings them back)"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "The marks in a list beside the image"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "List"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Width of lines ([ and ])"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Height of text ([ and ])"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Side of the pixelation's blocks ([ and ])"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Marks"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "The marks drawn on the image are listed here"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Down: under the mark below"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Up: over the mark above"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "A double click edits it"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "“{first}”{more}"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Any colour…"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Letters"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Colour of the letters on the plate"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Colour of the outline"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "{tip}: automatic, black or white"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Black or white, whichever stands out"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Automatic"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Find a font"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "B"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Bold"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "I"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Italic"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Presets"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "None yet: set a tool up and save its style"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgctxt "mark"
+msgid "Remove"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Save Current Style"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "The tool with its colour, size and text style"
+msgstr ""
+
+#: src/ui/annotate.rs
+msgid "Text; Shift+Enter for a new line"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "the path of the program is unknown"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "qview is registered."
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Registration failed: {e}"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Cannot open Settings."
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "The registration is removed."
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Cannot remove the registration: {e}"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Registration"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Not registered yet."
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Registered for the types below."
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Another copy is registered: {path}"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Update"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Register"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "qview in Windows"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Default program"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Opens Default apps in Windows' Settings: there, under \"Set defaults by app\", qview and the types it should open are chosen."
+msgstr ""
+
+#: src/ui/assoc.rs src/ui/batch_save.rs
+msgid "Choose…"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Windows offers qview once it is registered."
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Remove the registration"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Everything the registration wrote is removed."
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Unregister"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Windows lets only the user choose the default program. Windows also offers qview the next time an image is opened."
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Types"
+msgstr ""
+
+#: src/ui/assoc.rs src/ui/gallery.rs
+msgid "Type"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Extensions"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "Default"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "{text} and {more} more"
+msgstr ""
+
+#: src/ui/assoc.rs
+msgid "qview opens these files, as picked in \"Open with\". Choosing qview for this type in Settings gives the files its icon and name."
+msgstr ""
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "All kept"
+msgstr ""
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Without the location"
+msgstr ""
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Without metadata"
+msgstr ""
+
+#: src/ui/batch_save.rs src/ui/dates.rs src/ui/remove_metadata.rs
+msgid "Images: {}"
+msgstr ""
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Save With Options"
+msgstr ""
+
+#: src/ui/batch_save.rs
+msgid "Images are never enlarged."
+msgstr ""
+
+#: src/ui/batch_save.rs src/ui/gallery.rs src/ui/info.rs
+msgid "Size"
+msgstr ""
+
+#: src/ui/batch_save.rs
+msgid "Longer side"
+msgstr ""
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Scale"
+msgstr ""
+
+#: src/ui/batch_save.rs
+msgid "As it is"
+msgstr ""
+
+#: src/ui/batch_save.rs
+msgid "Each keeps its size"
+msgstr ""
+
+#: src/ui/batch_save.rs
+msgid "Each its own"
+msgstr ""
+
+#: src/ui/batch_save.rs
+msgid "Each its own: JPEG for HEIC, AVIF, JPEG XL, RAW and a lossy WebP, PNG for a drawing and a Photoshop document."
+msgstr ""
+
+#: src/ui/batch_save.rs src/ui/info.rs src/ui/save_options.rs
+msgid "Format"
+msgstr ""
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Lower: a smaller file, more visible loss; 92 is the usual"
+msgstr ""
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Of JPEG only; the others lose nothing"
+msgstr ""
+
+#: src/ui/batch_save.rs src/ui/save_options.rs src/ui/settings.rs
+msgid "JPEG quality"
+msgstr ""
+
+#: src/ui/batch_save.rs src/ui/save_options.rs
+msgid "Metadata"
+msgstr ""
+
+#: src/ui/batch_save.rs
+msgid "Beside the files: {name}"
+msgstr ""
+
+#: src/ui/batch_save.rs
+msgid "Save to"
+msgstr ""
+
+#: src/ui/batch_save.rs
+msgid "Beside the files"
+msgstr ""
+
+#: src/ui/batch_save.rs
+msgid "Into a folder"
+msgstr ""
+
+#: src/ui/batch_save.rs
+msgid "Nothing to change: choose a size, a format, the metadata or a folder"
+msgstr ""
+
+#: src/ui/batch_save.rs
+msgid "Save Into"
+msgstr ""
+
+#: src/ui/crop.rs
+msgctxt "window title"
+msgid "Crop"
+msgstr ""
+
+#: src/ui/crop.rs
+msgid "Proportions:"
+msgstr ""
+
+#: src/ui/dates.rs
+msgctxt "date and time"
+msgid "{year:04}-{month:02}-{day:02} {hour:02}:{minute:02}:{second:02}"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "d"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "h"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "min"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "s"
+msgstr ""
+
+#: src/ui/dates.rs src/ui/info.rs
+msgid "Date taken"
+msgstr ""
+
+#: src/ui/dates.rs src/ui/remove_metadata.rs
+msgid "not in the file"
+msgstr ""
+
+#: src/ui/dates.rs src/ui/remove_metadata.rs
+msgid "not in the files"
+msgstr ""
+
+#: src/ui/dates.rs src/ui/gallery.rs
+msgid "Taken"
+msgstr ""
+
+#: src/ui/dates.rs src/ui/info.rs
+msgctxt "several images"
+msgid "Taken"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "not shifted yet"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "past the year 9999"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "Photos: {dated}"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid " · without a date: {undated}, they stay as they are"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "Change Date Taken"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "Reading the dates: {read} of {total}…"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "New date taken"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "New date of the earliest"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "The others move by as much"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "Given to the JPEG files"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "Not a date"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "A camera's clock was wrong, or set to another time zone"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "Shift"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "earlier"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "later"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid " d"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid " h"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid " min"
+msgstr ""
+
+#: src/ui/dates.rs src/ui/settings.rs
+msgid " s"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "+1 h"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "−1 h"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "For a time zone or summer time"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "No shift"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "and {more} more"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "{fixed} of a type whose dates qview does not change (RAW…) keep them"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "Only a JPEG can be given a date; files left as they are: {others}"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "Set the file's dates, as Explorer shows them, to the date taken: copying a file gives it a new date created; the date modified otherwise stays as it was"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "File dates from the date taken"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "created"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "modified"
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "The pictures stay as they are; Ctrl+Z puts the dates back."
+msgstr ""
+
+#: src/ui/dates.rs
+msgid "Change"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Homepage"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "{LICENSE} License"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Third-party licenses…"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "libheif and libde265, dav1d, UnRAR, and the libraries and fonts compiled in"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "A fast and simple image viewer for Windows."
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Author: {authors}"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "{settings} are kept next to the program (portable)"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "{settings} are kept in the user profile"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Settings are not saved"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Keyboard shortcuts: {key}"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Delete Folders"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Move {n} folders with everything in them to the Recycle Bin?"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Delete Folders and Files"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Move {folders} folders with everything in them and {files} files to the Recycle Bin?"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Delete Folder"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Move the folder \"{name}\" with everything in it to the Recycle Bin?"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Delete File"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Move \"{name}\" to the Recycle Bin?"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Delete Files"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Move {n} files to the Recycle Bin?"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Confirm deletion on the General page of the settings asks again"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Don't ask again"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgctxt "window title"
+msgid "Open in Editor"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Open {n} files in {name}?"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Open {n} files in the editor?"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Programs that take one file at a time open a window for each."
+msgstr ""
+
+#: src/ui/dialogs.rs src/ui/gallery.rs
+msgid "Open"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Clear Favorites"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Remove all {n} images from the favorites? The files stay where they are."
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Unpin All"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Unpin all {n} folders from Quick Access, with their keys? The folders stay where they are."
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Unpin"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgctxt "window title"
+msgid "Rename"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "New Folder"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "In {}"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Create"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Move"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Copy"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Rename {n} Files"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Rename {n} Folders"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Rename {n} Folders and Files"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Name:"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Start at:"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Add a number"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Reading the dates…"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "the number: 01, 02…"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "the number with four digits: 0001"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "the old name without its extension"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "the date taken: 2024-05-16 10-30-15"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "the date modified"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "a date by a pattern of YYYY, MM, DD, HH, mm, ss"
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "A file without a date taken gets its date modified."
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "Without {{n}} the number is added after _."
+msgstr ""
+
+#: src/ui/dialogs.rs
+msgid "With \"Add a number\" off, equal names get (2), (3)…"
+msgstr ""
+
+#: src/ui/dialogs.rs src/ui/gallery.rs src/ui/settings.rs
+msgid "Close"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "This folder only"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "With sub-folders, one list"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "With sub-folders, by folder"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "One list"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "By folder"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Looking for duplicates"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "{n} of {all} images"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Duplicates"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "{groups} groups, {copies} copies"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Stop"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "All the images again (Esc)"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Choose every copy, marked \"Copy\", to delete them with Delete"
+msgstr ""
+
+#: src/ui/gallery.rs src/ui/menu.rs
+msgid "Select Copies"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "{n} columns (+ and -, Ctrl+Wheel over the grid): the cells fill the width"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Thumbnail size (+ and -); Ctrl+Wheel over the grid steps between the sizes at which the cells fill the width exactly"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Whole columns: the slider chooses their number and the cells always fill the width; off, it sets the thumbnail size"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Fill cells"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Thumbnails fill their cells, the edges cropped"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Auto ({shown})"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Auto"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Proportions of the cells; Auto: those of most images of the folder"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "The images in one order, or folder by folder under headers"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "This folder's images, or those of all its sub-folders too: in one order, or folder by folder under headers"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Path Follows the Scrolling"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "The path above the grid goes on to the folder at the top of the grid"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Filter the images by name and properties ( / )"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Clear the filter"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Filter"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Words of the names, masks with * and ?, and properties: type:png, >5mb, taken:2024, portrait, rating:>=3; the whole syntax under the i on the right. Esc clears it"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "<500 KB"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid ">1 MB"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid ">5 MB"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid ">20 MB"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Shape"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Portrait"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Landscape"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Square"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Pixels"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "<1 MP"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "≥2 MP"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "≥12 MP"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "≥24 MP"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "this month"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "this year"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "last year"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Modified"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "today"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "7 days"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "30 days"
+msgstr ""
+
+#: src/ui/gallery.rs src/ui/info.rs
+msgid "none"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "{label} or more: {term}"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Folders"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Comic Books"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Folders and Comic Books"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Looking through the sub-folders… {found} images"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Choose a folder on the left"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Reading the images' properties for the filter… {done} of {total}"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "No images match the filter"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "No favorites yet: S marks the selected image"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "No pinned folders yet: Pin to Quick Access is in the context menu of a folder"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "No images in this folder and its sub-folders"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Show the folders"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Hide the folders"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Images"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Double click: open the folder"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "mod."
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "cr."
+msgstr ""
+
+#: src/ui/gallery.rs src/ui/menu.rs
+msgid "Sort"
+msgstr ""
+
+#: src/ui/gallery.rs src/ui/menu.rs
+msgid "New Folder…"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgctxt "duplicate"
+msgid "Original"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Not understood, left out:"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Filter syntax"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Every term must hold; - before one turns it round."
+msgstr ""
+
+#: src/ui/gallery.rs src/ui/info.rs
+msgid "Name"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "else modified"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Created"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "0: none"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Not"
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Dates: 2024, 2024-05, 2024-05-17 or 17.05.2024; a year or a month means all its days."
+msgstr ""
+
+#: src/ui/gallery.rs
+msgid "Comparisons: > >= < <=, a range a..b, an end may be left out."
+msgstr ""
+
+#: src/ui/info.rs
+msgid "No image"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Reading…"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Show on Map"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Folder"
+msgstr ""
+
+#: src/ui/info.rs
+msgctxt "file"
+msgid "Location"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Comic Book"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "File size"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Chosen"
+msgstr ""
+
+#: src/ui/info.rs
+msgctxt "count"
+msgid "Images"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Cannot read"
+msgstr ""
+
+#: src/ui/info.rs
+msgctxt "count"
+msgid "Pages"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Sub-folders"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "In folders"
+msgstr ""
+
+#: src/ui/info.rs
+msgid " ({} of {})"
+msgstr ""
+
+#: src/ui/info.rs
+msgctxt "several images"
+msgid "Modified"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "File modified"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "File created"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Folder modified"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Folder created"
+msgstr ""
+
+#: src/ui/info.rs src/ui/settings.rs
+msgid "Counting…"
+msgstr ""
+
+#: src/ui/info.rs src/ui/menu.rs
+msgid "File"
+msgstr ""
+
+#: src/ui/info.rs
+msgctxt "file"
+msgid "Modified"
+msgstr ""
+
+#: src/ui/info.rs
+msgctxt "file"
+msgid "Created"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Dimensions"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Proportions"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Print at 300 dpi"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Resolution"
+msgstr ""
+
+#: src/ui/info.rs src/ui/status.rs
+msgid ", animated"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "{}, vector"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "{}, {}-bit{animated}"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Page"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Image in the file"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "{i} of {n}"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Alpha channel"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "yes"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "no"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "JPEG compression"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Frames"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Duration"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "endlessly"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Plays"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Drawn at"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "{tw} × {th}, the GPU's limit"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Shown at"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Orientation"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Shooting"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Camera"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Lens"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Exposure"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Aperture"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Focal length"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Exposure bias"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Fired"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Did not fire"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Flash"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Exposure program"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Metering"
+msgstr ""
+
+#: src/ui/info.rs
+msgctxt "white balance"
+msgid "Auto"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Manual"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "White balance"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Subject distance"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Digital zoom"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Software"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Description"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Title"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Authors"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Comment"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Tags"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Copyright"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Coordinates"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Altitude"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Direction"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "mirrored"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "turned 180°"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "flipped upside down"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "mirrored, turned 90° anticlockwise"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "turned 90° clockwise"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "mirrored, turned 90° clockwise"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "turned 90° anticlockwise"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "lossless"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "progressive"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "extended"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "baseline"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "arithmetic coding"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "greyscale"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Program"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Aperture priority"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Shutter priority"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Creative (depth of field)"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Action (fast shutter)"
+msgstr ""
+
+#: src/ui/info.rs
+msgctxt "scene"
+msgid "Portrait"
+msgstr ""
+
+#: src/ui/info.rs
+msgctxt "scene"
+msgid "Landscape"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Average"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Centre-weighted"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Spot"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Multi-spot"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Pattern (matrix)"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Partial"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Colour"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Not available"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Point at the image"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Alpha"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Position"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Histogram"
+msgstr ""
+
+#: src/ui/info.rs
+msgctxt "histogram"
+msgid "Not available"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Level {level}\n{rgb}\nLuma {}"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Brightness"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "mean {mean}, median {median}"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Clipped shadows (0)"
+msgstr ""
+
+#: src/ui/info.rs
+msgid "Clipped highlights (255)"
+msgstr ""
+
+#: src/ui/licenses.rs
+msgid "UnRAR: its own licence"
+msgstr ""
+
+#: src/ui/licenses.rs
+msgid "Libraries and fonts"
+msgstr ""
+
+#: src/ui/licenses.rs
+msgid "Licenses"
+msgstr ""
+
+#: src/ui/licenses.rs
+msgid "qview is under the MIT License, without any warranty. The libraries it includes and the fonts of its interface keep their own licences, reproduced here."
+msgstr ""
+
+#: src/ui/licenses.rs
+msgid "Search"
+msgstr ""
+
+#: src/ui/licenses.rs
+msgid "Clear the search"
+msgstr ""
+
+#: src/ui/licenses.rs
+msgid "The previous match (Shift+Enter, Shift+F3)"
+msgstr ""
+
+#: src/ui/licenses.rs
+msgid "The next match (Enter, F3)"
+msgstr ""
+
+#: src/ui/licenses.rs
+msgid "Not found"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "View"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Help"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Open…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Save With Options…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Paste"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Undo Mark"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Settings…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Exit"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Thumbnail Badges"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Hide All"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Show All"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Find Duplicates"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Go"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Previous"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Next"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "First"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Last"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Larger Thumbnails"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Smaller Thumbnails"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Full Screen"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Panels"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Menu Bar"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Status Bar"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Information"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Background"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Refresh"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Convert {n} Files To"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Convert To"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Zoom In"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Zoom Out"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Actual Size"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Fit Image"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Fill Window"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Fill Entire Window"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Keep Zoom and Position"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Navigator"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "The navigator shows while the image is zoomed or moved and under the pointer, and fades out a moment later"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Navigator Position"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Hide Navigator When Idle"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Filtering"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Pages"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Next Page"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Previous Page"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Images in the File"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Next in the File"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Previous in the File"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Animation"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Pause Animation"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Next Frame"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Previous Frame"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Stop Slideshow"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/settings.rs
+msgid "Slideshow"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Rotate and Flip"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Rotate Left"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Rotate Right"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Flip Horizontally"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Flip Vertically"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Frames, ellipses, arrows, pixelated areas and text over the image, saved into it"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Mark Up"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "By Name"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "By Date Modified"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "By Date Taken"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "By Size"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "By Rating"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "By Type"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "By Date Added"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Descending"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Checkerboard Behind Transparency"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Other colour:"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Show Favorites"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Show Quick Access"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Pin This Folder"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Unpin All…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Unpin This Folder"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Pinned folders are shown under Quick Access in the tree; given a key there, a folder takes the image with Alt+1…9"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Move {n} Files to Folder"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Move to Folder"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Copy {n} Files to Folder"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Copy to Folder"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Other Folder…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Clear Favorites…"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Remove from Favorites"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Add to Favorites"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "No Rating"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Edit With"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Windows offers no programs"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Other Program…"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Open in {}"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/toolbar.rs
+msgid "Open in Editor"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Copy {n} Files"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Copy File"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "The file, to paste into Explorer, a messenger or an e-mail"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "The picture as shown (rotated, cropped), to paste into an editor or a document"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "One image at a time: the clipboard holds one picture. Copy Files copies them all"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Copy Image"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Choose what to remove: the location, the date, the camera, the author…; into a copy or the file itself. A JPEG keeps its pixels as they are"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Remove Metadata from {n} Files…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Remove Metadata…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Set when it was taken or move the dates of a series by an amount (a camera's clock was wrong); set the files' dates created and modified to the date taken"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Change Date Taken of {n} Files…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Change Date Taken…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Copies shrunk to a longer side or by a percent, in a format, a JPEG at a quality, with or without metadata, beside the files or into a folder"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Save {n} Files With Options…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Stop Making PDF"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Save as PDF…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Save {n} Images as PDF…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "One PDF, a page each: this image, or those chosen in the gallery. JPEG and PNG go in without recompression"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "One PDF, a page each: the images chosen in the gallery, else all those listed. JPEG and PNG go in without recompression"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Print {n} Images…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Print…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Set as Desktop Background"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Rename {n} Folders…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Rename {n} Folders and Files…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Rename {n} Files…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Delete {n} Folders…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Delete {n} Folders and Files…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Delete {n} Files{dots}"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Delete{dots}"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Go to Folder"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Copy All"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Copy All to Folder…"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: src/ui/menu.rs src/ui/settings.rs src/ui/toolbar.rs
+msgid "Gallery"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Copy Colour {hex}"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Copy RGB {rgb}"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "Show Menu Bar"
+msgstr ""
+
+#: src/ui/menu.rs
+msgid "More"
+msgstr ""
+
+#: src/ui/mod.rs
+msgid "Cancel the download"
+msgstr ""
+
+#: src/ui/mod.rs
+msgid "Install version {version} now"
+msgstr ""
+
+#: src/ui/mod.rs
+msgid "Try installing version {version} again"
+msgstr ""
+
+#: src/ui/mod.rs
+msgid "Install version {version}"
+msgstr ""
+
+#: src/ui/mod.rs
+msgid "Downloads the installer, closes qview, installs the update and starts qview again"
+msgstr ""
+
+#: src/ui/mod.rs
+msgid "The download failed"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "Location only"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "Where it was taken; everything else stays"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "All but the profile"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "For sharing: the colours stay as they are"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "Everything"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "The colour profile too"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "present"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "in {with} of {total}{more}"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "Remove Metadata"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "⚠ Without the profile, the colours of a wide-gamut picture change"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "The picture's orientation is always kept."
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "Ctrl+Z puts the metadata back."
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid " {n} in formats qview does not save over (HEIC, a lossy WebP…) get copies."
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "Beside the file: {name}"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "Beside the files, with {suffix} in their names"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "qview does not save over this format; a copy is made"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "Where"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "The file itself"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "The files themselves"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "A copy"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "Copies"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "Choose what to remove"
+msgstr ""
+
+#: src/ui/remove_metadata.rs
+msgid "Remove"
+msgstr ""
+
+#: src/ui/save_options.rs
+msgid "The image: {fw} × {fh} px"
+msgstr ""
+
+#: src/ui/save_options.rs
+msgid "Width"
+msgstr ""
+
+#: src/ui/save_options.rs
+msgid "Height"
+msgstr ""
+
+#: src/ui/save_options.rs
+msgid "Keep the proportions"
+msgstr ""
+
+#: src/ui/save_options.rs
+msgid "Without metadata: no location, date, camera, author, software or thumbnail; the colour profile is kept. Kind by kind: File → Remove Metadata…"
+msgstr ""
+
+#: src/ui/save_options.rs
+msgid "The JPEG is encoded anew at this quality."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "General"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Viewing"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Editing"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "File types"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Updates"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "The language, the theme, what Esc does and whether deleting asks first. The zoom, the filtering, the background and the panels are switched in the View menu."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "The colours of images with a profile, how reduced images are averaged; the slideshow."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "The thumbnails qview makes itself, kept on disk."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "The JPEG quality of saving and the program Open in Editor opens images in."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Registering qview with Windows for image files."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "The keys of qview and what they do."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Asking GitHub whether a newer version is out."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Reset"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Put the settings of this window back to their defaults; the file types' registration stays"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Interface"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Language"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "\"As in Windows\" follows the language of Windows."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Theme"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "The tint of the bars, the panels, the gallery and the windows, and the accent colour of the switches and of chosen images. The image's background stays as chosen in the View menu."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Behaviour"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Esc closes qview"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "In the viewer, instead of opening the gallery. Esc still stops a slideshow, leaves full screen and cancels cropping first, and in the gallery always closes."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Confirm deletion"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Files go to the Recycle Bin after a question. Off, they go at once, with a notice naming them; folders are always asked about."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Off"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "To sRGB"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "To the monitor's profile"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Photos with a colour profile (a phone's Display P3, a camera's Adobe RGB) are shown in their colours, not oversaturated or faded. To sRGB converts only them; to the monitor's profile converts every image to the profile Windows gives the monitor, taking those without one as sRGB."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Colour management"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Every image is converted to it."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "It is sRGB: only photos with another profile are converted."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Windows gives the monitor none, so it is taken as sRGB: only photos with another profile are converted."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Profile of the window's monitor"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Read again"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "After another profile was chosen for the monitor in Windows"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Reduce in linear light"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Reduced images keep their light: fine bright detail, such as leaves against a dark crown, does not darken. Off, the stored values are averaged, as most viewers do. A change decodes the open images again."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Interval"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "How long each image stays. A slow file is shown in full before its time starts."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Loop"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "After the last image the slideshow starts over; off, it stops and leaves full screen."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "View → Slideshow starts it in full screen; the keys are on the Keyboard shortcuts page."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Thumbnail cache"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Keep the thumbnails qview makes"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "For what Windows has no thumbnails of: images in archives, SVG, QOI, TGA, HEIC and AVIF without Windows' extensions. The next listing of the folder takes them from the disk."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "{} of {} MB"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Used"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Limit"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Past it, the thumbnails used least recently are removed."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid " MB"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Windows keeps the thumbnails of the other images in its own cache. The cells' size, proportions and badges are chosen above the grid and in its context menu."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Saving"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Of a JPEG saved anew: cropped, marked, converted, made smaller. One only turned or flipped keeps its pixels as they are. Save With Options… changes it too."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Editor"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Windows' Edit command"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Open in editor"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "The programs Windows offers for JPEG images; Edit With in the File menu picks one for any type and keeps it."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Other…"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Choose a program file"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "{} cannot be chosen: {reason}"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Choosing keys"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Default keys"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "A click on a key waits for another to take its place, + for one more; Esc gives up. A key another action of the same place had is taken from it."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Reset the keys"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Find an action or a key"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Nothing found."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "The wheel browses, with Ctrl it zooms; a double click opens the gallery or the image, the middle button switches full screen, numpad * fits the image. Fixed: Ctrl+V and Shift+Insert paste; Alt+1…9 and Shift+Alt+1…9 move and copy into the pinned folders; 1–6 choose the marks' colours; Shift with the arrows, Page Up/Down, Home and End chooses images in the gallery."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Back to the default: no key"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Back to the default: {}"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "“{}” has its default keys again."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Add a key"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Press a key…"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "{} no longer does “{}”."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Esc or a click gives up"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Choose another key"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Remove the key"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Update check"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Check at start-up"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Once a day."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Installed version: {}"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Check now"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Last checked: {date}"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Privacy"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Only api.github.com is asked, with the program's version in the request; nothing is downloaded until an update is installed. A newer version shows a button at the toolbar's right end; its menu installs it or opens its release page."
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Checking…"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "This is the latest version"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Version {version} is available"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "Could not check for updates"
+msgstr ""
+
+#: src/ui/settings.rs
+msgid "(default)"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Folder: {name}, Enter opens it"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Filter \"{f}\": {n} of {all}"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Reading properties: {done} of {total}"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Looking for duplicates: {n} of {all}"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Duplicates: {groups} groups, {copies} copies"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Selected: {chosen}"
+msgstr ""
+
+#: src/ui/status.rs
+msgctxt "status bar"
+msgid "Slideshow paused"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Slideshow: {s} s"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "★ Favorite"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Modified Date: {date}"
+msgstr ""
+
+#: src/ui/status.rs
+msgid ", paused on frame {frame} of {n}"
+msgstr ""
+
+#: src/ui/status.rs
+msgid ", paused on frame {frame}"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Decoded in {ms} ms"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "{zoom} (kept)"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Loading…"
+msgstr ""
+
+#: src/ui/status.rs
+msgid ", page {i} of {n}"
+msgstr ""
+
+#: src/ui/status.rs
+msgid ", image {i} of {n}"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Mirrored left to right"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Mirrored top to bottom"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Mirrored, turned {degrees}°"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "Turned {degrees}°"
+msgstr ""
+
+#: src/ui/status.rs
+msgid "{state}, {key} saves"
+msgstr ""
+
+#: src/ui/theme.rs
+msgctxt "theme"
+msgid "Grey"
+msgstr ""
+
+#: src/ui/theme.rs
+msgid "Graphite"
+msgstr ""
+
+#: src/ui/theme.rs
+msgid "Midnight blue"
+msgstr ""
+
+#: src/ui/theme.rs
+msgid "Plum"
+msgstr ""
+
+#: src/ui/theme.rs
+msgid "Forest green"
+msgstr ""
+
+#: src/ui/theme.rs
+msgid "Espresso"
+msgstr ""
+
+#: src/ui/toolbar.rs
+msgid "Back"
+msgstr ""
+
+#: src/ui/toolbar.rs
+msgid "Forward"
+msgstr ""
+
+#: src/ui/toolbar.rs
+msgid "Up"
+msgstr ""
+
+#: src/ui/toolbar.rs
+msgid "Page {page} of {pages}"
+msgstr ""
+
+#: src/ui/toolbar.rs
+msgid "Image {page} of {pages}"
+msgstr ""
+
+#: src/ui/toolbar.rs
+msgid "Downloading version {version}"
+msgstr ""
+
+#: src/ui/toolbar.rs
+msgid "Version {version} is available: install it or open its release page"
+msgstr ""
+
+#: src/ui/toolbar.rs
+msgid "Version {version} is available: open its release page"
+msgstr ""
+
+#: src/ui/toolbar.rs
+msgid "Open the release page"
+msgstr ""
+
+#: src/view.rs
+msgid "Bilinear"
+msgstr ""
+
+#: src/view.rs
+msgid "Bicubic (sharper)"
+msgstr ""
+
+#: src/view.rs
+msgid "Pixelated (When Enlarged)"
+msgstr ""
+
+#: src/view.rs
+msgid "Top Left"
+msgstr ""
+
+#: src/view.rs
+msgid "Top Right"
+msgstr ""
+
+#: src/view.rs
+msgid "Bottom Left"
+msgstr ""
+
+#: src/view.rs
+msgid "Bottom Right"
+msgstr ""
+
+#: src/wic.rs
+msgid "HEIC needs the HEIF Image Extensions and the HEVC Video Extensions from the Microsoft Store"
+msgstr ""
+
+#: src/wic.rs
+msgid "AVIF needs the AV1 Video Extension from the Microsoft Store"
+msgstr ""
+
+#: src/wic.rs
+msgid "Camera RAW files need the Raw Image Extension from the Microsoft Store"
+msgstr ""
+
+#: src/win.rs
+msgid "error {code:#x}"
+msgstr ""
+
+#: src/win.rs
+msgid "the server did not answer in time"
+msgstr ""
+
+#: src/win.rs
+msgid "the server name could not be resolved"
+msgstr ""
+
+#: src/win.rs
+msgid "the connection to the server failed"
+msgstr ""
+
+#: src/win.rs
+msgid "the secure connection failed"
+msgstr ""
+
+#: src/win.rs
+msgid "WinHTTP error {code}"
+msgstr ""
+

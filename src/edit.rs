@@ -66,7 +66,7 @@ impl Format {
         match self {
             Format::Jpeg => "JPEG",
             Format::Png => "PNG",
-            Format::WebP => tr!("WebP (lossless)", "WebP (без потерь)"),
+            Format::WebP => tr!("WebP (lossless)"),
             Format::Bmp => "BMP",
             Format::Tiff => "TIFF",
         }
@@ -214,16 +214,13 @@ pub struct Saved {
 /// the calling thread has COM initialised.
 pub fn save(job: &Job) -> Result<Saved, String> {
     let format = Format::of(&job.dst).ok_or_else(|| {
-        tr!("This format cannot be saved; JPEG, PNG, WebP, TIFF and BMP can", "Этот формат не сохраняется; можно JPEG, PNG, WebP, TIFF и BMP")
+        tr!("This format cannot be saved; JPEG, PNG, WebP, TIFF and BMP can")
             .to_string()
     })?;
     let bytes = crate::archive::read(&job.src).map_err(|e| e.to_string())?;
     // Only the page saved would be left of the others.
     if crate::folder::same_path(&job.src, &job.dst) && crate::pages::tiff_frames(&bytes).len() > 1 {
-        return Err(tr!(
-            "A file of several pages is not saved over; save it as a new file",
-            "Файл из нескольких страниц не перезаписывается; сохраните его в новый файл"
-        )
+        return Err(tr!("A file of several pages is not saved over; save it as a new file")
         .into());
     }
     let kept = job.crop.is_none() && job.marks.is_empty() && job.resize.is_none() && job.quality.is_none();
@@ -246,10 +243,7 @@ pub fn save(job: &Job) -> Result<Saved, String> {
     };
     let left = if job.remove.is_empty() { Kinds::NONE } else { crate::metadata::found(&job.dst, &out) & job.remove };
     if !left.is_empty() {
-        return Err(tr!(
-            format!("the metadata could not be removed: {}", left.names()),
-            format!("не удалось удалить метаданные: {}", left.names())
-        ));
+        return Err(tr!("the metadata could not be removed: {}", left.names()));
     }
     let before = if crate::folder::same_path(&job.src, &job.dst) {
         Some(Before { bytes, modified: modified(&job.src) })
@@ -281,9 +275,9 @@ pub fn restore(path: &Path, before: &Before) -> Result<(), String> {
 /// takes its place: a failure leaves the old file whole. Unless `create`,
 /// a `path` that is gone (renamed or deleted meanwhile) is not made anew.
 pub fn write_file(path: &Path, data: &[u8], create: bool) -> Result<(), String> {
-    let name = path.file_name().ok_or_else(|| tr!("no file name", "нет имени файла").to_string())?.to_string_lossy();
+    let name = path.file_name().ok_or_else(|| tr!("no file name").to_string())?.to_string_lossy();
     if !create && !path.exists() {
-        return Err(tr!("the file is no longer there", "файла больше нет").into());
+        return Err(tr!("the file is no longer there").into());
     }
     let tmp = path.with_file_name(format!("{name}.{}.qview-tmp", std::process::id()));
     let written = File::create(&tmp).and_then(|mut f| {
@@ -313,10 +307,7 @@ pub fn put_in_place(path: &Path, tmp: &Path, replace: bool) -> Result<(), String
         return Err(e.to_string());
     }
     std::fs::rename(tmp, path).map_err(|_| {
-        tr!(
-            format!("{e}; the new contents are in {}", tmp.display()),
-            format!("{e}; новое содержимое сохранено в {}", tmp.display())
-        )
+        tr!("{e}; the new contents are in {}", tmp.display())
     })
 }
 
@@ -480,7 +471,7 @@ fn set_xmp_orientation(jpeg: &mut [u8], value: u8) {
 /// it as `format`.
 fn encode_anew(job: &Job, bytes: &[u8], format: Format) -> Result<Vec<u8>, String> {
     if image::guess_format(bytes).is_ok_and(|f| crate::anim::is_animated(bytes, f)) || (crate::jxl::is_jxl(bytes) && crate::jxl::is_animated(bytes)) {
-        return Err(tr!("Animated images cannot be edited", "Анимированные изображения не редактируются").into());
+        return Err(tr!("Animated images cannot be edited").into());
     }
     let Decoded { img, icc, exif } = decode(&job.src, bytes, job.page)?;
     let img = transform(job, img)?;
@@ -552,7 +543,7 @@ pub fn render_png(job: &Job) -> Result<Vec<u8>, String> {
 fn transform(job: &Job, img: DynamicImage) -> Result<DynamicImage, String> {
     let exact = matches!(job.resize, Some(Resize::To(_)));
     if (job.crop.is_some() || !job.marks.is_empty() || exact) && [img.width(), img.height()] != job.size {
-        return Err(tr!("The file has changed on disk; open it again", "Файл изменился на диске; откройте его заново").into());
+        return Err(tr!("The file has changed on disk; open it again").into());
     }
     let img = if job.flip { img.fliph() } else { img };
     let img = match job.turns % 4 {
@@ -563,7 +554,7 @@ fn transform(job: &Job, img: DynamicImage) -> Result<DynamicImage, String> {
     };
     let img = match job.crop {
         Some([x, y, w, h]) if x + w <= img.width() && y + h <= img.height() && w > 0 && h > 0 => img.crop_imm(x, y, w, h),
-        Some(_) => return Err(tr!("the crop is outside the image", "рамка выходит за изображение").into()),
+        Some(_) => return Err(tr!("the crop is outside the image").into()),
         None => img,
     };
     let img = crate::annotate::draw(img, &job.marks)?;

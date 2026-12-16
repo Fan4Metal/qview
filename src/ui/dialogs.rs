@@ -38,12 +38,12 @@ enum AboutLink {
 fn about_links(ui: &mut Ui) -> Option<AboutLink> {
     let mut items = Vec::new();
     if !REPOSITORY.is_empty() {
-        items.push((AboutLink::Homepage, tr!("Homepage", "Сайт проекта").to_owned()));
+        items.push((AboutLink::Homepage, tr!("Homepage").to_owned()));
     }
     if !LICENSE.is_empty() {
-        items.push((AboutLink::License, tr!(format!("{LICENSE} License"), format!("Лицензия {LICENSE}"))));
+        items.push((AboutLink::License, tr!("{LICENSE} License")));
     }
-    items.push((AboutLink::ThirdParty, tr!("Third-party licenses…", "Сторонние лицензии…").to_owned()));
+    items.push((AboutLink::ThirdParty, tr!("Third-party licenses…").to_owned()));
     // A row is laid out from the left: it is given its own width, which
     // the centred column then centres.
     let font = egui::TextStyle::Body.resolve(ui.style());
@@ -61,10 +61,7 @@ fn about_links(ui: &mut Ui) -> Option<AboutLink> {
             let response = ui.link(text);
             let response = match link {
                 AboutLink::Homepage => response.on_hover_text(REPOSITORY),
-                AboutLink::ThirdParty => response.on_hover_text(tr!(
-                    "libheif and libde265, dav1d, UnRAR, and the libraries and fonts compiled in",
-                    "libheif и libde265, dav1d, UnRAR, встроенные библиотеки и шрифты"
-                )),
+                AboutLink::ThirdParty => response.on_hover_text(tr!("libheif and libde265, dav1d, UnRAR, and the libraries and fonts compiled in")),
                 AboutLink::License => response,
             };
             if response.clicked() {
@@ -132,16 +129,13 @@ impl App {
                 ui.image((icon.id(), egui::vec2(ICON, ICON)));
                 ui.add_space(6.0);
                 ui.heading("Metal qview");
-                ui.weak(tr!(format!("Version {}", crate::VERSION), format!("Версия {}", crate::VERSION)));
+                ui.weak(tr!("Version {}", crate::VERSION));
                 ui.add_space(ABOUT_GAP);
-                ui.label(tr!(
-                    "A fast and simple image viewer for Windows.",
-                    "Быстрый и простой просмотрщик изображений для Windows."
-                ));
+                ui.label(tr!("A fast and simple image viewer for Windows."));
                 about_part(ui);
                 if !AUTHORS.is_empty() {
                     let authors = AUTHORS.replace(':', ", ");
-                    ui.label(tr!(format!("Author: {authors}"), format!("Автор: {authors}")));
+                    ui.label(tr!("Author: {authors}"));
                     ui.add_space(2.0);
                 }
                 match about_links(ui) {
@@ -155,20 +149,20 @@ impl App {
                     None => {}
                 }
                 about_part(ui);
-                let settings = crate::keymap::with_key(tr!("Settings", "Настройки"), crate::input::Cmd::Settings);
+                let settings = crate::keymap::with_key(tr!("Settings"), crate::input::Cmd::Settings);
                 let place = ui.weak(if crate::portable_dir().is_some() {
-                    tr!(format!("{settings} are kept next to the program (portable)"), format!("{settings} хранятся рядом с программой (портативно)"))
+                    tr!("{settings} are kept next to the program (portable)")
                 } else {
-                    tr!(format!("{settings} are kept in the user profile"), format!("{settings} хранятся в профиле пользователя"))
+                    tr!("{settings} are kept in the user profile")
                 });
                 match crate::settings_dir() {
                     Some(dir) => place.on_hover_text(dir.join(crate::SETTINGS_FILE).display().to_string()),
-                    None => place.on_hover_text(tr!("Settings are not saved", "Настройки не сохраняются")),
+                    None => place.on_hover_text(tr!("Settings are not saved")),
                 };
                 match crate::keymap::shortcut(crate::input::Cmd::Shortcuts) {
                     key if key.is_empty() => {}
                     key => {
-                        ui.weak(tr!(format!("Keyboard shortcuts: {key}"), format!("Сочетания клавиш: {key}")));
+                        ui.weak(tr!("Keyboard shortcuts: {key}"));
                     }
                 }
                 ui.add_space(4.0);
@@ -197,52 +191,37 @@ impl App {
             let n = paths.len();
             let folders = self.delete_folders.min(n);
             if folders > 1 && folders == n {
-                ui.heading(tr!("Delete Folders", "Удаление папок"));
+                ui.heading(tr!("Delete Folders"));
                 ui.add_space(6.0);
-                ui.label(tr!(
-                    format!("Move {n} folders with everything in them to the Recycle Bin?"),
-                    format!("Переместить папки ({n}) со всем содержимым в корзину?")
-                ));
+                ui.label(tr!("Move {n} folders with everything in them to the Recycle Bin?"));
             } else if folders > 0 && folders < n {
                 let files = n - folders;
-                ui.heading(tr!("Delete Folders and Files", "Удаление папок и файлов"));
+                ui.heading(tr!("Delete Folders and Files"));
                 ui.add_space(6.0);
-                ui.label(tr!(
-                    format!("Move {folders} folders with everything in them and {files} files to the Recycle Bin?"),
-                    format!("Переместить в корзину папки ({folders}) со всем содержимым и файлы ({files})?")
-                ));
+                ui.label(tr!("Move {folders} folders with everything in them and {files} files to the Recycle Bin?"));
             } else if n == 1 && paths[0].is_dir() {
-                ui.heading(tr!("Delete Folder", "Удаление папки"));
+                ui.heading(tr!("Delete Folder"));
                 ui.add_space(6.0);
                 let name = file_name(&paths[0]);
-                ui.label(tr!(
-                    format!("Move the folder \"{name}\" with everything in it to the Recycle Bin?"),
-                    format!("Переместить папку «{name}» со всем содержимым в корзину?")
-                ));
+                ui.label(tr!("Move the folder \"{name}\" with everything in it to the Recycle Bin?"));
             } else if n == 1 {
-                ui.heading(tr!("Delete File", "Удаление файла"));
+                ui.heading(tr!("Delete File"));
                 ui.add_space(6.0);
                 let name = file_name(&paths[0]);
-                ui.label(tr!(
-                    format!("Move \"{name}\" to the Recycle Bin?"),
-                    format!("Переместить «{name}» в корзину?")
-                ));
+                ui.label(tr!("Move \"{name}\" to the Recycle Bin?"));
             } else {
-                ui.heading(tr!("Delete Files", "Удаление файлов"));
+                ui.heading(tr!("Delete Files"));
                 ui.add_space(6.0);
-                ui.label(tr!(format!("Move {n} files to the Recycle Bin?"), format!("Переместить файлы ({n}) в корзину?")));
+                ui.label(tr!("Move {n} files to the Recycle Bin?"));
             }
             // Files only: folders are always asked about.
             if folders == 0 {
                 ui.add_space(6.0);
-                let tip = tr!(
-                    "Confirm deletion on the General page of the settings asks again",
-                    "«Подтверждать удаление» на странице «Общие» настроек включает вопрос снова"
-                );
-                ui.checkbox(&mut self.dont_ask_delete, tr!("Don't ask again", "Больше не спрашивать")).on_hover_text(tip);
+                let tip = tr!("Confirm deletion on the General page of the settings asks again");
+                ui.checkbox(&mut self.dont_ask_delete, tr!("Don't ask again")).on_hover_text(tip);
             }
             ui.add_space(10.0);
-            decision = form::buttons(ui, tr!("Delete", "Удалить"), Main::Danger, None, |_| {});
+            decision = form::buttons(ui, tr!("Delete"), Main::Danger, None, |_| {});
         });
         if decision.is_none() {
             if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Enter)) {
@@ -278,18 +257,15 @@ impl App {
         let modal = egui::Modal::new(egui::Id::new("confirm_edit")).show(ctx, |ui| {
             ui.set_width(400.0);
             super::settings::round_widgets(ui);
-            ui.heading(tr!("Open in Editor", "Открытие в редакторе"));
+            ui.heading(tr!(ctx = "window title", "Open in Editor"));
             ui.add_space(6.0);
             ui.label(match &name {
-                Some(name) => tr!(format!("Open {n} files in {name}?"), format!("Открыть файлы ({n}) в {name}?")),
-                None => tr!(format!("Open {n} files in the editor?"), format!("Открыть файлы ({n}) в редакторе?")),
+                Some(name) => tr!("Open {n} files in {name}?"),
+                None => tr!("Open {n} files in the editor?"),
             });
-            ui.weak(tr!(
-                "Programs that take one file at a time open a window for each.",
-                "Программы, открывающие по одному файлу, откроют окно для каждого."
-            ));
+            ui.weak(tr!("Programs that take one file at a time open a window for each."));
             ui.add_space(10.0);
-            decision = form::buttons(ui, tr!("Open", "Открыть"), Main::Go, None, |_| {});
+            decision = form::buttons(ui, tr!("Open"), Main::Go, None, |_| {});
         });
         if decision.is_none() {
             if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Enter)) {
@@ -315,15 +291,12 @@ impl App {
         let modal = egui::Modal::new(egui::Id::new("confirm_clear_favorites")).show(ctx, |ui| {
             ui.set_width(380.0);
             super::settings::round_widgets(ui);
-            ui.heading(tr!("Clear Favorites", "Очистка избранного"));
+            ui.heading(tr!("Clear Favorites"));
             ui.add_space(6.0);
             let n = self.favorites.len();
-            ui.label(tr!(
-                format!("Remove all {n} images from the favorites? The files stay where they are."),
-                format!("Убрать из избранного все изображения ({n})? Сами файлы останутся на месте.")
-            ));
+            ui.label(tr!("Remove all {n} images from the favorites? The files stay where they are."));
             ui.add_space(10.0);
-            decision = form::buttons(ui, tr!("Clear", "Очистить"), Main::Danger, None, |_| {});
+            decision = form::buttons(ui, tr!("Clear"), Main::Danger, None, |_| {});
         });
         if decision.is_none() {
             if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Enter)) {
@@ -349,15 +322,12 @@ impl App {
         let modal = egui::Modal::new(egui::Id::new("confirm_unpin_all")).show(ctx, |ui| {
             ui.set_width(380.0);
             super::settings::round_widgets(ui);
-            ui.heading(tr!("Unpin All", "Открепление всех папок"));
+            ui.heading(tr!("Unpin All"));
             ui.add_space(6.0);
             let n = self.pinned.len();
-            ui.label(tr!(
-                format!("Unpin all {n} folders from Quick Access, with their keys? The folders stay where they are."),
-                format!("Открепить от панели быстрого доступа все папки ({n}) вместе с их клавишами? Сами папки останутся на месте.")
-            ));
+            ui.label(tr!("Unpin all {n} folders from Quick Access, with their keys? The folders stay where they are."));
             ui.add_space(10.0);
-            decision = form::buttons(ui, tr!("Unpin", "Открепить"), Main::Danger, None, |_| {});
+            decision = form::buttons(ui, tr!("Unpin"), Main::Danger, None, |_| {});
         });
         if decision.is_none() {
             if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Enter)) {
@@ -383,7 +353,7 @@ impl App {
         let modal = egui::Modal::new(egui::Id::new("rename")).show(ctx, |ui| {
             ui.set_width(440.0);
             super::settings::round_widgets(ui);
-            ui.heading(tr!("Rename", "Переименование"));
+            ui.heading(tr!(ctx = "window title", "Rename"));
             ui.add_space(8.0);
             let edit = ui.add(egui::TextEdit::singleline(&mut rename.name).id(id).desired_width(f32::INFINITY));
             if std::mem::take(&mut rename.focus) {
@@ -404,7 +374,7 @@ impl App {
                 ui.colored_label(egui::Color32::from_rgb(0xff, 0x8a, 0x80), error);
             }
             ui.add_space(10.0);
-            if let Some(d) = form::buttons(ui, tr!("Rename", "Переименовать"), Main::Go, None, |_| {}) {
+            if let Some(d) = form::buttons(ui, tr!("Rename"), Main::Go, None, |_| {}) {
                 decision = Some(d);
             }
         });
@@ -441,9 +411,9 @@ impl App {
         let modal = egui::Modal::new(egui::Id::new("new_folder")).show(ctx, |ui| {
             ui.set_width(440.0);
             super::settings::round_widgets(ui);
-            ui.heading(tr!("New Folder", "Новая папка"));
+            ui.heading(tr!("New Folder"));
             ui.add_space(4.0);
-            ui.label(tr!(format!("In {}", new.parent.display()), format!("В папке {}", new.parent.display())));
+            ui.label(tr!("In {}", new.parent.display()));
             ui.add_space(8.0);
             let edit = ui.add(egui::TextEdit::singleline(&mut new.name).id(id).desired_width(f32::INFINITY));
             if std::mem::take(&mut new.focus) {
@@ -464,9 +434,9 @@ impl App {
             }
             ui.add_space(10.0);
             let go = match new.transfer {
-                None => tr!("Create", "Создать"),
-                Some(false) => tr!("Move", "Переместить"),
-                Some(true) => tr!("Copy", "Копировать"),
+                None => tr!("Create"),
+                Some(false) => tr!("Move"),
+                Some(true) => tr!("Copy"),
             };
             if let Some(d) = form::buttons(ui, go, Main::Go, None, |_| {}) {
                 decision = Some(d);
@@ -510,9 +480,9 @@ impl App {
             ui.spacing_mut().item_spacing.y = 8.0;
             let n = batch.paths.len();
             ui.heading(match batch.dirs {
-                0 => tr!(format!("Rename {n} Files"), format!("Переименование файлов ({n})")),
-                d if d == n => tr!(format!("Rename {n} Folders"), format!("Переименование папок ({n})")),
-                _ => tr!(format!("Rename {n} Folders and Files"), format!("Переименование папок и файлов ({n})")),
+                0 => tr!("Rename {n} Files"),
+                d if d == n => tr!("Rename {n} Folders"),
+                _ => tr!("Rename {n} Folders and Files"),
             });
             ui.add_space(8.0);
             let mut changed = false;
@@ -524,7 +494,7 @@ impl App {
             let blank = crate::rename::blank(&batch.base, batch.number || placed);
             let ready = !waiting && !blank;
             egui::Grid::new("batch_rename_fields").num_columns(2).spacing([10.0, 14.0]).show(ui, |ui| {
-                ui.label(tr!("Name:", "Имя:"));
+                ui.label(tr!("Name:"));
                 ui.horizontal(|ui| {
                     // The field, then an "i" button with the placeholders.
                     let side = ui.spacing().interact_size.y;
@@ -541,12 +511,12 @@ impl App {
                     ui.add(info).on_hover_ui(template_help);
                 });
                 ui.end_row();
-                ui.label(tr!("Start at:", "Начать с:"));
+                ui.label(tr!("Start at:"));
                 ui.horizontal(|ui| {
                     let mut number = batch.number || placed;
                     changed |= ui.add_enabled(number, egui::DragValue::new(&mut batch.start).range(0..=999_999)).changed();
                     ui.add_space(10.0);
-                    changed |= ui.add_enabled(!placed, egui::Checkbox::new(&mut number, tr!("Add a number", "Добавлять номер"))).changed();
+                    changed |= ui.add_enabled(!placed, egui::Checkbox::new(&mut number, tr!("Add a number"))).changed();
                     if !placed {
                         batch.number = number;
                     }
@@ -628,11 +598,11 @@ impl App {
             }
             ui.add_space(14.0);
             let off = (!ready).then_some("");
-            let pressed = form::buttons(ui, tr!("Rename", "Переименовать"), Main::Go, off, |ui| {
+            let pressed = form::buttons(ui, tr!("Rename"), Main::Go, off, |ui| {
                 if blank {
-                    ui.weak(tr!("Type a name or add a number", "Введите имя или добавьте номер"));
+                    ui.weak(tr!("Type a name or add a number"));
                 } else if waiting {
-                    ui.weak(tr!("Reading the dates…", "Чтение дат…"));
+                    ui.weak(tr!("Reading the dates…"));
                 }
             });
             if let Some(d) = pressed {
@@ -665,12 +635,12 @@ impl App {
 fn template_help(ui: &mut Ui) {
     ui.set_max_width(460.0);
     let rows = [
-        ("{n}", tr!("the number: 01, 02…", "номер: 01, 02…")),
-        ("{n:4}", tr!("the number with four digits: 0001", "номер из четырёх цифр: 0001")),
-        ("{name}", tr!("the old name without its extension", "старое имя без расширения")),
-        ("{taken}", tr!("the date taken: 2024-05-16 10-30-15", "дата съёмки: 2024-05-16 10-30-15")),
-        ("{modified}", tr!("the date modified", "дата изменения")),
-        ("{taken:YYYY-MM-DD}", tr!("a date by a pattern of YYYY, MM, DD, HH, mm, ss", "дата по образцу из YYYY, MM, DD, HH, mm, ss")),
+        ("{n}", tr!("the number: 01, 02…")),
+        ("{n:4}", tr!("the number with four digits: 0001")),
+        ("{name}", tr!("the old name without its extension")),
+        ("{taken}", tr!("the date taken: 2024-05-16 10-30-15")),
+        ("{modified}", tr!("the date modified")),
+        ("{taken:YYYY-MM-DD}", tr!("a date by a pattern of YYYY, MM, DD, HH, mm, ss")),
     ];
     egui::Grid::new("template_help").num_columns(2).spacing([16.0, 6.0]).show(ui, |ui| {
         for (code, text) in rows {
@@ -683,9 +653,9 @@ fn template_help(ui: &mut Ui) {
     ui.separator();
     ui.add_space(2.0);
     let notes = [
-        tr!("A file without a date taken gets its date modified.", "Если даты съёмки в файле нет, берётся дата изменения."),
-        tr!("Without {n} the number is added after _.", "Без {n} номер добавляется после _."),
-        tr!("With \"Add a number\" off, equal names get (2), (3)…", "Со снятым флажком «Добавлять номер» совпавшие имена получают (2), (3)…"),
+        tr!("A file without a date taken gets its date modified.").to_string(),
+        tr!("Without {{n}} the number is added after _."),
+        tr!("With \"Add a number\" off, equal names get (2), (3)…").to_string(),
     ];
     for note in notes {
         ui.label(RichText::new(note).weak());
@@ -712,7 +682,7 @@ pub(super) fn close_cross(ui: &mut Ui) -> bool {
     }
     use super::icons::{self, Icon};
     icons::paint(ui.painter(), Icon::Close, rect.center(), icons::SIZE, visuals.fg_stroke.color, visuals.bg_fill);
-    response.on_hover_text(tr!("Close", "Закрыть")).clicked()
+    response.on_hover_text(tr!("Close")).clicked()
 }
 
 /// A press of one of `keys` without modifiers, taken out of the frame's

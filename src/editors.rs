@@ -126,7 +126,7 @@ pub fn open(editor: Option<&Editor>, files: &[PathBuf]) -> Result<(), String> {
             if hr >= 0 {
                 Ok(())
             } else {
-                Err((hr, tr!(format!("{name} did not open the file (error {hr:#x})"), format!("{name} не открыл файл (ошибка {hr:#x})"))))
+                Err((hr, tr!("{name} did not open the file (error {hr:#x})")))
             }
         };
         // Many handlers take one file at a time (E_FAIL for several, as
@@ -145,7 +145,7 @@ pub fn open(editor: Option<&Editor>, files: &[PathBuf]) -> Result<(), String> {
         return std::process::Command::new(&editor.id).args(files).spawn().map(|_| ()).map_err(|e| e.to_string());
     }
     let name = &editor.name;
-    Err(tr!(format!("{name} does not open files of this type"), format!("{name} не открывает файлы этого типа")))
+    Err(tr!("{name} does not open files of this type"))
 }
 
 /// `files` as a data object, which a handler is invoked with.
@@ -154,12 +154,12 @@ pub fn data_object(files: &[PathBuf]) -> Result<Com, String> {
     let ids: Vec<_> = files.iter().map(|f| unsafe { ILCreateFromPathW(wide(f).as_ptr()) }).collect();
     let made = (|| {
         if ids.iter().any(|id| id.is_null()) {
-            return Err(tr!("The file is not there", "Файла нет на месте").to_string());
+            return Err(tr!("The file is not there").to_string());
         }
         let mut array = null_mut();
         let hr = unsafe { SHCreateShellItemArrayFromIDLists(ids.len() as u32, ids.as_ptr().cast(), &mut array) };
         if hr < 0 || array.is_null() {
-            return Err(tr!(format!("error {hr:#x}"), format!("ошибка {hr:#x}")));
+            return Err(tr!("error {hr:#x}"));
         }
         let array = Com(array);
         let mut data = null_mut();
@@ -167,7 +167,7 @@ pub fn data_object(files: &[PathBuf]) -> Result<Com, String> {
             array.method::<BindToHandler>(ARRAY_BIND_TO_HANDLER)(array.0, null_mut(), &BHID_DataObject, &IID_IDATAOBJECT, &mut data)
         };
         if hr < 0 || data.is_null() {
-            return Err(tr!(format!("error {hr:#x}"), format!("ошибка {hr:#x}")));
+            return Err(tr!("error {hr:#x}"));
         }
         Ok(Com(data))
     })();
@@ -189,10 +189,7 @@ fn edit_verb(files: &[PathBuf]) -> Result<(), String> {
         };
         // Above 32 on success.
         if result as usize <= 32 {
-            return Err(tr!(
-                "Windows has no editor for this type: choose one in Edit With",
-                "В Windows нет редактора для этого типа: выберите его в «Редактировать в»"
-            )
+            return Err(tr!("Windows has no editor for this type: choose one in Edit With")
             .into());
         }
     }

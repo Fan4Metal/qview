@@ -394,18 +394,9 @@ pub fn format_name(path: &Path) -> &'static str {
 /// comes from the Microsoft Store.
 pub fn needs(path: &Path) -> Option<&'static str> {
     match extension(path).as_deref() {
-        Some("heic" | "heif" | "hif") => Some(tr!(
-            "HEIC needs the HEIF Image Extensions and the HEVC Video Extensions from the Microsoft Store",
-            "Для HEIC нужны расширения HEIF Image Extensions и HEVC Video Extensions из Microsoft Store"
-        )),
-        Some("avif") => Some(tr!(
-            "AVIF needs the AV1 Video Extension from the Microsoft Store",
-            "Для AVIF нужно расширение AV1 Video Extension из Microsoft Store"
-        )),
-        Some(ext) if RAW.contains(&ext) => Some(tr!(
-            "Camera RAW files need the Raw Image Extension from the Microsoft Store",
-            "Для RAW-файлов нужно расширение Raw Image Extension из Microsoft Store"
-        )),
+        Some("heic" | "heif" | "hif") => Some(tr!("HEIC needs the HEIF Image Extensions and the HEVC Video Extensions from the Microsoft Store")),
+        Some("avif") => Some(tr!("AVIF needs the AV1 Video Extension from the Microsoft Store")),
+        Some(ext) if RAW.contains(&ext) => Some(tr!("Camera RAW files need the Raw Image Extension from the Microsoft Store")),
         _ => None,
     }
 }

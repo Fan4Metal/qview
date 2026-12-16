@@ -51,8 +51,14 @@ impl Drop for ChangeDates {
 /// `t` as the field shows it: in the order the language writes dates.
 fn text_of(t: DateTime) -> String {
     tr!(
-        format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", t.year, t.month, t.day, t.hour, t.minute, t.second),
-        format!("{:02}.{:02}.{:04} {:02}:{:02}:{:02}", t.day, t.month, t.year, t.hour, t.minute, t.second)
+        ctx = "date and time",
+        "{year:04}-{month:02}-{day:02} {hour:02}:{minute:02}:{second:02}",
+        year = t.year,
+        month = t.month,
+        day = t.day,
+        hour = t.hour,
+        minute = t.minute,
+        second = t.second
     )
 }
 
@@ -161,7 +167,7 @@ impl ChangeDates {
 /// A shift in words: "+1 d 2 h 30 min".
 fn shift_text(s: i64) -> String {
     let a = s.abs();
-    let units = [(a / DAY, tr!("d", "дн")), (a % DAY / 3600, tr!("h", "ч")), (a % 3600 / 60, tr!("min", "мин")), (a % 60, tr!("s", "с"))];
+    let units = [(a / DAY, tr!("d")), (a % DAY / 3600, tr!("h")), (a % 3600 / 60, tr!("min")), (a % 60, tr!("s"))];
     let parts: Vec<String> = units.iter().filter(|(n, _)| *n > 0).map(|(n, u)| format!("{n} {u}")).collect();
     format!("{}{}", if s < 0 { "−" } else { "+" }, parts.join(" "))
 }
@@ -180,8 +186,8 @@ fn summary(ui: &mut Ui, first: Option<DateTime>, last: Option<DateTime>, shift: 
     let range = |a: DateTime, b: DateTime| if a == b { shown(a) } else { format!("{} — {}", shown(a), shown(b)) };
     let (Some(a), Some(b)) = (first, last) else {
         ui.horizontal(|ui| {
-            caption(ui, tr!("Date taken", "Дата съёмки"));
-            let none = if total == 1 { tr!("not in the file", "нет в файле") } else { tr!("not in the files", "нет в файлах") };
+            caption(ui, tr!("Date taken"));
+            let none = if total == 1 { tr!("not in the file") } else { tr!("not in the files") };
             ui.label(RichText::new(none).size(17.0).color(TEXT_WEAK));
         });
         return;
@@ -190,7 +196,7 @@ fn summary(ui: &mut Ui, first: Option<DateTime>, last: Option<DateTime>, shift: 
     // column of their own; the second line always there, so that the
     // window does not jump.
     egui::Grid::new("dates_summary").num_columns(2).spacing([12.0, 2.0]).show(ui, |ui| {
-        caption(ui, if total == 1 { tr!("Taken", "Снято") } else { tr!("Taken", "Сняты") });
+        caption(ui, if total == 1 { tr!("Taken") } else { tr!(ctx = "several images", "Taken") });
         ui.label(RichText::new(range(a, b)).size(17.0).color(TEXT_BRIGHT));
         ui.end_row();
         let new = (shifted(a, shift), shifted(b, shift));
@@ -205,10 +211,10 @@ fn summary(ui: &mut Ui, first: Option<DateTime>, last: Option<DateTime>, shift: 
                     chip(ui, &shift_text(shift));
                 }
                 (Some(_), Some(_)) => {
-                    ui.label(RichText::new(tr!("not shifted yet", "пока без сдвига")).size(15.0).color(TEXT_WEAK));
+                    ui.label(RichText::new(tr!("not shifted yet")).size(15.0).color(TEXT_WEAK));
                 }
                 _ => {
-                    ui.label(RichText::new(tr!("past the year 9999", "за пределами 9999 года")).size(15.0).color(ui.visuals().warn_fg_color));
+                    ui.label(RichText::new(tr!("past the year 9999")).size(15.0).color(ui.visuals().warn_fg_color));
                 }
             }
         });
@@ -216,9 +222,9 @@ fn summary(ui: &mut Ui, first: Option<DateTime>, last: Option<DateTime>, shift: 
     });
     if total > 1 {
         let dated = total - undated;
-        let mut line = tr!(format!("Photos: {dated}"), format!("Снимков: {dated}"));
+        let mut line = tr!("Photos: {dated}");
         if undated > 0 {
-            line += &tr!(format!(" · without a date: {undated}, they stay as they are"), format!(" · без даты: {undated}, остаются как есть"));
+            line += &tr!(" · without a date: {undated}, they stay as they are");
         }
         caption(ui, &line);
     }
@@ -244,15 +250,15 @@ impl App {
             ui.set_width(500.0);
             let what = match d.paths.as_slice() {
                 [path] => crate::app::file_name(path),
-                paths => tr!(format!("Images: {}", paths.len()), format!("Изображений: {}", paths.len())),
+                paths => tr!("Images: {}", paths.len()),
             };
-            form::header(ui, tr!("Change Date Taken", "Изменение даты съёмки"), &what);
+            form::header(ui, tr!("Change Date Taken"), &what);
             if !all_read {
                 card(ui, |ui| {
                     ui.horizontal(|ui| {
                         ui.spinner();
                         let read = d.read();
-                        ui.label(tr!(format!("Reading the dates: {read} of {total}…"), format!("Чтение дат: {read} из {total}…")));
+                        ui.label(tr!("Reading the dates: {read} of {total}…"));
                     });
                 });
             } else {
@@ -260,12 +266,12 @@ impl App {
                 ui.add_space(8.0);
                 card(ui, |ui| {
                     let (name, hint) = match (earliest, total) {
-                        (Some(_), 1) => (tr!("New date taken", "Новая дата съёмки"), None),
+                        (Some(_), 1) => (tr!("New date taken"), None),
                         (Some(_), _) => (
-                            tr!("New date of the earliest", "Новая дата первого снимка"),
-                            Some(tr!("The others move by as much", "Остальные сдвинутся на столько же")),
+                            tr!("New date of the earliest"),
+                            Some(tr!("The others move by as much")),
                         ),
-                        (None, _) => (tr!("Date taken", "Дата съёмки"), Some(tr!("Given to the JPEG files", "Добавляется в файлы JPEG"))),
+                        (None, _) => (tr!("Date taken"), Some(tr!("Given to the JPEG files"))),
                     };
                     let warn = ui.visuals().warn_fg_color;
                     row(ui, name, hint, 200.0, |ui| {
@@ -276,7 +282,7 @@ impl App {
                             edit = edit.text_color(warn);
                         }
                         let field = ui.add(edit);
-                        let field = if bad { field.on_hover_text(tr!("Not a date", "Это не дата")) } else { field };
+                        let field = if bad { field.on_hover_text(tr!("Not a date")) } else { field };
                         if field.changed()
                             && let (Some(new), Some((_, t))) = (parse_typed(&d.text), earliest)
                         {
@@ -286,16 +292,16 @@ impl App {
                     });
                     let Some((_, t)) = earliest else { return };
                     divider(ui);
-                    let hint = tr!("A camera's clock was wrong, or set to another time zone", "Часы камеры шли неверно или стояли в другом часовом поясе");
-                    let mut changed = row(ui, tr!("Shift", "Сдвиг"), None, 150.0, |ui| {
+                    let hint = tr!("A camera's clock was wrong, or set to another time zone");
+                    let mut changed = row(ui, tr!("Shift"), None, 150.0, |ui| {
                         ui.spacing_mut().item_spacing.x = 2.0;
                         // Right to left: the second first.
-                        let c = ui.selectable_value(&mut d.earlier, true, tr!("earlier", "раньше")).on_hover_text(hint).changed();
-                        c | ui.selectable_value(&mut d.earlier, false, tr!("later", "позже")).on_hover_text(hint).changed()
+                        let c = ui.selectable_value(&mut d.earlier, true, tr!("earlier")).on_hover_text(hint).changed();
+                        c | ui.selectable_value(&mut d.earlier, false, tr!("later")).on_hover_text(hint).changed()
                     });
                     ui.horizontal(|ui| {
                         ui.spacing_mut().interact_size.x = 58.0;
-                        let units = [tr!(" d", " дн"), tr!(" h", " ч"), tr!(" min", " мин"), tr!(" s", " с")];
+                        let units = [tr!(" d"), tr!(" h"), tr!(" min"), tr!(" s")];
                         let limits = [99_999, 23, 59, 59];
                         for ((part, unit), limit) in d.parts.iter_mut().zip(units).zip(limits) {
                             changed |= ui.add(egui::DragValue::new(part).range(0..=limit).suffix(unit).speed(0.2)).changed();
@@ -305,14 +311,14 @@ impl App {
                             ui.spacing_mut().item_spacing.x = 4.0;
                             let mut step = None;
                             for by in [3600, -3600] {
-                                let text = if by > 0 { tr!("+1 h", "+1 ч") } else { tr!("−1 h", "−1 ч") };
-                                let tip = tr!("For a time zone or summer time", "Для часового пояса или летнего времени");
+                                let text = if by > 0 { tr!("+1 h") } else { tr!("−1 h") };
+                                let tip = tr!("For a time zone or summer time");
                                 if ui.add(egui::Button::new(RichText::new(text).size(13.0)).min_size(egui::vec2(44.0, 0.0))).on_hover_text(tip).clicked() {
                                     step = Some(by);
                                 }
                             }
                             if d.shift != 0
-                                && ui.add(egui::Button::new(RichText::new("↺").size(13.0))).on_hover_text(tr!("No shift", "Без сдвига")).clicked()
+                                && ui.add(egui::Button::new(RichText::new("↺").size(13.0))).on_hover_text(tr!("No shift")).clicked()
                             {
                                 step = Some(-d.shift);
                             }
@@ -349,35 +355,26 @@ impl App {
                     }
                     if dated.len() > 3 {
                         let more = dated.len() - 3;
-                        note(ui, &tr!(format!("and {more} more"), format!("и ещё {more}")));
+                        note(ui, &tr!("and {more} more"));
                     }
                 }
                 if fixed > 0 {
-                    note(ui, &tr!(
-                        format!("{fixed} of a type whose dates qview does not change (RAW…) keep them"),
-                        format!("Файлы типов, в которых qview не меняет даты (RAW…), сохраняют их: {fixed}")
-                    ));
+                    note(ui, &tr!("{fixed} of a type whose dates qview does not change (RAW…) keep them"));
                 }
                 if earliest.is_none() && others > 0 {
-                    note(ui, &tr!(
-                        format!("Only a JPEG can be given a date; files left as they are: {others}"),
-                        format!("Дату можно добавить только в JPEG; остаются как есть: {others}")
-                    ));
+                    note(ui, &tr!("Only a JPEG can be given a date; files left as they are: {others}"));
                 }
             }
             // The file's own dates: both switches on one line.
             ui.add_space(8.0);
             card(ui, |ui| {
                 ui.horizontal(|ui| {
-                    let hint = tr!(
-                        "Set the file's dates, as Explorer shows them, to the date taken: copying a file gives it a new date created; the date modified otherwise stays as it was",
-                        "Выставить даты файла, которые показывает Проводник, по дате съёмки: при копировании файл получает новую дату создания; дата изменения иначе остаётся прежней"
-                    );
-                    ui.label(tr!("File dates from the date taken", "Даты файла по дате съёмки")).on_hover_text(hint);
+                    let hint = tr!("Set the file's dates, as Explorer shows them, to the date taken: copying a file gives it a new date created; the date modified otherwise stays as it was");
+                    ui.label(tr!("File dates from the date taken")).on_hover_text(hint);
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         // Right to left: the last first; a click on a name
                         // switches it too.
-                        let names = [tr!("created", "создания"), tr!("modified", "изменения")];
+                        let names = [tr!("created"), tr!("modified")];
                         for i in [1, 0] {
                             if ui.add(egui::Label::new(names[i]).sense(egui::Sense::click())).clicked() {
                                 d.file_dates[i] = !d.file_dates[i];
@@ -390,11 +387,11 @@ impl App {
                     });
                 });
             });
-            note(ui, tr!("The pictures stay as they are; Ctrl+Z puts the dates back.", "Изображения не меняются; Ctrl+Z вернёт прежние даты."));
+            note(ui, tr!("The pictures stay as they are; Ctrl+Z puts the dates back."));
             ui.add_space(12.0);
             let in_range = earliest.is_none_or(|(_, t)| shifted(t, d.shift).is_some());
             let can = all_read && in_range && (typed.is_some() || d.text.trim().is_empty() && earliest.is_some()) && !d.jobs().is_empty();
-            decision = form::buttons(ui, tr!("Change", "Изменить"), Main::Go, (!can).then_some(""), |_| {});
+            decision = form::buttons(ui, tr!("Change"), Main::Go, (!can).then_some(""), |_| {});
             if entered && can {
                 decision = Some(true);
             }

@@ -133,10 +133,7 @@ pub fn decode<R: Read + Seek>(mut r: R) -> Result<Image, String> {
     }
     // Saved with "Maximize Compatibility" off: the composite is blank.
     if resource(&parts.resources, VERSION_INFO).is_some_and(|v| v.get(4) == Some(&0)) {
-        return Err(tr!(
-            "The document has no composite image: it was saved with \"Maximize Compatibility\" off",
-            "В документе нет составного изображения: он сохранён без «Максимальной совместимости»"
-        )
+        return Err(tr!("The document has no composite image: it was saved with \"Maximize Compatibility\" off")
         .to_string());
     }
     match (h.mode, h.depth) {

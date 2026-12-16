@@ -94,7 +94,7 @@ pub(super) fn buttons(ui: &mut Ui, main: &str, kind: Main, off: Option<&str>, af
         if response.clicked() {
             decision = Some(true);
         }
-        if ui.add(egui::Button::new(text(tr!("Cancel", "Отмена"))).min_size(CANCEL)).clicked() {
+        if ui.add(egui::Button::new(text(tr!("Cancel"))).min_size(CANCEL)).clicked() {
             decision = Some(false);
         }
         after(ui);

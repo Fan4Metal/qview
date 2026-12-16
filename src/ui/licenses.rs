@@ -51,8 +51,8 @@ impl Part {
             Part::Program => "qview: MIT",
             Part::Heif => "libheif, libde265: GNU LGPL v3",
             Part::Dav1d => "dav1d: BSD 2-Clause",
-            Part::Unrar => tr!("UnRAR: its own licence", "UnRAR: собственная лицензия"),
-            Part::Crates => tr!("Libraries and fonts", "Библиотеки и шрифты"),
+            Part::Unrar => tr!("UnRAR: its own licence"),
+            Part::Crates => tr!("Libraries and fonts"),
         }
     }
 
@@ -107,7 +107,7 @@ impl LicensesView {
             let list = Rect::from_min_size(rect.min, vec2(LIST, rect.height()));
             let mut list_ui = ui.new_child(egui::UiBuilder::new().max_rect(list));
             list_ui.label(
-                RichText::new(tr!("Licenses", "Лицензии")).size(18.0).strong().color(visuals.strong_text_color()),
+                RichText::new(tr!("Licenses")).size(18.0).strong().color(visuals.strong_text_color()),
             );
             list_ui.add_space(8.0);
             for part in Part::ALL {
@@ -119,10 +119,7 @@ impl LicensesView {
             }
             list_ui.add_space(12.0);
             list_ui.label(
-                RichText::new(tr!(
-                    "qview is under the MIT License, without any warranty. The libraries it includes and the fonts of its interface keep their own licences, reproduced here.",
-                    "qview распространяется под лицензией MIT, без каких-либо гарантий. Входящие в него библиотеки и шрифты интерфейса сохраняют свои лицензии, приведённые здесь."
-                ))
+                RichText::new(tr!("qview is under the MIT License, without any warranty. The libraries it includes and the fonts of its interface keep their own licences, reproduced here."))
                 .size(12.0)
                 .color(visuals.weak_text_color()),
             );
@@ -235,7 +232,7 @@ impl LicensesView {
         icons::paint(ui.painter(), Icon::Search, r.center(), icons::SIZE, weak, ui.visuals().window_fill);
         let resp = ui.add(
             egui::TextEdit::singleline(&mut self.query)
-                .hint_text(tr!("Search", "Поиск"))
+                .hint_text(tr!("Search"))
                 .desired_width(260.0)
                 .id(egui::Id::new("licenses_search")),
         );
@@ -261,7 +258,7 @@ impl LicensesView {
             resp.surrender_focus();
         }
         if !self.query.is_empty()
-            && super::icon_button(ui, Icon::Clear, false, tr!("Clear the search", "Очистить поиск")).clicked()
+            && super::icon_button(ui, Icon::Clear, false, tr!("Clear the search")).clicked()
         {
             self.query.clear();
         }
@@ -273,11 +270,11 @@ impl LicensesView {
         }
         let any = !self.found.is_empty();
         ui.add_enabled_ui(any, |ui| {
-            let tip = tr!("The previous match (Shift+Enter, Shift+F3)", "Предыдущее совпадение (Shift+Enter, Shift+F3)");
+            let tip = tr!("The previous match (Shift+Enter, Shift+F3)");
             if super::icon_button(ui, Icon::Up, false, tip).clicked() {
                 self.step(true);
             }
-            let tip = tr!("The next match (Enter, F3)", "Следующее совпадение (Enter, F3)");
+            let tip = tr!("The next match (Enter, F3)");
             if super::icon_button(ui, Icon::Down, false, tip).clicked() {
                 self.step(false);
             }
@@ -285,7 +282,7 @@ impl LicensesView {
         let count = if any {
             format!("{} / {}", self.current + 1, self.found.len())
         } else {
-            tr!("Not found", "Не найдено").to_owned()
+            tr!("Not found").to_owned()
         };
         ui.label(RichText::new(count).size(12.0).color(weak));
     }

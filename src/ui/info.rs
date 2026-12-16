@@ -60,7 +60,7 @@ impl App {
             .show(root_ui, |ui| {
                 egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                     if sections.is_empty() {
-                        ui.label(RichText::new(tr!("No image", "Нет изображения")).color(TEXT_WEAK));
+                        ui.label(RichText::new(tr!("No image")).color(TEXT_WEAK));
                     } else if image {
                         histogram_section(ui, &mut open, &mut channels, histogram.as_ref().map(|h| h.as_deref()), marks);
                         colour_section(ui, &mut colour_open, colour);
@@ -69,11 +69,11 @@ impl App {
                         draw_section(ui, section, rating.filter(|_| k == 0).map(|r| (r, can_rate)), &mut rate);
                     }
                     if reading {
-                        ui.label(RichText::new(tr!("Reading…", "Чтение…")).color(TEXT_WEAK));
+                        ui.label(RichText::new(tr!("Reading…")).color(TEXT_WEAK));
                     }
                     if let Some(gps) = gps {
                         ui.add_space(4.0);
-                        if ui.button(tr!("Show on Map", "Показать на карте")).clicked() {
+                        if ui.button(tr!("Show on Map")).clicked() {
                             let (lat, lon) = (gps.latitude, gps.longitude);
                             let url = format!("https://www.openstreetmap.org/?mlat={lat:.6}&mlon={lon:.6}#map=16/{lat:.6}/{lon:.6}");
                             crate::win::shell_open(url);
@@ -112,62 +112,62 @@ impl App {
         };
         let mut section = match of {
             StatsOf::Folder(dir) => {
-                let mut s = Section { title: tr!("Folder", "Папка"), rows: Vec::new() };
-                s.rows.push((tr!("Name", "Имя"), crate::app::file_name(dir)));
+                let mut s = Section { title: tr!("Folder"), rows: Vec::new() };
+                s.rows.push((tr!("Name"), crate::app::file_name(dir)));
                 if let Some(parent) = dir.parent() {
-                    s.rows.push((tr!("Location", "Расположение"), parent.display().to_string()));
+                    s.rows.push((tr!(ctx = "file", "Location"), parent.display().to_string()));
                 }
                 s
             }
             StatsOf::Comic(archive) => {
-                let mut s = Section { title: tr!("Comic Book", "Комикс"), rows: Vec::new() };
-                s.rows.push((tr!("Name", "Имя"), crate::app::file_name(archive)));
+                let mut s = Section { title: tr!("Comic Book"), rows: Vec::new() };
+                s.rows.push((tr!("Name"), crate::app::file_name(archive)));
                 if let Some(parent) = archive.parent() {
-                    s.rows.push((tr!("Location", "Расположение"), parent.display().to_string()));
+                    s.rows.push((tr!(ctx = "file", "Location"), parent.display().to_string()));
                 }
                 if let Ok(m) = std::fs::metadata(archive) {
-                    s.rows.push((tr!("File size", "Размер файла"), format::file_size(m.len())));
+                    s.rows.push((tr!("File size"), format::file_size(m.len())));
                 }
                 s
             }
             StatsOf::Files(paths) => {
-                let mut s = Section { title: tr!("Chosen", "Выбрано"), rows: Vec::new() };
-                s.rows.push((tr!("Images", "Изображений"), paths.len().to_string()));
+                let mut s = Section { title: tr!("Chosen"), rows: Vec::new() };
+                s.rows.push((tr!(ctx = "count", "Images"), paths.len().to_string()));
                 s
             }
         };
         match stats {
-            Some(Err(e)) => section.rows.push((tr!("Cannot read", "Не читается"), e)),
+            Some(Err(e)) => section.rows.push((tr!("Cannot read"), e)),
             Some(Ok(st)) => {
                 let comic = matches!(of, StatsOf::Comic(_));
                 if comic {
-                    section.rows.push((tr!("Pages", "Страниц"), st.images.to_string()));
+                    section.rows.push((tr!(ctx = "count", "Pages"), st.images.to_string()));
                 }
                 if let Some(folders) = st.folders {
-                    section.rows.push((tr!("Images", "Изображений"), st.images.to_string()));
-                    section.rows.push((tr!("Sub-folders", "Подпапок"), folders.to_string()));
+                    section.rows.push((tr!(ctx = "count", "Images"), st.images.to_string()));
+                    section.rows.push((tr!("Sub-folders"), folders.to_string()));
                 } else if st.places > 1 {
-                    section.rows.push((tr!("In folders", "В папках"), st.places.to_string()));
+                    section.rows.push((tr!("In folders"), st.places.to_string()));
                 }
                 if st.images > 0 {
-                    section.rows.push((tr!("Size", "Размер"), format::file_size(st.bytes)));
+                    section.rows.push((tr!("Size"), format::file_size(st.bytes)));
                 }
                 if let Some(taken) = range(st.taken) {
                     let some = if st.dated < st.images {
-                        tr!(format!(" ({} of {})", st.dated, st.images), format!(" (у {} из {})", st.dated, st.images))
+                        tr!(" ({} of {})", st.dated, st.images)
                     } else {
                         String::new()
                     };
-                    section.rows.push((tr!("Taken", "Сняты"), format!("{taken}{some}")));
+                    section.rows.push((tr!(ctx = "several images", "Taken"), format!("{taken}{some}")));
                 }
                 if let Some(modified) = range(st.modified) {
-                    section.rows.push((tr!("Modified", "Изменены"), modified));
+                    section.rows.push((tr!(ctx = "several images", "Modified"), modified));
                 }
                 if let Some((modified, created)) = st.dates {
                     let (m, c) = if comic {
-                        (tr!("File modified", "Файл изменён"), tr!("File created", "Файл создан"))
+                        (tr!("File modified"), tr!("File created"))
                     } else {
-                        (tr!("Folder modified", "Папка изменена"), tr!("Folder created", "Папка создана"))
+                        (tr!("Folder modified"), tr!("Folder created"))
                     };
                     if let Some(d) = crate::win::local_date_time(modified).filter(|_| modified != 0) {
                         section.rows.push((m, d));
@@ -180,7 +180,7 @@ impl App {
             None => {}
         }
         if counting {
-            section.rows.push(("", tr!("Counting…", "Подсчёт…").to_string()));
+            section.rows.push(("", tr!("Counting…").to_string()));
         }
         vec![section]
     }
@@ -204,60 +204,60 @@ impl App {
         // What the decoder found, when the image is on screen.
         let picture = self.shown.as_ref().filter(|(p, _)| p == path).map(|(_, picture)| picture);
         let meta = picture.map(|picture| &picture.meta);
-        let mut file = Section { title: tr!("File", "Файл"), rows: Vec::new() };
-        file.rows.push((tr!("Name", "Имя"), crate::app::file_name(path)));
+        let mut file = Section { title: tr!("File"), rows: Vec::new() };
+        file.rows.push((tr!("Name"), crate::app::file_name(path)));
         if let Some(parent) = path.parent() {
-            file.rows.push((tr!("Folder", "Папка"), parent.display().to_string()));
+            file.rows.push((tr!("Folder"), parent.display().to_string()));
         }
         let size = info.as_ref().map(|i| i.file_size).or(meta.map(|m| m.file_size)).filter(|&s| s > 0);
         if let Some(size) = size {
-            file.rows.push((tr!("Size", "Размер"), format::exact_size(size)));
+            file.rows.push((tr!("Size"), format::exact_size(size)));
         }
         let date = |t: u64| crate::win::local_date_time(t).filter(|_| t != 0);
         if let Some(d) = info.as_ref().and_then(|i| date(i.modified)) {
-            file.rows.push((tr!("Modified", "Изменён"), d));
+            file.rows.push((tr!(ctx = "file", "Modified"), d));
         }
         if let Some(d) = info.as_ref().and_then(|i| date(i.created)) {
-            file.rows.push((tr!("Created", "Создан"), d));
+            file.rows.push((tr!(ctx = "file", "Created"), d));
         }
         let mut sections = vec![file];
         let Some(info) = info else { return sections };
         let x = &info.exif;
 
-        let mut image = Section { title: tr!("Image", "Изображение"), rows: Vec::new() };
+        let mut image = Section { title: tr!("Image"), rows: Vec::new() };
         if let Some((w, h)) = meta.map(|m| (m.width, m.height)).or(info.size) {
-            image.rows.push((tr!("Dimensions", "Размеры"), format::dimensions(w, h)));
-            image.rows.push((tr!("Proportions", "Пропорции"), format::aspect(w, h)));
-            image.rows.push((tr!("Print at 300 dpi", "Отпечаток при 300 dpi"), format::print_size(w, h, 300.0)));
+            image.rows.push((tr!("Dimensions"), format::dimensions(w, h)));
+            image.rows.push((tr!("Proportions"), format::aspect(w, h)));
+            image.rows.push((tr!("Print at 300 dpi"), format::print_size(w, h, 300.0)));
         }
         if let Some((dx, dy)) = info.dpi {
-            image.rows.push((tr!("Resolution", "Разрешение"), format::dpi(dx, dy)));
+            image.rows.push((tr!("Resolution"), format::dpi(dx, dy)));
         }
         if let Some(m) = meta {
-            let animated = if m.animated { tr!(", animated", ", анимация") } else { "" };
+            let animated = if m.animated { tr!(", animated") } else { "" };
             let format = if m.is_drawing() {
-                tr!(format!("{}, vector", m.format), format!("{}, векторный", m.format))
+                tr!("{}, vector", m.format)
             } else {
-                tr!(format!("{}, {}-bit{animated}", m.format, m.bits), format!("{}, {} бит{animated}", m.format, m.bits))
+                tr!("{}, {}-bit{animated}", m.format, m.bits)
             };
-            image.rows.push((tr!("Format", "Формат"), format));
+            image.rows.push((tr!("Format"), format));
             if m.pages > 1 {
                 let (i, n) = (m.page + 1, m.pages);
-                let title = if m.format == "TIFF" { tr!("Page", "Страница") } else { tr!("Image in the file", "Изображение в файле") };
-                image.rows.push((title, tr!(format!("{i} of {n}"), format!("{i} из {n}"))));
+                let title = if m.format == "TIFF" { tr!("Page") } else { tr!("Image in the file") };
+                image.rows.push((title, tr!("{i} of {n}")));
             }
             if let Some(alpha) = m.alpha {
-                image.rows.push((tr!("Alpha channel", "Альфа-канал"), if alpha { tr!("yes", "есть") } else { tr!("no", "нет") }.into()));
+                image.rows.push((tr!("Alpha channel"), if alpha { tr!("yes") } else { tr!("no") }.into()));
             }
         }
         if let Some(jpeg) = &info.jpeg {
-            image.rows.push((tr!("JPEG compression", "Сжатие JPEG"), jpeg_coding(jpeg)));
+            image.rows.push((tr!("JPEG compression"), jpeg_coding(jpeg)));
         }
         if let Some(a) = &info.animation {
-            image.rows.push((tr!("Frames", "Кадров"), a.frames.to_string()));
-            image.rows.push((tr!("Duration", "Длительность"), format::seconds(a.duration)));
-            let plays = a.loops.map_or_else(|| tr!("endlessly", "бесконечно").to_string(), |n| n.to_string());
-            image.rows.push((tr!("Plays", "Проигрываний"), plays));
+            image.rows.push((tr!("Frames"), a.frames.to_string()));
+            image.rows.push((tr!("Duration"), format::seconds(a.duration)));
+            let plays = a.loops.map_or_else(|| tr!("endlessly").to_string(), |n| n.to_string());
+            image.rows.push((tr!("Plays"), plays));
         }
         // The texture is smaller when the GPU cannot hold the image; a
         // drawing's is drawn larger to stay sharp (`svg::view_scale`).
@@ -265,80 +265,80 @@ impl App {
             let (tw, th) = picture.texture.size();
             if picture.meta.is_drawing() {
                 if (tw, th) != (picture.meta.width, picture.meta.height) {
-                    image.rows.push((tr!("Drawn at", "Отрисовано в"), format!("{tw} × {th}")));
+                    image.rows.push((tr!("Drawn at"), format!("{tw} × {th}")));
                 }
             } else if tw < picture.meta.width || th < picture.meta.height {
-                let shown = tr!(format!("{tw} × {th}, the GPU's limit"), format!("{tw} × {th}, предел видеокарты"));
-                image.rows.push((tr!("Shown at", "Показано"), shown));
+                let shown = tr!("{tw} × {th}, the GPU's limit");
+                image.rows.push((tr!("Shown at"), shown));
             }
         }
         if let Some(o) = x.orientation.filter(|&o| o != 1) {
-            image.rows.push((tr!("Orientation", "Ориентация"), orientation(o)));
+            image.rows.push((tr!("Orientation"), orientation(o)));
         }
         let profile = info.profile.clone().or_else(|| (x.color_space == Some(1)).then(|| "sRGB".to_string()));
         if let Some(profile) = profile {
-            image.rows.push((tr!("Colour profile", "Цветовой профиль"), profile));
+            image.rows.push((tr!("Colour profile"), profile));
         }
         sections.push(image);
 
-        let mut shot = Section { title: tr!("Shooting", "Съёмка"), rows: Vec::new() };
+        let mut shot = Section { title: tr!("Shooting"), rows: Vec::new() };
         if let Some(camera) = format::camera(x.make.as_deref(), x.model.as_deref()) {
-            shot.rows.push((tr!("Camera", "Камера"), camera));
+            shot.rows.push((tr!("Camera"), camera));
         }
         if let Some(lens) = &x.lens {
-            shot.rows.push((tr!("Lens", "Объектив"), lens.clone()));
+            shot.rows.push((tr!("Lens"), lens.clone()));
         }
         if let Some(d) = x.taken.and_then(crate::win::date_time) {
-            shot.rows.push((tr!("Date taken", "Дата съёмки"), d));
+            shot.rows.push((tr!("Date taken"), d));
         }
         if let Some(t) = x.exposure.filter(|&t| t > 0.0) {
-            shot.rows.push((tr!("Exposure", "Выдержка"), format::exposure(t)));
+            shot.rows.push((tr!("Exposure"), format::exposure(t)));
         }
         if let Some(f) = x.f_number.filter(|&f| f > 0.0) {
-            shot.rows.push((tr!("Aperture", "Диафрагма"), format::aperture(f)));
+            shot.rows.push((tr!("Aperture"), format::aperture(f)));
         }
         if let Some(iso) = x.iso.filter(|&i| i > 0) {
             shot.rows.push(("ISO", iso.to_string()));
         }
         if let Some(focal) = format::focal(x.focal.filter(|&f| f > 0.0), x.focal_35) {
-            shot.rows.push((tr!("Focal length", "Фокусное расстояние"), focal));
+            shot.rows.push((tr!("Focal length"), focal));
         }
         if let Some(ev) = x.bias.filter(|ev| ev.abs() >= 0.05) {
-            shot.rows.push((tr!("Exposure bias", "Экспокоррекция"), format::bias(ev)));
+            shot.rows.push((tr!("Exposure bias"), format::bias(ev)));
         }
         // Bit 5: no flash at all.
         if let Some(flash) = x.flash.filter(|f| f & 0x20 == 0) {
-            let fired = if flash & 1 != 0 { tr!("Fired", "Сработала") } else { tr!("Did not fire", "Не сработала") };
-            shot.rows.push((tr!("Flash", "Вспышка"), fired.into()));
+            let fired = if flash & 1 != 0 { tr!("Fired") } else { tr!("Did not fire") };
+            shot.rows.push((tr!("Flash"), fired.into()));
         }
         if let Some(p) = x.program {
-            shot.rows.push((tr!("Exposure program", "Режим съёмки"), program(p).into()));
+            shot.rows.push((tr!("Exposure program"), program(p).into()));
         }
         if let Some(m) = x.metering {
-            shot.rows.push((tr!("Metering", "Замер экспозиции"), metering(m).into()));
+            shot.rows.push((tr!("Metering"), metering(m).into()));
         }
         if let Some(w) = x.white_balance {
-            let wb = if w == 0 { tr!("Auto", "Автоматический") } else { tr!("Manual", "Ручной") };
-            shot.rows.push((tr!("White balance", "Баланс белого"), wb.into()));
+            let wb = if w == 0 { tr!(ctx = "white balance", "Auto") } else { tr!("Manual") };
+            shot.rows.push((tr!("White balance"), wb.into()));
         }
         if let Some(d) = x.distance {
-            shot.rows.push((tr!("Subject distance", "Расстояние до объекта"), format::distance(d)));
+            shot.rows.push((tr!("Subject distance"), format::distance(d)));
         }
         if let Some(z) = x.zoom {
-            shot.rows.push((tr!("Digital zoom", "Цифровой зум"), format::ratio(z)));
+            shot.rows.push((tr!("Digital zoom"), format::ratio(z)));
         }
         if let Some(software) = &x.software {
-            shot.rows.push((tr!("Software", "Программа"), software.clone()));
+            shot.rows.push((tr!("Software"), software.clone()));
         }
         sections.push(shot);
 
-        let mut about = Section { title: tr!("Description", "Описание"), rows: Vec::new() };
+        let mut about = Section { title: tr!("Description"), rows: Vec::new() };
         for (label, value) in [
-            (tr!("Title", "Название"), &x.title),
-            (tr!("Authors", "Авторы"), &x.artist),
-            (tr!("Comment", "Комментарий"), &x.comment),
-            (tr!("Tags", "Теги"), &x.keywords),
-            (tr!("Copyright", "Авторские права"), &x.copyright),
+            (tr!("Title"), &x.title),
+            (tr!("Authors"), &x.artist),
+            (tr!("Comment"), &x.comment),
+            (tr!("Tags"), &x.keywords),
+            (tr!("Copyright"), &x.copyright),
         ] {
             if let Some(value) = value {
                 about.rows.push((label, value.clone()));
@@ -347,14 +347,14 @@ impl App {
         sections.push(about);
 
         if let Some(gps) = x.gps {
-            let mut place = Section { title: tr!("Location", "Место съёмки"), rows: Vec::new() };
+            let mut place = Section { title: tr!("Location"), rows: Vec::new() };
             // With a point, as maps take them, whatever the language.
-            place.rows.push((tr!("Coordinates", "Координаты"), format!("{:.6}, {:.6}", gps.latitude, gps.longitude)));
+            place.rows.push((tr!("Coordinates"), format!("{:.6}, {:.6}", gps.latitude, gps.longitude)));
             if let Some(alt) = gps.altitude {
-                place.rows.push((tr!("Altitude", "Высота"), format::metres(alt)));
+                place.rows.push((tr!("Altitude"), format::metres(alt)));
             }
             if let Some((degrees, magnetic)) = gps.direction {
-                place.rows.push((tr!("Direction", "Направление"), format::direction(degrees, magnetic)));
+                place.rows.push((tr!("Direction"), format::direction(degrees, magnetic)));
             }
             sections.push(place);
         }
@@ -367,13 +367,13 @@ impl App {
 /// show them.
 fn orientation(o: u32) -> String {
     let what = match o {
-        2 => tr!("mirrored", "отражение"),
-        3 => tr!("turned 180°", "поворот на 180°"),
-        4 => tr!("flipped upside down", "отражение сверху вниз"),
-        5 => tr!("mirrored, turned 90° anticlockwise", "отражение и поворот на 90° против часовой"),
-        6 => tr!("turned 90° clockwise", "поворот на 90° по часовой"),
-        7 => tr!("mirrored, turned 90° clockwise", "отражение и поворот на 90° по часовой"),
-        _ => tr!("turned 90° anticlockwise", "поворот на 90° против часовой"),
+        2 => tr!("mirrored"),
+        3 => tr!("turned 180°"),
+        4 => tr!("flipped upside down"),
+        5 => tr!("mirrored, turned 90° anticlockwise"),
+        6 => tr!("turned 90° clockwise"),
+        7 => tr!("mirrored, turned 90° clockwise"),
+        _ => tr!("turned 90° anticlockwise"),
     };
     format!("{o}: {what}")
 }
@@ -381,45 +381,45 @@ fn orientation(o: u32) -> String {
 /// How a JPEG is compressed: `progressive, 4:2:0`.
 fn jpeg_coding(jpeg: &crate::info::JpegCoding) -> String {
     let kind = if jpeg.lossless() {
-        tr!("lossless", "без потерь")
+        tr!("lossless")
     } else if jpeg.progressive() {
-        tr!("progressive", "прогрессивное")
+        tr!("progressive")
     } else if jpeg.process % 8 == 1 {
-        tr!("extended", "расширенное")
+        tr!("extended")
     } else {
-        tr!("baseline", "базовое")
+        tr!("baseline")
     };
     let mut parts = vec![kind.to_string()];
     if jpeg.arithmetic() {
-        parts.push(tr!("arithmetic coding", "арифметическое кодирование").into());
+        parts.push(tr!("arithmetic coding").into());
     }
-    parts.push(jpeg.subsampling().unwrap_or_else(|| tr!("greyscale", "оттенки серого").into()));
+    parts.push(jpeg.subsampling().unwrap_or_else(|| tr!("greyscale").into()));
     parts.join(", ")
 }
 
 /// The EXIF ExposureProgram `p` (1 to 8).
 fn program(p: u32) -> &'static str {
     match p {
-        1 => tr!("Manual", "Ручной"),
-        2 => tr!("Program", "Программный"),
-        3 => tr!("Aperture priority", "Приоритет диафрагмы"),
-        4 => tr!("Shutter priority", "Приоритет выдержки"),
-        5 => tr!("Creative (depth of field)", "Творческий (глубина резкости)"),
-        6 => tr!("Action (fast shutter)", "Спорт (короткая выдержка)"),
-        7 => tr!("Portrait", "Портрет"),
-        _ => tr!("Landscape", "Пейзаж"),
+        1 => tr!("Manual"),
+        2 => tr!("Program"),
+        3 => tr!("Aperture priority"),
+        4 => tr!("Shutter priority"),
+        5 => tr!("Creative (depth of field)"),
+        6 => tr!("Action (fast shutter)"),
+        7 => tr!(ctx = "scene", "Portrait"),
+        _ => tr!(ctx = "scene", "Landscape"),
     }
 }
 
 /// The EXIF MeteringMode `m` (1 to 6).
 fn metering(m: u32) -> &'static str {
     match m {
-        1 => tr!("Average", "Средний по кадру"),
-        2 => tr!("Centre-weighted", "Центровзвешенный"),
-        3 => tr!("Spot", "Точечный"),
-        4 => tr!("Multi-spot", "Многоточечный"),
-        5 => tr!("Pattern (matrix)", "Оценочный (матричный)"),
-        _ => tr!("Partial", "Частичный"),
+        1 => tr!("Average"),
+        2 => tr!("Centre-weighted"),
+        3 => tr!("Spot"),
+        4 => tr!("Multi-spot"),
+        5 => tr!("Pattern (matrix)"),
+        _ => tr!("Partial"),
     }
 }
 
@@ -447,7 +447,7 @@ fn rating_row(ui: &mut Ui, rating: u8, enabled: bool) -> Option<u8> {
     ui.horizontal(|ui| {
         ui.allocate_ui_with_layout(vec2(label_width, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
             ui.set_width(label_width);
-            ui.label(RichText::new(tr!("Rating", "Рейтинг")).color(TEXT_WEAK));
+            ui.label(RichText::new(tr!("Rating")).color(TEXT_WEAK));
         });
         ui.spacing_mut().item_spacing.x = 1.0;
         let sense = if enabled { Sense::click() } else { Sense::hover() };
@@ -458,7 +458,7 @@ fn rating_row(ui: &mut Ui, rating: u8, enabled: bool) -> Option<u8> {
             let response = if !enabled {
                 response
             } else if n == rating {
-                response.on_hover_text(crate::keymap::with_key(tr!("Remove the rating", "Снять рейтинг"), crate::input::Cmd::Rate(0)))
+                response.on_hover_text(crate::keymap::with_key(tr!("Remove the rating"), crate::input::Cmd::Rate(0)))
             } else {
                 let stars = crate::format::stars(n as u32);
                 response.on_hover_text(crate::keymap::with_key(&stars, crate::input::Cmd::Rate(n)))
@@ -501,7 +501,7 @@ enum ColourState {
 /// swatch, in hex, as RGB and its alpha when not opaque, and where it is.
 fn colour_section(ui: &mut Ui, open: &mut bool, state: ColourState) {
     ui.add_space(4.0);
-    if fold_heading(ui, tr!("Colour", "Цвет"), *open).clicked() {
+    if fold_heading(ui, tr!("Colour"), *open).clicked() {
         *open = !*open;
     }
     if !*open {
@@ -513,9 +513,9 @@ fn colour_section(ui: &mut Ui, open: &mut bool, state: ColourState) {
         ColourState::Picked(p) => p,
         other => {
             let text = match other {
-                ColourState::Reading => tr!("Reading…", "Чтение…"),
-                ColourState::Unavailable => tr!("Not available", "Недоступен"),
-                _ => tr!("Point at the image", "Наведите указатель на изображение"),
+                ColourState::Reading => tr!("Reading…"),
+                ColourState::Unavailable => tr!("Not available"),
+                _ => tr!("Point at the image"),
             };
             ui.label(RichText::new(text).color(TEXT_WEAK));
             ui.add_space(6.0);
@@ -536,9 +536,9 @@ fn colour_section(ui: &mut Ui, open: &mut bool, state: ColourState) {
     ui.add_space(4.0);
     let mut rows = vec![("HEX", picked.hex()), ("RGB", picked.rgb())];
     if a < 255 {
-        rows.push((tr!("Alpha", "Альфа"), format!("{a} ({})", format::percent(a as f64 / 255.0))));
+        rows.push((tr!("Alpha"), format!("{a} ({})", format::percent(a as f64 / 255.0))));
     }
-    rows.push((tr!("Position", "Позиция"), format!("x {}, y {}", picked.x, picked.y)));
+    rows.push((tr!("Position"), format!("x {}, y {}", picked.x, picked.y)));
     draw_rows(ui, &rows);
     ui.add_space(6.0);
 }
@@ -554,7 +554,7 @@ fn histogram_section(
     marks: Option<[u8; 4]>,
 ) {
     ui.add_space(4.0);
-    if fold_heading(ui, tr!("Histogram", "Гистограмма"), *open).clicked() {
+    if fold_heading(ui, tr!("Histogram"), *open).clicked() {
         *open = !*open;
     }
     if !*open {
@@ -570,12 +570,12 @@ fn histogram_section(
         painter.text(rect.center(), egui::Align2::CENTER_CENTER, text, font, TEXT_WEAK);
     };
     let Some(histogram) = histogram else {
-        note(tr!("Not available", "Недоступна"));
+        note(tr!(ctx = "histogram", "Not available"));
         ui.add_space(6.0);
         return;
     };
     let Some(h) = histogram else {
-        note(tr!("Counting…", "Подсчёт…"));
+        note(tr!("Counting…"));
         ui.add_space(6.0);
         return;
     };
@@ -595,17 +595,14 @@ fn histogram_section(
         painter.vline(rect.left() + (level as f32 + 0.5) * width, rect.y_range(), Stroke::new(1.0, LEVEL_LINE));
         let share = |channel: usize| format::percent(h.share(h.channels[channel][level] as u64));
         let rgb = format!("R {} · G {} · B {}", share(RED), share(GREEN), share(BLUE));
-        let text = tr!(
-            format!("Level {level}\n{rgb}\nLuma {}", share(LUMA)),
-            format!("Уровень {level}\n{rgb}\nЯркость {}", share(LUMA))
-        );
+        let text = tr!("Level {level}\n{rgb}\nLuma {}", share(LUMA));
         response.on_hover_text_at_pointer(text);
     }
     ui.add_space(4.0);
     ui.horizontal(|ui| {
         for choice in Channels::ALL {
             let label = match choice {
-                Channels::Luma => tr!("Brightness", "Яркость"),
+                Channels::Luma => tr!("Brightness"),
                 Channels::Rgb => "RGB",
                 Channels::Red => "R",
                 Channels::Green => "G",
@@ -619,20 +616,20 @@ fn histogram_section(
     if let (Some(mean), Some(median)) = (h.mean(LUMA), h.median(LUMA)) {
         let mean = mean.round();
         rows.push((
-            tr!("Brightness", "Яркость"),
-            tr!(format!("mean {mean}, median {median}"), format!("средняя {mean}, медиана {median}")),
+            tr!("Brightness"),
+            tr!("mean {mean}, median {median}"),
         ));
     }
     let clipped = |level: usize| {
         let shares = [RED, GREEN, BLUE].map(|c| h.channels[c][level]);
         if shares.iter().all(|&n| n == 0) {
-            return tr!("none", "нет").to_string();
+            return tr!("none").to_string();
         }
         let [r, g, b] = shares.map(|n| format::percent(h.share(n as u64)));
         format!("R {r} · G {g} · B {b}")
     };
-    rows.push((tr!("Clipped shadows (0)", "Провалы (0)"), clipped(0)));
-    rows.push((tr!("Clipped highlights (255)", "Пересветы (255)"), clipped(255)));
+    rows.push((tr!("Clipped shadows (0)"), clipped(0)));
+    rows.push((tr!("Clipped highlights (255)"), clipped(255)));
     draw_rows(ui, &rows);
     ui.add_space(6.0);
 }

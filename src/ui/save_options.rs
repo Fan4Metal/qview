@@ -41,11 +41,11 @@ const REMOVE_CHOICES: [Kinds; 3] = [Kinds::NONE, Kinds::of(Kind::Location), Kind
 
 fn remove_label(remove: Kinds) -> &'static str {
     if remove.is_empty() {
-        tr!("All kept", "Все сохраняются")
+        tr!("All kept")
     } else if remove == Kinds::of(Kind::Location) {
-        tr!("Without the location", "Без места съёмки")
+        tr!("Without the location")
     } else {
-        tr!("Without metadata", "Без метаданных")
+        tr!("Without metadata")
     }
 }
 
@@ -118,21 +118,21 @@ impl App {
         let modal = egui::Modal::new(egui::Id::new("save_options")).show(ctx, |ui| {
             ui.set_width(500.0);
             let [fw, fh] = o.full;
-            let what = tr!(format!("The image: {fw} × {fh} px"), format!("Изображение: {fw} × {fh} px"));
-            form::header(ui, tr!("Save With Options", "Сохранение с параметрами"), &what);
+            let what = tr!("The image: {fw} × {fh} px");
+            form::header(ui, tr!("Save With Options"), &what);
             card(ui, |ui| {
                 let speed = |side: u32| (f64::from(side) / 400.0).max(1.0);
                 let mut w = o.size[0];
-                if row(ui, tr!("Width", "Ширина"), None, FIELD, |ui| ui.add(egui::DragValue::new(&mut w).range(1..=fw).speed(speed(fw)).suffix(" px")).changed()) {
+                if row(ui, tr!("Width"), None, FIELD, |ui| ui.add(egui::DragValue::new(&mut w).range(1..=fw).speed(speed(fw)).suffix(" px")).changed()) {
                     o.set_width(w);
                 }
                 divider(ui);
                 let mut h = o.size[1];
-                if row(ui, tr!("Height", "Высота"), None, FIELD, |ui| ui.add(egui::DragValue::new(&mut h).range(1..=fh).speed(speed(fh)).suffix(" px")).changed()) {
+                if row(ui, tr!("Height"), None, FIELD, |ui| ui.add(egui::DragValue::new(&mut h).range(1..=fh).speed(speed(fh)).suffix(" px")).changed()) {
                     o.set_height(h);
                 }
                 divider(ui);
-                let scale = row(ui, tr!("Scale", "Масштаб"), None, 290.0, |ui| {
+                let scale = row(ui, tr!("Scale"), None, 290.0, |ui| {
                     let mut chosen = None;
                     // Right to left: the steps from the last, then the field.
                     ui.spacing_mut().item_spacing.x = 4.0;
@@ -156,13 +156,13 @@ impl App {
                 }
                 divider(ui);
                 let mut keep = o.keep;
-                if row(ui, tr!("Keep the proportions", "Сохранять пропорции"), None, SWITCH, |ui| switch(ui, &mut keep).changed()) {
+                if row(ui, tr!("Keep the proportions"), None, SWITCH, |ui| switch(ui, &mut keep).changed()) {
                     o.set_keep(keep);
                 }
             });
             ui.add_space(8.0);
             card(ui, |ui| {
-                row(ui, tr!("Format", "Формат"), None, CHOICE, |ui| {
+                row(ui, tr!("Format"), None, CHOICE, |ui| {
                     egui::ComboBox::from_id_salt("save_options_format").selected_text(o.format.name()).width(CHOICE - 10.0).show_ui(ui, |ui| {
                         for f in Format::ALL {
                             ui.selectable_value(&mut o.format, f, f.name());
@@ -174,17 +174,14 @@ impl App {
                 divider(ui);
                 let jpeg = o.format == Format::Jpeg;
                 let hint = if jpeg {
-                    tr!("Lower: a smaller file, more visible loss; 92 is the usual", "Ниже — файл меньше, потери заметнее; обычно 92")
+                    tr!("Lower: a smaller file, more visible loss; 92 is the usual")
                 } else {
-                    tr!("Of JPEG only; the others lose nothing", "Только для JPEG; остальные форматы без потерь")
+                    tr!("Of JPEG only; the others lose nothing")
                 };
-                row(ui, tr!("JPEG quality", "Качество JPEG"), Some(hint), SLIDER, |ui| ui.add_enabled(jpeg, egui::Slider::new(&mut o.quality, 1..=100)));
+                row(ui, tr!("JPEG quality"), Some(hint), SLIDER, |ui| ui.add_enabled(jpeg, egui::Slider::new(&mut o.quality, 1..=100)));
                 divider(ui);
-                let hint = tr!(
-                    "Without metadata: no location, date, camera, author, software or thumbnail; the colour profile is kept. Kind by kind: File → Remove Metadata…",
-                    "Без метаданных: без места, даты, камеры, автора, программы и миниатюры; цветовой профиль сохраняется. По видам — «Файл» → «Удалить метаданные…»"
-                );
-                row(ui, tr!("Metadata", "Метаданные"), Some(hint), CHOICE, |ui| {
+                let hint = tr!("Without metadata: no location, date, camera, author, software or thumbnail; the colour profile is kept. Kind by kind: File → Remove Metadata…");
+                row(ui, tr!("Metadata"), Some(hint), CHOICE, |ui| {
                     egui::ComboBox::from_id_salt("save_options_metadata").selected_text(remove_label(o.remove)).width(CHOICE - 10.0).show_ui(ui, |ui| {
                         for choice in REMOVE_CHOICES {
                             ui.selectable_value(&mut o.remove, choice, remove_label(choice));
@@ -195,10 +192,10 @@ impl App {
             // Its line is kept, empty, when it does not apply.
             let anew = o.format == Format::Jpeg && Format::of(&o.path) == Some(Format::Jpeg) && o.resize().is_none();
             ui.add_space(4.0);
-            let text = tr!("The JPEG is encoded anew at this quality.", "JPEG будет закодирован заново с этим качеством.");
+            let text = tr!("The JPEG is encoded anew at this quality.");
             ui.label(RichText::new(text).size(12.5).color(if anew { TEXT_WEAK } else { egui::Color32::TRANSPARENT }));
             ui.add_space(12.0);
-            decision = form::buttons(ui, tr!("Save As…", "Сохранить как…"), Main::Go, None, |_| {});
+            decision = form::buttons(ui, tr!("Save As…"), Main::Go, None, |_| {});
         });
         if decision.is_none() && !typing && ctx.input(|i| i.key_pressed(Key::Enter)) {
             decision = Some(true);

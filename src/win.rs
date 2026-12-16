@@ -29,12 +29,10 @@ pub fn wide(s: impl AsRef<OsStr>) -> Vec<u16> {
     s.as_ref().encode_wide().chain(std::iter::once(0)).collect()
 }
 
-/// Whether Windows shows its interface in Russian (primary language of
-/// the user's UI language, `LANG_RUSSIAN`).
-pub fn ui_language_is_russian() -> bool {
-    const LANG_RUSSIAN: u16 = 0x19;
-    let id = unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() };
-    id & 0x3FF == LANG_RUSSIAN
+/// The language Windows shows its interface in, a LANGID (`0x0419`
+/// Russian, `0x0804` Chinese of the PRC), as `i18n::system_lang` reads it.
+pub fn ui_language() -> u16 {
+    unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() }
 }
 
 /// Order of two NUL-terminated wide file names as Explorer sorts them:
@@ -73,7 +71,7 @@ pub fn recycle(paths: &[PathBuf], owner: Option<isize>) -> Result<(), String> {
     if op.fAnyOperationsAborted != 0 {
         Err("cancelled".into())
     } else if code != 0 {
-        Err(tr!(format!("error {code:#x}"), format!("ошибка {code:#x}")))
+        Err(tr!("error {code:#x}"))
     } else {
         Ok(())
     }
@@ -314,11 +312,11 @@ impl Drop for Sha256 {
 fn winhttp_error() -> String {
     let code = unsafe { windows_sys::Win32::Foundation::GetLastError() };
     match code {
-        12002 => tr!("the server did not answer in time", "сервер не ответил вовремя").into(),
-        12007 => tr!("the server name could not be resolved", "не удалось найти адрес сервера").into(),
-        12029 | 12030 => tr!("the connection to the server failed", "не удалось соединиться с сервером").into(),
-        12175 => tr!("the secure connection failed", "не удалось установить защищённое соединение").into(),
-        _ => tr!(format!("WinHTTP error {code}"), format!("ошибка WinHTTP {code}")),
+        12002 => tr!("the server did not answer in time").into(),
+        12007 => tr!("the server name could not be resolved").into(),
+        12029 | 12030 => tr!("the connection to the server failed").into(),
+        12175 => tr!("the secure connection failed").into(),
+        _ => tr!("WinHTTP error {code}"),
     }
 }
 
@@ -425,7 +423,7 @@ fn transfer(files: &[PathBuf], to: &Path, owner: Option<isize>, func: u32) -> Re
     if op.fAnyOperationsAborted != 0 {
         Err("cancelled".into())
     } else if code != 0 {
-        Err(tr!(format!("error {code:#x}"), format!("ошибка {code:#x}")))
+        Err(tr!("error {code:#x}"))
     } else {
         Ok(())
     }
