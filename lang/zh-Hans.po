@@ -9,4218 +9,4218 @@ msgstr ""
 #: src/annotate.rs
 msgctxt "line"
 msgid "Width"
-msgstr ""
+msgstr "粗细"
 
 #: src/annotate.rs src/keymap.rs
 msgid "Text"
-msgstr ""
+msgstr "文本"
 
 #: src/annotate.rs
 msgid "Blocks"
-msgstr ""
+msgstr "块"
 
 #: src/annotate.rs src/ui/annotate.rs
 msgid "Outline"
-msgstr ""
+msgstr "描边"
 
 #: src/annotate.rs
 msgid "Plate"
-msgstr ""
+msgstr "底板"
 
 #: src/annotate.rs
 msgid "Plain"
-msgstr ""
+msgstr "无描边"
 
 #: src/annotate.rs
 msgid "Blunt"
-msgstr ""
+msgstr "钝"
 
 #: src/annotate.rs
 msgid "Normal"
-msgstr ""
+msgstr "普通"
 
 #: src/annotate.rs
 msgid "Sharp"
-msgstr ""
+msgstr "尖"
 
 #: src/annotate.rs src/keymap.rs
 msgid "Frame"
-msgstr ""
+msgstr "矩形框"
 
 #: src/annotate.rs src/keymap.rs
 msgid "Ellipse"
-msgstr ""
+msgstr "椭圆"
 
 #: src/annotate.rs src/keymap.rs
 msgid "Line"
-msgstr ""
+msgstr "直线"
 
 #: src/annotate.rs src/keymap.rs
 msgid "Arrow"
-msgstr ""
+msgstr "箭头"
 
 #: src/annotate.rs src/keymap.rs
 msgid "Pen"
-msgstr ""
+msgstr "画笔"
 
 #: src/annotate.rs src/keymap.rs
 msgid "Pixelate"
-msgstr ""
+msgstr "像素化"
 
 #: src/app.rs
 msgid "Dark (default)"
-msgstr ""
+msgstr "深色（默认）"
 
 #: src/app.rs
 msgid "Black"
-msgstr ""
+msgstr "黑色"
 
 #: src/app.rs
 msgid "Grey"
-msgstr ""
+msgstr "灰色"
 
 #: src/app.rs
 msgid "White"
-msgstr ""
+msgstr "白色"
 
 #: src/app.rs
 msgid "Pinned to Quick Access: {name}"
-msgstr ""
+msgstr "已固定到快速访问：{name}"
 
 #: src/app.rs
 msgid "Unpinned from Quick Access: {name}"
-msgstr ""
+msgstr "已从快速访问取消固定：{name}"
 
 #: src/app.rs
 msgid "Alt+{k} moves the image to {name}"
-msgstr ""
+msgstr "Alt+{k} 将图像移动到 {name}"
 
 #: src/app.rs
 msgid "No key for {name}"
-msgstr ""
+msgstr "已取消 {name} 的快捷键"
 
 #: src/app.rs
 msgid "The folder is still being read"
-msgstr ""
+msgstr "仍在读取文件夹"
 
 #: src/app.rs
 msgid "Nothing to compare"
-msgstr ""
+msgstr "没有可比较的内容"
 
 #: src/app.rs
 msgid "No duplicates found"
-msgstr ""
+msgstr "未找到重复项"
 
 #: src/app.rs src/ui/dialogs.rs
 msgid "Type a name or add a number"
-msgstr ""
+msgstr "请输入名称或添加编号"
 
 #: src/app.rs
 msgid "Renamed: {n}"
-msgstr ""
+msgstr "已重命名：{n}"
 
 #: src/app.rs src/i18n.rs
 msgid "Files renamed: {n}"
-msgstr ""
+msgstr "已重命名的文件：{n}"
 
 #: src/app.rs
 msgid "Saving…"
-msgstr ""
+msgstr "正在保存…"
 
 #: src/app.rs
 msgid "Still moving or copying…"
-msgstr ""
+msgstr "仍在移动或复制…"
 
 #: src/app.rs
 msgid "Copy undone"
-msgstr ""
+msgstr "已撤销复制"
 
 #: src/app.rs
 msgid "Cannot undo the copy of {e}"
-msgstr ""
+msgstr "无法撤销 {e} 的复制"
 
 #: src/app.rs
 msgid "Rename undone"
-msgstr ""
+msgstr "已撤销重命名"
 
 #: src/app.rs
 msgid "Cannot rename back: {e}"
-msgstr ""
+msgstr "无法恢复原名称：{e}"
 
 #: src/app.rs
 msgid "Save undone: {name}"
-msgstr ""
+msgstr "已撤销保存：{name}"
 
 #: src/app.rs
 msgid "Saves undone"
-msgstr ""
+msgstr "已撤销保存"
 
 #: src/app.rs
 msgid "Cannot undo the save of {e}"
-msgstr ""
+msgstr "无法撤销 {e} 的保存"
 
 #: src/app.rs
 msgid "Undo Save"
-msgstr ""
+msgstr "撤销保存"
 
 #: src/app.rs
 msgid "Undo Move"
-msgstr ""
+msgstr "撤销移动"
 
 #: src/app.rs
 msgid "Undo Copy"
-msgstr ""
+msgstr "撤销复制"
 
 #: src/app.rs
 msgid "Undo Rating"
-msgstr ""
+msgstr "撤销评分"
 
 #: src/app.rs
 msgid "Undo Date Change"
-msgstr ""
+msgstr "撤销日期更改"
 
 #: src/app.rs
 msgid "Undo Rename"
-msgstr ""
+msgstr "撤销重命名"
 
 #: src/app.rs
 msgid "A file or folder with this name already exists"
-msgstr ""
+msgstr "已存在同名的文件或文件夹"
 
 #: src/app.rs
 msgid "Cannot rename: {e}"
-msgstr ""
+msgstr "无法重命名：{e}"
 
 #: src/app.rs
 msgid "Cannot list the folder: {e}"
-msgstr ""
+msgstr "无法读取文件夹：{e}"
 
 #: src/app.rs src/ui/gallery.rs
 msgid "No images in this archive"
-msgstr ""
+msgstr "此压缩包中没有图像"
 
 #: src/app.rs
 msgid "File not found: {name}"
-msgstr ""
+msgstr "找不到文件：{name}"
 
 #: src/app.rs
 msgid "Slideshow stopped"
-msgstr ""
+msgstr "幻灯片放映已停止"
 
 #: src/app.rs
 msgid "Slideshow: {s} s per image; Space pauses, Esc stops"
-msgstr ""
+msgstr "幻灯片放映：每张图像 {s} 秒；空格键暂停，Esc 停止"
 
 #: src/app.rs
 msgid "Slideshow finished"
-msgstr ""
+msgstr "幻灯片放映已结束"
 
 #: src/app.rs
 msgid "Page {n} cannot be shown: {e}"
-msgstr ""
+msgstr "无法显示第 {n} 页：{e}"
 
 #: src/app.rs
 msgid "Not found, removed from the favorites: {n}"
-msgstr ""
+msgstr "未找到，已从收藏夹中移除：{n}"
 
 #: src/app.rs
 msgid "Folder not found, unpinned: {name}; showing {shown}"
-msgstr ""
+msgstr "找不到文件夹，已取消固定：{name}；显示 {shown}"
 
 #: src/app.rs
 msgid "Folder not found: {name}; showing {shown}"
-msgstr ""
+msgstr "找不到文件夹：{name}；显示 {shown}"
 
 #: src/app.rs
 msgid "Not found, unpinned from Quick Access: {n}"
-msgstr ""
+msgstr "未找到，已从快速访问取消固定：{n}"
 
 #: src/app.rs
 msgid "Cannot delete: {e}"
-msgstr ""
+msgstr "无法删除：{e}"
 
 #: src/app.rs
 msgid "\"{name}\" moved to the Recycle Bin"
-msgstr ""
+msgstr "“{name}”已移到回收站"
 
 #: src/app.rs
 msgid "{n} files moved to the Recycle Bin"
-msgstr ""
+msgstr "{n} 个文件已移到回收站"
 
 #: src/app.rs
 msgid "Folder moved to the Recycle Bin: {name}"
-msgstr ""
+msgstr "文件夹已移到回收站：{name}"
 
 #: src/app.rs
 msgid "Folders moved to the Recycle Bin: {n}"
-msgstr ""
+msgstr "已移到回收站的文件夹：{n}"
 
 #: src/app.rs
 msgid "Images in an archive cannot be changed; Save As makes a copy"
-msgstr ""
+msgstr "压缩包中的图像无法更改；“另存为”可保存副本"
 
 #: src/app.rs
 msgid "Thumbnail cache cleared"
-msgstr ""
+msgstr "已清除缩略图缓存"
 
 #: src/app.rs
 msgid "Slideshow paused"
-msgstr ""
+msgstr "幻灯片放映已暂停"
 
 #: src/app.rs
 msgid "Slideshow resumed"
-msgstr ""
+msgstr "幻灯片放映已继续"
 
 #: src/app.rs
 msgid "Choose an editor"
-msgstr ""
+msgstr "选择编辑器"
 
 #: src/app.rs
 msgid "Programs"
-msgstr ""
+msgstr "程序"
 
 #: src/app.rs
 msgid "Copied to the clipboard"
-msgstr ""
+msgstr "已复制到剪贴板"
 
 #: src/app.rs
 msgid "Files copied to the clipboard: {n}"
-msgstr ""
+msgstr "已复制到剪贴板的文件：{n}"
 
 #: src/app.rs
 msgid "Cannot copy: {e}"
-msgstr ""
+msgstr "无法复制：{e}"
 
 #: src/app.rs
 msgid "Reduced in linear light"
-msgstr ""
+msgstr "在线性光中缩小"
 
 #: src/app.rs
 msgid "Reduced from the stored values"
-msgstr ""
+msgstr "按存储值缩小"
 
 #: src/app.rs
 msgid "The next images keep the zoom and position"
-msgstr ""
+msgstr "后续图像保持当前缩放和位置"
 
 #: src/app.rs
 msgid "The next images open in the zoom mode"
-msgstr ""
+msgstr "后续图像按缩放模式打开"
 
 #: src/app.rs
 msgid "No favorites"
-msgstr ""
+msgstr "收藏夹为空"
 
 #: src/app.rs
 msgid "Added to the favorites"
-msgstr ""
+msgstr "已添加到收藏夹"
 
 #: src/app.rs
 msgid "Removed from the favorites"
-msgstr ""
+msgstr "已从收藏夹中移除"
 
 #: src/app.rs
 msgid "Still writing…"
-msgstr ""
+msgstr "仍在写入…"
 
 #: src/app.rs
 msgid "{ext} files cannot keep a rating"
-msgstr ""
+msgstr "{ext} 文件无法保存评分"
 
 #: src/app.rs
 msgid "Cannot rate {name}: {e}"
-msgstr ""
+msgstr "无法为 {name} 评分：{e}"
 
 #: src/app.rs
 msgid "Rated: {n}. {why}"
-msgstr ""
+msgstr "已评分：{n}。{why}"
 
 #: src/app.rs
 msgid "Rating undone"
-msgstr ""
+msgstr "已撤销评分"
 
 #: src/app.rs
 msgid "Rating removed: {}"
-msgstr ""
+msgstr "已移除评分：{}"
 
 #: src/app.rs
 msgid "Rating {s}: {}"
-msgstr ""
+msgstr "评分 {s}：{}"
 
 #: src/app.rs
 msgid "Ratings removed: {n}"
-msgstr ""
+msgstr "已移除评分：{n}"
 
 #: src/app.rs
 msgid "Rated {s}: {n}"
-msgstr ""
+msgstr "已评为 {s}：{n}"
 
 #: src/app.rs
 msgid "Removed from the favorites: {n}"
-msgstr ""
+msgstr "已从收藏夹中移除：{n}"
 
 #: src/app.rs
 msgid "Added to the favorites: {added}"
-msgstr ""
+msgstr "已添加到收藏夹：{added}"
 
 #: src/app.rs
 msgid "Copy the favorites to"
-msgstr ""
+msgstr "将收藏夹复制到"
 
 #: src/app.rs
 msgid "No folder has Alt+{n}: give a pinned folder the key in its context menu"
-msgstr ""
+msgstr "没有文件夹分配 Alt+{n}：请在固定文件夹的上下文菜单中为其分配快捷键"
 
 #: src/app.rs
 msgid "Folder not found: {name}"
-msgstr ""
+msgstr "找不到文件夹：{name}"
 
 #: src/app.rs
 msgid "Already in {name}"
-msgstr ""
+msgstr "已在 {name} 中"
 
 #: src/app.rs
 msgid "Cannot move: {e}"
-msgstr ""
+msgstr "无法移动：{e}"
 
 #: src/app.rs src/keymap.rs
 msgid "New folder"
-msgstr ""
+msgstr "新建文件夹"
 
 #: src/app.rs
 msgid "Folder made: {name}"
-msgstr ""
+msgstr "已创建文件夹：{name}"
 
 #: src/app.rs
 msgid "Copy to folder"
-msgstr ""
+msgstr "复制到文件夹"
 
 #: src/app.rs
 msgid "Move to folder"
-msgstr ""
+msgstr "移动到文件夹"
 
 #: src/app.rs
 msgid "Moved to {to}: {}"
-msgstr ""
+msgstr "已移动到 {to}：{}"
 
 #: src/app.rs
 msgid "Moved to {to}: {n}"
-msgstr ""
+msgstr "已移动到 {to}：{n}"
 
 #: src/app.rs
 msgid "Move undone"
-msgstr ""
+msgstr "已撤销移动"
 
 #: src/app.rs
 msgid "Moving cancelled"
-msgstr ""
+msgstr "已取消移动"
 
 #: src/app.rs
 msgid "Not moved: {n}"
-msgstr ""
+msgstr "未移动：{n}"
 
 #: src/app.rs
 msgid "Still copying…"
-msgstr ""
+msgstr "仍在复制…"
 
 #: src/app.rs
 msgid "Copying…"
-msgstr ""
+msgstr "正在复制…"
 
 #: src/app.rs
 msgid "One image at a time can be copied as a picture; Ctrl+C copies the files"
-msgstr ""
+msgstr "一次只能将一张图像作为图片复制；Ctrl+C 可复制文件"
 
 #: src/app.rs
 msgid "Copying the image…"
-msgstr ""
+msgstr "正在复制图像…"
 
 #: src/app.rs
 msgid "Still busy with the last one…"
-msgstr ""
+msgstr "上一个操作仍在进行…"
 
 #: src/app.rs
 msgid "Setting the desktop background…"
-msgstr ""
+msgstr "正在设置桌面背景…"
 
 #: src/app.rs
 msgid "Preparing to print…"
-msgstr ""
+msgstr "正在准备打印…"
 
 #: src/app.rs
 msgid "Set as the desktop background"
-msgstr ""
+msgstr "已设为桌面背景"
 
 #: src/app.rs
 msgid "Cannot set the desktop background: {e}"
-msgstr ""
+msgstr "无法设置桌面背景：{e}"
 
 #: src/app.rs
 msgid "Cannot print: {e}"
-msgstr ""
+msgstr "无法打印：{e}"
 
 #: src/app.rs
 msgid "Copying… {i} of {n}"
-msgstr ""
+msgstr "正在复制… 第 {i} 个，共 {n} 个"
 
 #: src/app.rs
 msgid "Not copied: something else was put on the clipboard meanwhile"
-msgstr ""
+msgstr "未复制：剪贴板内容在此期间已被替换"
 
 #: src/app.rs
 msgid "Image copied to the clipboard"
-msgstr ""
+msgstr "图像已复制到剪贴板"
 
 #: src/app.rs
 msgid "Cannot copy the image: {e}"
-msgstr ""
+msgstr "无法复制图像：{e}"
 
 #: src/app.rs
 msgid "Favorites copied to {to}: {n}"
-msgstr ""
+msgstr "收藏夹已复制到 {to}：{n}"
 
 #: src/app.rs
 msgid "Copying cancelled"
-msgstr ""
+msgstr "已取消复制"
 
 #: src/app.rs
 msgid "Cannot copy the favorites: {e}"
-msgstr ""
+msgstr "无法复制收藏夹：{e}"
 
 #: src/app.rs
 msgid "Copied to {name}"
-msgstr ""
+msgstr "已复制到 {name}"
 
 #: src/app.rs
 msgid "Copied to {name}: {n}"
-msgstr ""
+msgstr "已复制到 {name}：{n}"
 
 #: src/app.rs
 msgid "Unpinned from Quick Access: {n}"
-msgstr ""
+msgstr "已从快速访问取消固定：{n}"
 
 #: src/app.rs
 msgid "Open image"
-msgstr ""
+msgstr "打开图像"
 
 #: src/app.rs
 msgid "Images and comic books"
-msgstr ""
+msgstr "图像和漫画"
 
 #: src/app.rs
 msgid "All files"
-msgstr ""
+msgstr "所有文件"
 
 #: src/app.rs src/edit.rs
 msgid "Animated images cannot be edited"
-msgstr ""
+msgstr "无法编辑动画图像"
 
 #: src/app.rs
 msgid "Marks: {n}. Close again to discard them"
-msgstr ""
+msgstr "标注：{n}。再次关闭将丢弃它们"
 
 #: src/app.rs
 msgid "Marks: {n}. Press Esc or Cancel again to discard them"
-msgstr ""
+msgstr "标注：{n}。再次按 Esc 或“取消”将丢弃它们"
 
 #: src/app.rs
 msgid "The image has changed; choose the options again"
-msgstr ""
+msgstr "图像已更改；请重新选择选项"
 
 #: src/app.rs
 msgid "Nothing to save: the image is neither turned, mirrored nor cropped"
-msgstr ""
+msgstr "无需保存：图像未旋转、未镜像，也未裁剪"
 
 #: src/app.rs
 msgid "Removing metadata: 0 of {n}…"
-msgstr ""
+msgstr "正在移除元数据：0 / {n}…"
 
 #: src/app.rs
 msgid "Dates changed: {name}"
-msgstr ""
+msgstr "已更改日期：{name}"
 
 #: src/app.rs
 msgid "Dates changed: {n} files"
-msgstr ""
+msgstr "已更改日期：{n} 个文件"
 
 #: src/app.rs
 msgid "Cannot change the dates of {e}"
-msgstr ""
+msgstr "无法更改 {e} 的日期"
 
 #: src/app.rs
 msgid "Dates changed in {n} of {total}; {e}"
-msgstr ""
+msgstr "已更改 {n} / {total} 个文件的日期；{e}"
 
 #: src/app.rs
 msgid "Date change undone"
-msgstr ""
+msgstr "已撤销日期更改"
 
 #: src/app.rs
 msgid "Cannot undo the date change of {e}"
-msgstr ""
+msgstr "无法撤销 {e} 的日期更改"
 
 #: src/app.rs
 msgid "Cannot save into {}: {e}"
-msgstr ""
+msgstr "无法保存到 {}：{e}"
 
 #: src/app.rs
 msgid "Converting 0 of {n}…"
-msgstr ""
+msgstr "正在转换 0 / {n}…"
 
 #: src/app.rs
 msgid "Save As"
-msgstr ""
+msgstr "另存为"
 
 #: src/app.rs
 msgid "Metadata removed: {name}"
-msgstr ""
+msgstr "已移除元数据：{name}"
 
 #: src/app.rs
 msgid "Saved without metadata: {name}"
-msgstr ""
+msgstr "已保存（不含元数据）：{name}"
 
 #: src/app.rs
 msgid "Saved: {name}"
-msgstr ""
+msgstr "已保存：{name}"
 
 #: src/app.rs
 msgid "Converted: {name}"
-msgstr ""
+msgstr "已转换：{name}"
 
 #: src/app.rs
 msgid "Saved without recompression: {name}"
-msgstr ""
+msgstr "已保存（未重新压缩）：{name}"
 
 #: src/app.rs
 msgid "Cannot save {name}: {e}"
-msgstr ""
+msgstr "无法保存 {name}：{e}"
 
 #: src/app.rs
 msgid "Converted: {n} files"
-msgstr ""
+msgstr "已转换：{n} 个文件"
 
 #: src/app.rs
 msgid "Metadata removed: {n} files"
-msgstr ""
+msgstr "已移除元数据：{n} 个文件"
 
 #: src/app.rs
 msgid "Saved: {n} files"
-msgstr ""
+msgstr "已保存：{n} 个文件"
 
 #: src/app.rs
 msgid "Converted {n} of {total}; {e}"
-msgstr ""
+msgstr "已转换 {n} / {total}；{e}"
 
 #: src/app.rs
 msgid "Metadata removed from {n} of {total}; {e}"
-msgstr ""
+msgstr "已从 {n} / {total} 个文件中移除元数据；{e}"
 
 #: src/app.rs
 msgid "Saved {n} of {total}; {e}"
-msgstr ""
+msgstr "已保存 {n} / {total}；{e}"
 
 #: src/app.rs
 msgid "Cannot open the editor: {e}"
-msgstr ""
+msgstr "无法打开编辑器：{e}"
 
 #: src/app.rs
 msgid "Making the PDF: {done} of {total} pages…"
-msgstr ""
+msgstr "正在创建 PDF：{done} / {total} 页…"
 
 #: src/app.rs
 msgid "Save as PDF"
-msgstr ""
+msgstr "另存为 PDF"
 
 #: src/app.rs
 msgid "Making the PDF: 0 of {total} pages…"
-msgstr ""
+msgstr "正在创建 PDF：0 / {total} 页…"
 
 #: src/app.rs
 msgid "Saved as PDF: {name}, 1 page, {size}"
-msgstr ""
+msgstr "已另存为 PDF：{name}，1 页，{size}"
 
 #: src/app.rs
 msgid "Saved as PDF: {name}, {total} pages, {size}"
-msgstr ""
+msgstr "已另存为 PDF：{name}，{total} 页，{size}"
 
 #: src/app.rs
 msgid "Making the PDF stopped"
-msgstr ""
+msgstr "已停止创建 PDF"
 
 #: src/app.rs
 msgid "Cannot save the PDF: {e}"
-msgstr ""
+msgstr "无法保存 PDF：{e}"
 
 #: src/app.rs
 msgid "Cannot open the image\n\n{e}"
-msgstr ""
+msgstr "无法打开图像\n\n{e}"
 
 #: src/app.rs src/ui/gallery.rs
 msgid "No images in this folder"
-msgstr ""
+msgstr "此文件夹中没有图像"
 
 #: src/app.rs src/ui/dialogs.rs
 msgid "Version {}"
-msgstr ""
+msgstr "版本 {}"
 
 #: src/app.rs
 msgid "Open an image with {open} or drop a file here; {gallery} opens the gallery"
-msgstr ""
+msgstr "按 {open} 打开图像或将文件拖放到此处；按 {gallery} 打开图库"
 
 #: src/app.rs
 msgid "Open an image or drop a file here"
-msgstr ""
+msgstr "打开图像或将文件拖放到此处"
 
 #: src/app.rs src/tree.rs src/ui/gallery.rs src/ui/menu.rs
 msgid "Favorites"
-msgstr ""
+msgstr "收藏夹"
 
 #: src/app.rs
 msgid "Converting {done} of {total}…"
-msgstr ""
+msgstr "正在转换 {done} / {total}…"
 
 #: src/app.rs
 msgid "Removing metadata: {done} of {total}…"
-msgstr ""
+msgstr "正在移除元数据：{done} / {total}…"
 
 #: src/app.rs
 msgid "Saving {done} of {total}…"
-msgstr ""
+msgstr "正在保存 {done} / {total}…"
 
 #: src/app.rs
 msgid "Changing dates: {done} of {total}…"
-msgstr ""
+msgstr "正在更改日期：{done} / {total}…"
 
 #: src/app.rs
 msgid "The update could not be installed.\n\n{e}"
-msgstr ""
+msgstr "无法安装更新。\n\n{e}"
 
 #: src/assoc.rs
 msgid "Fast and simple image viewer"
-msgstr ""
+msgstr "快速、简洁的图像查看器"
 
 #: src/clipboard.rs
 msgid "the image is too large for the clipboard"
-msgstr ""
+msgstr "图像太大，无法放入剪贴板"
 
 #: src/clipboard.rs
 msgid "The clipboard holds no image"
-msgstr ""
+msgstr "剪贴板中没有图像"
 
 #: src/clipboard.rs
 msgid "The clipboard's image cannot be read"
-msgstr ""
+msgstr "无法读取剪贴板中的图像"
 
 #: src/crop.rs
 msgid "Free"
-msgstr ""
+msgstr "自由"
 
 #: src/crop.rs
 msgid "Original"
-msgstr ""
+msgstr "原始比例"
 
 #: src/dates.rs
 msgid "the date cannot be changed in this type of file; JPEG, TIFF, PNG, WebP, HEIC and AVIF can"
-msgstr ""
+msgstr "此类型的文件无法更改日期；JPEG、TIFF、PNG、WebP、HEIC 和 AVIF 可以"
 
 #: src/dates.rs
 msgid "the date would leave the years 1 to 9999"
-msgstr ""
+msgstr "日期将超出 1 至 9999 年的范围"
 
 #: src/dates.rs
 msgid "no date taken in the file"
-msgstr ""
+msgstr "文件中没有拍摄日期"
 
 #: src/dates.rs
 msgid "only a JPEG can be given a date taken"
-msgstr ""
+msgstr "只能为 JPEG 添加拍摄日期"
 
 #: src/dates.rs
 msgid "the dates could not be written"
-msgstr ""
+msgstr "无法写入日期"
 
 #: src/dates.rs
 msgid "its metadata cannot be read"
-msgstr ""
+msgstr "无法读取其元数据"
 
 #: src/edit.rs
 msgid "WebP (lossless)"
-msgstr ""
+msgstr "WebP（无损）"
 
 #: src/edit.rs
 msgid "This format cannot be saved; JPEG, PNG, WebP, TIFF and BMP can"
-msgstr ""
+msgstr "无法保存为此格式；可保存为 JPEG、PNG、WebP、TIFF 和 BMP"
 
 #: src/edit.rs
 msgid "A file of several pages is not saved over; save it as a new file"
-msgstr ""
+msgstr "多页文件不会被覆盖；请另存为新文件"
 
 #: src/edit.rs
 msgid "the metadata could not be removed: {}"
-msgstr ""
+msgstr "无法移除元数据：{}"
 
 #: src/edit.rs src/pdf.rs
 msgid "no file name"
-msgstr ""
+msgstr "没有文件名"
 
 #: src/edit.rs
 msgid "the file is no longer there"
-msgstr ""
+msgstr "文件已不存在"
 
 #: src/edit.rs
 msgid "{e}; the new contents are in {}"
-msgstr ""
+msgstr "{e}；新内容已保存在 {}"
 
 #: src/edit.rs
 msgid "The file has changed on disk; open it again"
-msgstr ""
+msgstr "文件已在磁盘上更改；请重新打开"
 
 #: src/edit.rs
 msgid "the crop is outside the image"
-msgstr ""
+msgstr "裁剪框超出图像范围"
 
 #: src/editors.rs
 msgid "{name} did not open the file (error {hr:#x})"
-msgstr ""
+msgstr "{name} 未能打开文件（错误 {hr:#x}）"
 
 #: src/editors.rs
 msgid "{name} does not open files of this type"
-msgstr ""
+msgstr "{name} 无法打开此类型的文件"
 
 #: src/editors.rs
 msgid "The file is not there"
-msgstr ""
+msgstr "文件不在原位置"
 
 #: src/editors.rs src/print.rs
 msgid "error {hr:#x}"
-msgstr ""
+msgstr "错误 {hr:#x}"
 
 #: src/editors.rs
 msgid "Windows has no editor for this type: choose one in Edit With"
-msgstr ""
+msgstr "Windows 没有此类型的编辑器：请在“编辑方式”中选择一个"
 
 #: src/favorites.rs
 msgid "Cannot save the pinned folders: {e}"
-msgstr ""
+msgstr "无法保存固定的文件夹：{e}"
 
 #: src/favorites.rs
 msgid "Cannot save the favorites: {e}"
-msgstr ""
+msgstr "无法保存收藏夹：{e}"
 
 #: src/filetypes.rs
 msgid "JPEG Image"
-msgstr ""
+msgstr "JPEG 图像"
 
 #: src/filetypes.rs
 msgid "PNG Image"
-msgstr ""
+msgstr "PNG 图像"
 
 #: src/filetypes.rs
 msgid "GIF Image"
-msgstr ""
+msgstr "GIF 图像"
 
 #: src/filetypes.rs
 msgid "Bitmap Image"
-msgstr ""
+msgstr "位图图像"
 
 #: src/filetypes.rs
 msgid "TIFF Image"
-msgstr ""
+msgstr "TIFF 图像"
 
 #: src/filetypes.rs
 msgid "WebP Image"
-msgstr ""
+msgstr "WebP 图像"
 
 #: src/filetypes.rs
 msgid "Icon"
-msgstr ""
+msgstr "图标"
 
 #: src/filetypes.rs
 msgid "Targa Image"
-msgstr ""
+msgstr "Targa 图像"
 
 #: src/filetypes.rs
 msgid "QOI Image"
-msgstr ""
+msgstr "QOI 图像"
 
 #: src/filetypes.rs
 msgid "Netpbm Image"
-msgstr ""
+msgstr "Netpbm 图像"
 
 #: src/filetypes.rs
 msgid "HEIF Image"
-msgstr ""
+msgstr "HEIF 图像"
 
 #: src/filetypes.rs
 msgid "AVIF Image"
-msgstr ""
+msgstr "AVIF 图像"
 
 #: src/filetypes.rs
 msgid "Camera RAW Image"
-msgstr ""
+msgstr "相机 RAW 图像"
 
 #: src/filetypes.rs
 msgid "JPEG XR Image"
-msgstr ""
+msgstr "JPEG XR 图像"
 
 #: src/filetypes.rs
 msgid "Comic Book Archive"
-msgstr ""
+msgstr "漫画压缩包"
 
 #: src/filetypes.rs
 msgid "Comic Book Archive (RAR)"
-msgstr ""
+msgstr "漫画压缩包 (RAR)"
 
 #: src/filetypes.rs
 msgid "SVG Image"
-msgstr ""
+msgstr "SVG 图像"
 
 #: src/filetypes.rs
 msgid "JPEG XL Image"
-msgstr ""
+msgstr "JPEG XL 图像"
 
 #: src/filetypes.rs
 msgid "Photoshop Document"
-msgstr ""
+msgstr "Photoshop 文档"
 
 #: src/folder.rs
 msgid "Enter a name"
-msgstr ""
+msgstr "请输入名称"
 
 #: src/folder.rs
 msgid "A file name cannot contain any of \\ / : * ? \" < > |"
-msgstr ""
+msgstr "文件名不能包含下列任何字符：\\ / : * ? \" < > |"
 
 #: src/folder.rs
 msgid "A file name cannot end with a dot or a space"
-msgstr ""
+msgstr "文件名不能以句点或空格结尾"
 
 #: src/folder.rs
 msgid "This name is reserved by Windows"
-msgstr ""
+msgstr "此名称为 Windows 保留"
 
 #: src/format.rs
 msgid "{sign}{v} m"
-msgstr ""
+msgstr "{sign}{v} 米"
 
 #: src/gallery.rs
 msgid "File Type"
-msgstr ""
+msgstr "文件类型"
 
 #: src/gallery.rs
 msgctxt "badge"
 msgid "Dimensions"
-msgstr ""
+msgstr "尺寸"
 
 #: src/gallery.rs
 msgid "File Size"
-msgstr ""
+msgstr "文件大小"
 
 #: src/gallery.rs
 msgid "Date Modified"
-msgstr ""
+msgstr "修改日期"
 
 #: src/gallery.rs
 msgid "Date Created"
-msgstr ""
+msgstr "创建日期"
 
 #: src/gallery.rs src/ui/gallery.rs src/ui/info.rs src/ui/menu.rs
 msgid "Rating"
-msgstr ""
+msgstr "评分"
 
 #: src/i18n.rs
 msgid "As in Windows ({own})"
-msgstr ""
+msgstr "跟随 Windows（{own}）"
 
 #: src/i18n.rs src/ui/annotate.rs src/ui/dialogs.rs src/ui/toolbar.rs
 msgid "Delete"
-msgstr ""
+msgstr "删除"
 
 #: src/i18n.rs src/ui/gallery.rs
 msgid "Group {}"
-msgstr ""
+msgstr "第 {} 组"
 
 #: src/i18n.rs src/ui/gallery.rs
 msgctxt "duplicate"
 msgid "Copy"
-msgstr ""
+msgstr "副本"
 
 #: src/keymap.rs
 msgid "Mouse back"
-msgstr ""
+msgstr "鼠标后退键"
 
 #: src/keymap.rs
 msgid "Mouse forward"
-msgstr ""
+msgstr "鼠标前进键"
 
 #: src/keymap.rs
 msgid "Space"
-msgstr ""
+msgstr "空格"
 
 #: src/keymap.rs
 msgid "Browsing"
-msgstr ""
+msgstr "浏览"
 
 #: src/keymap.rs src/ui/menu.rs
 msgid "Zoom"
-msgstr ""
+msgstr "缩放"
 
 #: src/keymap.rs src/ui/info.rs src/ui/settings.rs
 msgid "Image"
-msgstr ""
+msgstr "图像"
 
 #: src/keymap.rs
 msgid "Files"
-msgstr ""
+msgstr "文件"
 
 #: src/keymap.rs
 msgid "Window"
-msgstr ""
+msgstr "窗口"
 
 #: src/keymap.rs
 msgid "In the gallery"
-msgstr ""
+msgstr "在图库中"
 
 #: src/keymap.rs
 msgid "While cropping"
-msgstr ""
+msgstr "裁剪时"
 
 #: src/keymap.rs
 msgid "While marking"
-msgstr ""
+msgstr "标注时"
 
 #: src/keymap.rs
 msgid "In a slideshow"
-msgstr ""
+msgstr "幻灯片放映中"
 
 #: src/keymap.rs
 msgid "These come first there; the other keys work as everywhere, as far as they can."
-msgstr ""
+msgstr "在这些场景中，以下快捷键优先；其他快捷键尽可能照常工作。"
 
 #: src/keymap.rs
 msgid "Next image"
-msgstr ""
+msgstr "下一张图像"
 
 #: src/keymap.rs
 msgid "Previous image"
-msgstr ""
+msgstr "上一张图像"
 
 #: src/keymap.rs
 msgid "First image"
-msgstr ""
+msgstr "第一张图像"
 
 #: src/keymap.rs
 msgid "Last image"
-msgstr ""
+msgstr "最后一张图像"
 
 #: src/keymap.rs
 msgid "Scroll right, or the next image"
-msgstr ""
+msgstr "向右滚动，或下一张图像"
 
 #: src/keymap.rs
 msgid "Scroll left, or the previous image"
-msgstr ""
+msgstr "向左滚动，或上一张图像"
 
 #: src/keymap.rs
 msgid "Scroll up; in the gallery a row up"
-msgstr ""
+msgstr "向上滚动；在图库中上移一行"
 
 #: src/keymap.rs
 msgid "Scroll down; in the gallery a row down"
-msgstr ""
+msgstr "向下滚动；在图库中下移一行"
 
 #: src/keymap.rs
 msgid "Gallery, or the image chosen in it"
-msgstr ""
+msgstr "图库，或其中选中的图像"
 
 #: src/keymap.rs
 msgid "Zoom in; in the gallery larger thumbnails"
-msgstr ""
+msgstr "放大；在图库中放大缩略图"
 
 #: src/keymap.rs
 msgid "Zoom out; in the gallery smaller thumbnails"
-msgstr ""
+msgstr "缩小；在图库中缩小缩略图"
 
 #: src/keymap.rs
 msgid "Actual size (100%)"
-msgstr ""
+msgstr "实际大小 (100%)"
 
 #: src/keymap.rs
 msgid "Fit image to window"
-msgstr ""
+msgstr "适应窗口"
 
 #: src/keymap.rs
 msgid "Fill the window, enlarging too"
-msgstr ""
+msgstr "填满窗口，可放大"
 
 #: src/keymap.rs
 msgid "Fill the entire window, cropping"
-msgstr ""
+msgstr "填满整个窗口，裁去多余部分"
 
 #: src/keymap.rs
 msgid "Keep zoom and position for the next images"
-msgstr ""
+msgstr "后续图像保持缩放和位置"
 
 #: src/keymap.rs
 msgid "Navigator over a zoomed image"
-msgstr ""
+msgstr "放大图像时显示导航器"
 
 #: src/keymap.rs
 msgid "Rotate left"
-msgstr ""
+msgstr "向左旋转"
 
 #: src/keymap.rs
 msgid "Rotate right"
-msgstr ""
+msgstr "向右旋转"
 
 #: src/keymap.rs
 msgid "Flip horizontally"
-msgstr ""
+msgstr "水平翻转"
 
 #: src/keymap.rs
 msgid "Flip vertically"
-msgstr ""
+msgstr "垂直翻转"
 
 #: src/keymap.rs src/ui/menu.rs src/ui/toolbar.rs
 msgid "Crop"
-msgstr ""
+msgstr "裁剪"
 
 #: src/keymap.rs
 msgid "Mark up"
-msgstr ""
+msgstr "标注"
 
 #: src/keymap.rs
 msgid "Save the turned, cropped or marked image"
-msgstr ""
+msgstr "保存旋转、裁剪或标注后的图像"
 
 #: src/keymap.rs
 msgid "Save as another file or format"
-msgstr ""
+msgstr "另存为其他文件或格式"
 
 #: src/keymap.rs
 msgid "Save with options: size, format, quality"
-msgstr ""
+msgstr "按选项保存：尺寸、格式、质量"
 
 #: src/keymap.rs
 msgid "Pause an animation"
-msgstr ""
+msgstr "暂停动画"
 
 #: src/keymap.rs
 msgid "Next frame of an animation, next page of a file"
-msgstr ""
+msgstr "动画的下一帧，文件的下一页"
 
 #: src/keymap.rs
 msgid "Previous frame of an animation, previous page of a file"
-msgstr ""
+msgstr "动画的上一帧，文件的上一页"
 
 #: src/keymap.rs
 msgid "Copy the image as shown"
-msgstr ""
+msgstr "按显示效果复制图像"
 
 #: src/keymap.rs
 msgid "Open in the editor"
-msgstr ""
+msgstr "在编辑器中打开"
 
 #: src/keymap.rs
 msgid "Add to or remove from the favorites"
-msgstr ""
+msgstr "添加到收藏夹或从中移除"
 
 #: src/keymap.rs src/ui/info.rs
 msgid "Remove the rating"
-msgstr ""
+msgstr "移除评分"
 
 #: src/keymap.rs
 msgid "Rating: 1 star"
-msgstr ""
+msgstr "评分：1 星"
 
 #: src/keymap.rs
 msgid "Rating: 2 stars"
-msgstr ""
+msgstr "评分：2 星"
 
 #: src/keymap.rs
 msgid "Rating: 3 stars"
-msgstr ""
+msgstr "评分：3 星"
 
 #: src/keymap.rs
 msgid "Rating: 4 stars"
-msgstr ""
+msgstr "评分：4 星"
 
 #: src/keymap.rs
 msgid "Rating: 5 stars"
-msgstr ""
+msgstr "评分：5 星"
 
 #: src/keymap.rs
 msgid "Move to the Recycle Bin"
-msgstr ""
+msgstr "移到回收站"
 
 #: src/keymap.rs src/ui/dialogs.rs
 msgid "Rename"
-msgstr ""
+msgstr "重命名"
 
 #: src/keymap.rs
 msgid "Undo the last rename, move, copy, save, rating or date change"
-msgstr ""
+msgstr "撤销上一次重命名、移动、复制、保存、评分或日期更改"
 
 #: src/keymap.rs
 msgid "Copy the file"
-msgstr ""
+msgstr "复制文件"
 
 #: src/keymap.rs
 msgid "Move into a new folder"
-msgstr ""
+msgstr "移动到新文件夹"
 
 #: src/keymap.rs
 msgid "Copy into a new folder"
-msgstr ""
+msgstr "复制到新文件夹"
 
 #: src/keymap.rs
 msgid "Print"
-msgstr ""
+msgstr "打印"
 
 #: src/keymap.rs
 msgid "Save the images as one PDF"
-msgstr ""
+msgstr "将图像保存为一个 PDF"
 
 #: src/keymap.rs
 msgid "Open a file"
-msgstr ""
+msgstr "打开文件"
 
 #: src/keymap.rs
 msgid "Filter the gallery by name and properties"
-msgstr ""
+msgstr "按名称和属性筛选图库"
 
 #: src/keymap.rs
 msgid "Read the image and the folder again"
-msgstr ""
+msgstr "重新读取图像和文件夹"
 
 #: src/keymap.rs
 msgid "Full screen"
-msgstr ""
+msgstr "全屏"
 
 #: src/keymap.rs
 msgid "Start or stop a slideshow"
-msgstr ""
+msgstr "开始或停止幻灯片放映"
 
 #: src/keymap.rs
 msgid "Menu bar"
-msgstr ""
+msgstr "菜单栏"
 
 #: src/keymap.rs src/ui/menu.rs
 msgid "Toolbar"
-msgstr ""
+msgstr "工具栏"
 
 #: src/keymap.rs
 msgid "Status bar"
-msgstr ""
+msgstr "状态栏"
 
 #: src/keymap.rs
 msgid "Information panel"
-msgstr ""
+msgstr "信息面板"
 
 #: src/keymap.rs src/ui/dialogs.rs src/ui/settings.rs src/ui/toolbar.rs
 msgid "Settings"
-msgstr ""
+msgstr "设置"
 
 #: src/keymap.rs
 msgid "These keys"
-msgstr ""
+msgstr "快捷键列表"
 
 #: src/keymap.rs src/ui/menu.rs
 msgid "About qview"
-msgstr ""
+msgstr "关于 qview"
 
 #: src/keymap.rs
 msgid "Back: a slideshow, full screen, then the viewer or qview"
-msgstr ""
+msgstr "返回：退出幻灯片放映、全屏，然后返回查看器或关闭 qview"
 
 #: src/keymap.rs
 msgid "Close qview"
-msgstr ""
+msgstr "关闭 qview"
 
 #: src/keymap.rs
 msgid "A page up"
-msgstr ""
+msgstr "向上翻页"
 
 #: src/keymap.rs
 msgid "A page down"
-msgstr ""
+msgstr "向下翻页"
 
 #: src/keymap.rs
 msgid "Previous folder"
-msgstr ""
+msgstr "上一个文件夹"
 
 #: src/keymap.rs
 msgid "Next folder"
-msgstr ""
+msgstr "下一个文件夹"
 
 #: src/keymap.rs
 msgid "Folder above"
-msgstr ""
+msgstr "上一级文件夹"
 
 #: src/keymap.rs
 msgid "Choose every image"
-msgstr ""
+msgstr "选择所有图像"
 
 #: src/keymap.rs
 msgid "Filter by name and properties"
-msgstr ""
+msgstr "按名称和属性筛选"
 
 #: src/keymap.rs
 msgid "Full screen with the gallery"
-msgstr ""
+msgstr "全屏显示图库"
 
 #: src/keymap.rs
 msgid "Save the crop"
-msgstr ""
+msgstr "保存裁剪"
 
 #: src/keymap.rs
 msgid "Smaller: line, text or blocks"
-msgstr ""
+msgstr "减小：线条、文字或块"
 
 #: src/keymap.rs
 msgid "Larger: line, text or blocks"
-msgstr ""
+msgstr "增大：线条、文字或块"
 
 #: src/keymap.rs
 msgid "List of the marks"
-msgstr ""
+msgstr "标注列表"
 
 #: src/keymap.rs
 msgid "Save the marks"
-msgstr ""
+msgstr "保存标注"
 
 #: src/keymap.rs
 msgid "Pause the slideshow"
-msgstr ""
+msgstr "暂停幻灯片放映"
 
 #: src/keymap.rs
 msgid "Ctrl+V and Shift+Insert paste."
-msgstr ""
+msgstr "Ctrl+V 和 Shift+Insert 用于粘贴。"
 
 #: src/keymap.rs
 msgid "Alt+1…9 and Shift+Alt+1…9 move and copy into the pinned folders."
-msgstr ""
+msgstr "Alt+1…9 和 Shift+Alt+1…9 将文件移动或复制到固定的文件夹。"
 
 #: src/keymap.rs
 msgid "1–6 choose the marks' colours."
-msgstr ""
+msgstr "1–6 选择标注的颜色。"
 
 #: src/keymap.rs
 msgid "Shift with the arrows, Page Up/Down, Home and End chooses images on the way."
-msgstr ""
+msgstr "Shift 配合方向键、Page Up/Down、Home 和 End 可连续选择经过的图像。"
 
 #: src/loader.rs
 msgid "Unknown file format"
-msgstr ""
+msgstr "未知的文件格式"
 
 #: src/main.rs
 msgid "qview stopped because of an internal error.\n\n{info}"
-msgstr ""
+msgstr "qview 因内部错误而停止。\n\n{info}"
 
 #: src/metadata.rs src/ui/info.rs
 msgid "Location"
-msgstr ""
+msgstr "拍摄地点"
 
 #: src/metadata.rs
 msgid "Date and time"
-msgstr ""
+msgstr "日期和时间"
 
 #: src/metadata.rs
 msgid "Camera and settings"
-msgstr ""
+msgstr "相机和拍摄参数"
 
 #: src/metadata.rs
 msgid "Author and description"
-msgstr ""
+msgstr "作者和描述"
 
 #: src/metadata.rs
 msgid "Software and history"
-msgstr ""
+msgstr "软件和编辑历史"
 
 #: src/metadata.rs
 msgid "Embedded images"
-msgstr ""
+msgstr "嵌入的图像"
 
 #: src/metadata.rs src/ui/info.rs
 msgid "Colour profile"
-msgstr ""
+msgstr "颜色配置文件"
 
 #: src/metadata.rs
 msgid "GPS coordinates, altitude and direction; city and country"
-msgstr ""
+msgstr "GPS 坐标、海拔和方向；城市和国家/地区"
 
 #: src/metadata.rs
 msgid "When the picture was taken, digitised and changed"
-msgstr ""
+msgstr "照片的拍摄、数字化和修改时间"
 
 #: src/metadata.rs
 msgid "Make, model, lens, serial numbers, exposure, the maker's notes, and anything not recognised"
-msgstr ""
+msgstr "制造商、型号、镜头、序列号、曝光参数、制造商注释以及所有无法识别的内容"
 
 #: src/metadata.rs
 msgid "Author, copyright, title, description, comment, keywords, people, rating"
-msgstr ""
+msgstr "作者、版权、标题、描述、注释、关键字、人物、评分"
 
 #: src/metadata.rs
 msgid "The program, the editing history, the document's identifiers"
-msgstr ""
+msgstr "程序、编辑历史、文档标识符"
 
 #: src/metadata.rs
 msgid "The thumbnail (it may show the picture before cropping), an HDR gain map, a depth map, a motion photo's video"
-msgstr ""
+msgstr "缩略图（可能显示裁剪前的画面）、HDR 增益图、深度图、动态照片的视频"
 
 #: src/metadata.rs
 msgid "The meaning of the colours: without it wide-gamut colours (Display P3, Adobe RGB) are shown wrong"
-msgstr ""
+msgstr "颜色的含义：没有它，广色域颜色（Display P3、Adobe RGB）会显示错误"
 
 #: src/metadata.rs
 msgid "thumbnail"
-msgstr ""
+msgstr "缩略图"
 
 #: src/metadata.rs
 msgid "data after the image"
-msgstr ""
+msgstr "图像后的数据"
 
 #: src/metadata.rs
 msgid "appended images: {n}"
-msgstr ""
+msgstr "附加的图像：{n}"
 
 #: src/pdf.rs
 msgid "a PDF larger than 10 GB"
-msgstr ""
+msgstr "大于 10 GB 的 PDF"
 
 #: src/print.rs
 msgid "Windows has no Print Pictures dialog (error {hr:#x})"
-msgstr ""
+msgstr "Windows 没有“打印图片”对话框（错误 {hr:#x}）"
 
 #: src/print.rs
 msgid "the dialog refused the files (error {hr:#x})"
-msgstr ""
+msgstr "对话框拒绝了这些文件（错误 {hr:#x}）"
 
 #: src/psd.rs
 msgid "The document has no composite image: it was saved with \"Maximize Compatibility\" off"
-msgstr ""
+msgstr "文档中没有合成图像：保存时关闭了“最大兼容性”"
 
 #: src/rename.rs
 msgid "Cannot move {name}: {e}"
-msgstr ""
+msgstr "无法移动 {name}：{e}"
 
 #: src/rename.rs
 msgid "{name} already exists"
-msgstr ""
+msgstr "{name} 已存在"
 
 #: src/rename.rs
 msgid "Cannot rename {name}: {e}"
-msgstr ""
+msgstr "无法重命名 {name}：{e}"
 
 #: src/tree.rs src/ui/gallery.rs
 msgid "Quick Access"
-msgstr ""
+msgstr "快速访问"
 
 #: src/tree.rs
 msgid "Show in Tree"
-msgstr ""
+msgstr "在树中显示"
 
 #: src/tree.rs src/ui/menu.rs
 msgid "Unpin from Quick Access"
-msgstr ""
+msgstr "从快速访问取消固定"
 
 #: src/tree.rs src/ui/menu.rs
 msgid "Pin to Quick Access"
-msgstr ""
+msgstr "固定到快速访问"
 
 #: src/tree.rs src/ui/gallery.rs src/ui/menu.rs
 msgid "Show in Explorer"
-msgstr ""
+msgstr "在资源管理器中显示"
 
 #: src/tree.rs src/ui/menu.rs
 msgid "Rename…"
-msgstr ""
+msgstr "重命名…"
 
 #: src/tree.rs
 msgid "Delete…"
-msgstr ""
+msgstr "删除…"
 
 #: src/tree.rs
 msgid "Key"
-msgstr ""
+msgstr "快捷键"
 
 #: src/tree.rs src/ui/settings.rs
 msgid "None"
-msgstr ""
+msgstr "无"
 
 #: src/ui/annotate.rs src/ui/crop.rs src/ui/form.rs
 msgid "Cancel"
-msgstr ""
+msgstr "取消"
 
 #: src/ui/annotate.rs src/ui/crop.rs src/ui/menu.rs src/ui/save_options.rs
 msgid "Save As…"
-msgstr ""
+msgstr "另存为…"
 
 #: src/ui/annotate.rs src/ui/batch_save.rs src/ui/crop.rs src/ui/menu.rs
 msgid "Save"
-msgstr ""
+msgstr "保存"
 
 #: src/ui/annotate.rs src/ui/settings.rs
 msgid "Undo"
-msgstr ""
+msgstr "撤销"
 
 #: src/ui/annotate.rs src/ui/dialogs.rs src/ui/settings.rs
 msgid "Clear"
-msgstr ""
+msgstr "清除"
 
 #: src/ui/annotate.rs
 msgid "Delete every mark (Undo brings them back)"
-msgstr ""
+msgstr "删除所有标注（可撤销）"
 
 #: src/ui/annotate.rs
 msgid "The marks in a list beside the image"
-msgstr ""
+msgstr "在图像旁以列表显示标注"
 
 #: src/ui/annotate.rs
 msgid "List"
-msgstr ""
+msgstr "列表"
 
 #: src/ui/annotate.rs
 msgid "Width of lines ([ and ])"
-msgstr ""
+msgstr "线条粗细（[ 和 ]）"
 
 #: src/ui/annotate.rs
 msgid "Height of text ([ and ])"
-msgstr ""
+msgstr "文字高度（[ 和 ]）"
 
 #: src/ui/annotate.rs
 msgid "Side of the pixelation's blocks ([ and ])"
-msgstr ""
+msgstr "像素化块的边长（[ 和 ]）"
 
 #: src/ui/annotate.rs
 msgid "Marks"
-msgstr ""
+msgstr "标注"
 
 #: src/ui/annotate.rs
 msgid "The marks drawn on the image are listed here"
-msgstr ""
+msgstr "在图像上绘制的标注会列在这里"
 
 #: src/ui/annotate.rs
 msgid "Down: under the mark below"
-msgstr ""
+msgstr "下移：移到下方标注之下"
 
 #: src/ui/annotate.rs
 msgid "Up: over the mark above"
-msgstr ""
+msgstr "上移：移到上方标注之上"
 
 #: src/ui/annotate.rs
 msgid "A double click edits it"
-msgstr ""
+msgstr "双击可编辑"
 
 #: src/ui/annotate.rs
 msgid "“{first}”{more}"
-msgstr ""
+msgstr "“{first}”{more}"
 
 #: src/ui/annotate.rs
 msgid "Any colour…"
-msgstr ""
+msgstr "其他颜色…"
 
 #: src/ui/annotate.rs
 msgid "Letters"
-msgstr ""
+msgstr "文字"
 
 #: src/ui/annotate.rs
 msgid "Colour of the letters on the plate"
-msgstr ""
+msgstr "底板上文字的颜色"
 
 #: src/ui/annotate.rs
 msgid "Colour of the outline"
-msgstr ""
+msgstr "描边颜色"
 
 #: src/ui/annotate.rs
 msgid "{tip}: automatic, black or white"
-msgstr ""
+msgstr "{tip}：自动、黑色或白色"
 
 #: src/ui/annotate.rs
 msgid "Black or white, whichever stands out"
-msgstr ""
+msgstr "黑色或白色，取对比更明显者"
 
 #: src/ui/annotate.rs
 msgid "Automatic"
-msgstr ""
+msgstr "自动"
 
 #: src/ui/annotate.rs
 msgid "Find a font"
-msgstr ""
+msgstr "查找字体"
 
 #: src/ui/annotate.rs
 msgid "B"
-msgstr ""
+msgstr "B"
 
 #: src/ui/annotate.rs
 msgid "Bold"
-msgstr ""
+msgstr "粗体"
 
 #: src/ui/annotate.rs
 msgid "I"
-msgstr ""
+msgstr "I"
 
 #: src/ui/annotate.rs
 msgid "Italic"
-msgstr ""
+msgstr "斜体"
 
 #: src/ui/annotate.rs
 msgid "Presets"
-msgstr ""
+msgstr "预设"
 
 #: src/ui/annotate.rs
 msgid "None yet: set a tool up and save its style"
-msgstr ""
+msgstr "暂无：请设置好工具后保存其样式"
 
 #: src/ui/annotate.rs
 msgctxt "mark"
 msgid "Remove"
-msgstr ""
+msgstr "移除"
 
 #: src/ui/annotate.rs
 msgid "Save Current Style"
-msgstr ""
+msgstr "保存当前样式"
 
 #: src/ui/annotate.rs
 msgid "The tool with its colour, size and text style"
-msgstr ""
+msgstr "工具及其颜色、大小和文字样式"
 
 #: src/ui/annotate.rs
 msgid "Text; Shift+Enter for a new line"
-msgstr ""
+msgstr "文本；Shift+Enter 换行"
 
 #: src/ui/assoc.rs
 msgid "the path of the program is unknown"
-msgstr ""
+msgstr "程序路径未知"
 
 #: src/ui/assoc.rs
 msgid "qview is registered."
-msgstr ""
+msgstr "已注册 qview。"
 
 #: src/ui/assoc.rs
 msgid "Registration failed: {e}"
-msgstr ""
+msgstr "注册失败：{e}"
 
 #: src/ui/assoc.rs
 msgid "Cannot open Settings."
-msgstr ""
+msgstr "无法打开“设置”。"
 
 #: src/ui/assoc.rs
 msgid "The registration is removed."
-msgstr ""
+msgstr "已移除注册。"
 
 #: src/ui/assoc.rs
 msgid "Cannot remove the registration: {e}"
-msgstr ""
+msgstr "无法移除注册：{e}"
 
 #: src/ui/assoc.rs
 msgid "Registration"
-msgstr ""
+msgstr "注册"
 
 #: src/ui/assoc.rs
 msgid "Not registered yet."
-msgstr ""
+msgstr "尚未注册。"
 
 #: src/ui/assoc.rs
 msgid "Registered for the types below."
-msgstr ""
+msgstr "已为下列类型注册。"
 
 #: src/ui/assoc.rs
 msgid "Another copy is registered: {path}"
-msgstr ""
+msgstr "已注册另一个副本：{path}"
 
 #: src/ui/assoc.rs
 msgid "Update"
-msgstr ""
+msgstr "更新"
 
 #: src/ui/assoc.rs
 msgid "Register"
-msgstr ""
+msgstr "注册"
 
 #: src/ui/assoc.rs
 msgid "qview in Windows"
-msgstr ""
+msgstr "Windows 中的 qview"
 
 #: src/ui/assoc.rs
 msgid "Default program"
-msgstr ""
+msgstr "默认程序"
 
 #: src/ui/assoc.rs
 msgid "Opens Default apps in Windows' Settings: there, under \"Set defaults by app\", qview and the types it should open are chosen."
-msgstr ""
+msgstr "打开 Windows 设置中的“默认应用”：在“按应用设置默认值”下选择 qview 及其要打开的类型。"
 
 #: src/ui/assoc.rs src/ui/batch_save.rs
 msgid "Choose…"
-msgstr ""
+msgstr "选择…"
 
 #: src/ui/assoc.rs
 msgid "Windows offers qview once it is registered."
-msgstr ""
+msgstr "注册后，Windows 会提供 qview 作为选项。"
 
 #: src/ui/assoc.rs
 msgid "Remove the registration"
-msgstr ""
+msgstr "移除注册"
 
 #: src/ui/assoc.rs
 msgid "Everything the registration wrote is removed."
-msgstr ""
+msgstr "注册写入的所有内容都将被移除。"
 
 #: src/ui/assoc.rs
 msgid "Unregister"
-msgstr ""
+msgstr "取消注册"
 
 #: src/ui/assoc.rs
 msgid "Windows lets only the user choose the default program. Windows also offers qview the next time an image is opened."
-msgstr ""
+msgstr "Windows 只允许用户自己选择默认程序。Windows 也会在下次打开图像时提供 qview 作为选项。"
 
 #: src/ui/assoc.rs
 msgid "Types"
-msgstr ""
+msgstr "类型"
 
 #: src/ui/assoc.rs src/ui/gallery.rs
 msgid "Type"
-msgstr ""
+msgstr "类型"
 
 #: src/ui/assoc.rs
 msgid "Extensions"
-msgstr ""
+msgstr "扩展名"
 
 #: src/ui/assoc.rs
 msgid "Default"
-msgstr ""
+msgstr "默认"
 
 #: src/ui/assoc.rs
 msgid "{text} and {more} more"
-msgstr ""
+msgstr "{text} 等另外 {more} 个"
 
 #: src/ui/assoc.rs
 msgid "qview opens these files, as picked in \"Open with\". Choosing qview for this type in Settings gives the files its icon and name."
-msgstr ""
+msgstr "这些文件由 qview 打开（在“打开方式”中选择）。在“设置”中为此类型选择 qview 后，文件将使用它的图标和名称。"
 
 #: src/ui/batch_save.rs src/ui/save_options.rs
 msgid "All kept"
-msgstr ""
+msgstr "全部保留"
 
 #: src/ui/batch_save.rs src/ui/save_options.rs
 msgid "Without the location"
-msgstr ""
+msgstr "不含位置"
 
 #: src/ui/batch_save.rs src/ui/save_options.rs
 msgid "Without metadata"
-msgstr ""
+msgstr "不含元数据"
 
 #: src/ui/batch_save.rs src/ui/dates.rs src/ui/remove_metadata.rs
 msgid "Images: {}"
-msgstr ""
+msgstr "图像：{}"
 
 #: src/ui/batch_save.rs src/ui/save_options.rs
 msgid "Save With Options"
-msgstr ""
+msgstr "按选项保存"
 
 #: src/ui/batch_save.rs
 msgid "Images are never enlarged."
-msgstr ""
+msgstr "图像永远不会被放大。"
 
 #: src/ui/batch_save.rs src/ui/gallery.rs src/ui/info.rs
 msgid "Size"
-msgstr ""
+msgstr "大小"
 
 #: src/ui/batch_save.rs
 msgid "Longer side"
-msgstr ""
+msgstr "长边"
 
 #: src/ui/batch_save.rs src/ui/save_options.rs
 msgid "Scale"
-msgstr ""
+msgstr "比例"
 
 #: src/ui/batch_save.rs
 msgid "As it is"
-msgstr ""
+msgstr "保持不变"
 
 #: src/ui/batch_save.rs
 msgid "Each keeps its size"
-msgstr ""
+msgstr "各自保持原尺寸"
 
 #: src/ui/batch_save.rs
 msgid "Each its own"
-msgstr ""
+msgstr "各自原格式"
 
 #: src/ui/batch_save.rs
 msgid "Each its own: JPEG for HEIC, AVIF, JPEG XL, RAW and a lossy WebP, PNG for a drawing and a Photoshop document."
-msgstr ""
+msgstr "各自原格式：HEIC、AVIF、JPEG XL、RAW 和有损 WebP 保存为 JPEG，绘图和 Photoshop 文档保存为 PNG。"
 
 #: src/ui/batch_save.rs src/ui/info.rs src/ui/save_options.rs
 msgid "Format"
-msgstr ""
+msgstr "格式"
 
 #: src/ui/batch_save.rs src/ui/save_options.rs
 msgid "Lower: a smaller file, more visible loss; 92 is the usual"
-msgstr ""
+msgstr "越低：文件越小，损失越明显；通常为 92"
 
 #: src/ui/batch_save.rs src/ui/save_options.rs
 msgid "Of JPEG only; the others lose nothing"
-msgstr ""
+msgstr "仅适用于 JPEG；其他格式无损"
 
 #: src/ui/batch_save.rs src/ui/save_options.rs src/ui/settings.rs
 msgid "JPEG quality"
-msgstr ""
+msgstr "JPEG 质量"
 
 #: src/ui/batch_save.rs src/ui/save_options.rs
 msgid "Metadata"
-msgstr ""
+msgstr "元数据"
 
 #: src/ui/batch_save.rs
 msgid "Beside the files: {name}"
-msgstr ""
+msgstr "文件旁边：{name}"
 
 #: src/ui/batch_save.rs
 msgid "Save to"
-msgstr ""
+msgstr "保存到"
 
 #: src/ui/batch_save.rs
 msgid "Beside the files"
-msgstr ""
+msgstr "文件旁边"
 
 #: src/ui/batch_save.rs
 msgid "Into a folder"
-msgstr ""
+msgstr "文件夹"
 
 #: src/ui/batch_save.rs
 msgid "Nothing to change: choose a size, a format, the metadata or a folder"
-msgstr ""
+msgstr "无需更改：请选择尺寸、格式、元数据或文件夹"
 
 #: src/ui/batch_save.rs
 msgid "Save Into"
-msgstr ""
+msgstr "保存到"
 
 #: src/ui/crop.rs
 msgctxt "window title"
 msgid "Crop"
-msgstr ""
+msgstr "裁剪"
 
 #: src/ui/crop.rs
 msgid "Proportions:"
-msgstr ""
+msgstr "比例："
 
 #: src/ui/dates.rs
 msgctxt "date and time"
 msgid "{year:04}-{month:02}-{day:02} {hour:02}:{minute:02}:{second:02}"
-msgstr ""
+msgstr "{year:04}-{month:02}-{day:02} {hour:02}:{minute:02}:{second:02}"
 
 #: src/ui/dates.rs
 msgid "d"
-msgstr ""
+msgstr "天"
 
 #: src/ui/dates.rs
 msgid "h"
-msgstr ""
+msgstr "时"
 
 #: src/ui/dates.rs
 msgid "min"
-msgstr ""
+msgstr "分"
 
 #: src/ui/dates.rs
 msgid "s"
-msgstr ""
+msgstr "秒"
 
 #: src/ui/dates.rs src/ui/info.rs
 msgid "Date taken"
-msgstr ""
+msgstr "拍摄日期"
 
 #: src/ui/dates.rs src/ui/remove_metadata.rs
 msgid "not in the file"
-msgstr ""
+msgstr "文件中没有"
 
 #: src/ui/dates.rs src/ui/remove_metadata.rs
 msgid "not in the files"
-msgstr ""
+msgstr "文件中没有"
 
 #: src/ui/dates.rs src/ui/gallery.rs
 msgid "Taken"
-msgstr ""
+msgstr "拍摄时间"
 
 #: src/ui/dates.rs src/ui/info.rs
 msgctxt "several images"
 msgid "Taken"
-msgstr ""
+msgstr "拍摄时间"
 
 #: src/ui/dates.rs
 msgid "not shifted yet"
-msgstr ""
+msgstr "尚未调整"
 
 #: src/ui/dates.rs
 msgid "past the year 9999"
-msgstr ""
+msgstr "超出 9999 年"
 
 #: src/ui/dates.rs
 msgid "Photos: {dated}"
-msgstr ""
+msgstr "照片：{dated}"
 
 #: src/ui/dates.rs
 msgid " · without a date: {undated}, they stay as they are"
-msgstr ""
+msgstr " · 无日期：{undated}，保持不变"
 
 #: src/ui/dates.rs
 msgid "Change Date Taken"
-msgstr ""
+msgstr "更改拍摄日期"
 
 #: src/ui/dates.rs
 msgid "Reading the dates: {read} of {total}…"
-msgstr ""
+msgstr "正在读取日期：{read} / {total}…"
 
 #: src/ui/dates.rs
 msgid "New date taken"
-msgstr ""
+msgstr "新的拍摄日期"
 
 #: src/ui/dates.rs
 msgid "New date of the earliest"
-msgstr ""
+msgstr "最早一张的新日期"
 
 #: src/ui/dates.rs
 msgid "The others move by as much"
-msgstr ""
+msgstr "其他照片随之调整相同的时间"
 
 #: src/ui/dates.rs
 msgid "Given to the JPEG files"
-msgstr ""
+msgstr "将添加到 JPEG 文件"
 
 #: src/ui/dates.rs
 msgid "Not a date"
-msgstr ""
+msgstr "不是有效日期"
 
 #: src/ui/dates.rs
 msgid "A camera's clock was wrong, or set to another time zone"
-msgstr ""
+msgstr "相机时钟有误，或设置为其他时区"
 
 #: src/ui/dates.rs
 msgid "Shift"
-msgstr ""
+msgstr "调整"
 
 #: src/ui/dates.rs
 msgid "earlier"
-msgstr ""
+msgstr "提前"
 
 #: src/ui/dates.rs
 msgid "later"
-msgstr ""
+msgstr "推后"
 
 #: src/ui/dates.rs
 msgid " d"
-msgstr ""
+msgstr " 天"
 
 #: src/ui/dates.rs
 msgid " h"
-msgstr ""
+msgstr " 小时"
 
 #: src/ui/dates.rs
 msgid " min"
-msgstr ""
+msgstr " 分钟"
 
 #: src/ui/dates.rs src/ui/settings.rs
 msgid " s"
-msgstr ""
+msgstr " 秒"
 
 #: src/ui/dates.rs
 msgid "+1 h"
-msgstr ""
+msgstr "+1 小时"
 
 #: src/ui/dates.rs
 msgid "−1 h"
-msgstr ""
+msgstr "−1 小时"
 
 #: src/ui/dates.rs
 msgid "For a time zone or summer time"
-msgstr ""
+msgstr "用于时区或夏令时"
 
 #: src/ui/dates.rs
 msgid "No shift"
-msgstr ""
+msgstr "不调整"
 
 #: src/ui/dates.rs
 msgid "and {more} more"
-msgstr ""
+msgstr "等另外 {more} 个"
 
 #: src/ui/dates.rs
 msgid "{fixed} of a type whose dates qview does not change (RAW…) keep them"
-msgstr ""
+msgstr "qview 无法更改其日期的类型（RAW 等）的文件保持原日期：{fixed}"
 
 #: src/ui/dates.rs
 msgid "Only a JPEG can be given a date; files left as they are: {others}"
-msgstr ""
+msgstr "只能为 JPEG 添加日期；保持不变的文件：{others}"
 
 #: src/ui/dates.rs
 msgid "Set the file's dates, as Explorer shows them, to the date taken: copying a file gives it a new date created; the date modified otherwise stays as it was"
-msgstr ""
+msgstr "将资源管理器显示的文件日期设为拍摄日期：复制文件会使其获得新的创建日期；修改日期则保持不变"
 
 #: src/ui/dates.rs
 msgid "File dates from the date taken"
-msgstr ""
+msgstr "按拍摄日期设置文件日期"
 
 #: src/ui/dates.rs
 msgid "created"
-msgstr ""
+msgstr "创建"
 
 #: src/ui/dates.rs
 msgid "modified"
-msgstr ""
+msgstr "修改"
 
 #: src/ui/dates.rs
 msgid "The pictures stay as they are; Ctrl+Z puts the dates back."
-msgstr ""
+msgstr "图像内容保持不变；Ctrl+Z 可恢复原来的日期。"
 
 #: src/ui/dates.rs
 msgid "Change"
-msgstr ""
+msgstr "更改"
 
 #: src/ui/dialogs.rs
 msgid "Homepage"
-msgstr ""
+msgstr "项目主页"
 
 #: src/ui/dialogs.rs
 msgid "{LICENSE} License"
-msgstr ""
+msgstr "{LICENSE} 许可证"
 
 #: src/ui/dialogs.rs
 msgid "Third-party licenses…"
-msgstr ""
+msgstr "第三方许可证…"
 
 #: src/ui/dialogs.rs
 msgid "libheif and libde265, dav1d, UnRAR, and the libraries and fonts compiled in"
-msgstr ""
+msgstr "libheif 和 libde265、dav1d、UnRAR，以及编译在内的库和字体"
 
 #: src/ui/dialogs.rs
 msgid "A fast and simple image viewer for Windows."
-msgstr ""
+msgstr "一款快速、简洁的 Windows 图像查看器。"
 
 #: src/ui/dialogs.rs
 msgid "Author: {authors}"
-msgstr ""
+msgstr "作者：{authors}"
 
 #: src/ui/dialogs.rs
 msgid "{settings} are kept next to the program (portable)"
-msgstr ""
+msgstr "{settings} 保存在程序旁边（便携版）"
 
 #: src/ui/dialogs.rs
 msgid "{settings} are kept in the user profile"
-msgstr ""
+msgstr "{settings} 保存在用户配置文件中"
 
 #: src/ui/dialogs.rs
 msgid "Settings are not saved"
-msgstr ""
+msgstr "设置不会被保存"
 
 #: src/ui/dialogs.rs
 msgid "Keyboard shortcuts: {key}"
-msgstr ""
+msgstr "键盘快捷键：{key}"
 
 #: src/ui/dialogs.rs
 msgid "Delete Folders"
-msgstr ""
+msgstr "删除文件夹"
 
 #: src/ui/dialogs.rs
 msgid "Move {n} folders with everything in them to the Recycle Bin?"
-msgstr ""
+msgstr "要将 {n} 个文件夹及其中的所有内容移到回收站吗？"
 
 #: src/ui/dialogs.rs
 msgid "Delete Folders and Files"
-msgstr ""
+msgstr "删除文件夹和文件"
 
 #: src/ui/dialogs.rs
 msgid "Move {folders} folders with everything in them and {files} files to the Recycle Bin?"
-msgstr ""
+msgstr "要将 {folders} 个文件夹（及其中的所有内容）和 {files} 个文件移到回收站吗？"
 
 #: src/ui/dialogs.rs
 msgid "Delete Folder"
-msgstr ""
+msgstr "删除文件夹"
 
 #: src/ui/dialogs.rs
 msgid "Move the folder \"{name}\" with everything in it to the Recycle Bin?"
-msgstr ""
+msgstr "要将文件夹“{name}”及其中的所有内容移到回收站吗？"
 
 #: src/ui/dialogs.rs
 msgid "Delete File"
-msgstr ""
+msgstr "删除文件"
 
 #: src/ui/dialogs.rs
 msgid "Move \"{name}\" to the Recycle Bin?"
-msgstr ""
+msgstr "要将“{name}”移到回收站吗？"
 
 #: src/ui/dialogs.rs
 msgid "Delete Files"
-msgstr ""
+msgstr "删除文件"
 
 #: src/ui/dialogs.rs
 msgid "Move {n} files to the Recycle Bin?"
-msgstr ""
+msgstr "要将 {n} 个文件移到回收站吗？"
 
 #: src/ui/dialogs.rs
 msgid "Confirm deletion on the General page of the settings asks again"
-msgstr ""
+msgstr "可在设置的“常规”页面中通过“删除前确认”重新开启询问"
 
 #: src/ui/dialogs.rs
 msgid "Don't ask again"
-msgstr ""
+msgstr "不再询问"
 
 #: src/ui/dialogs.rs
 msgctxt "window title"
 msgid "Open in Editor"
-msgstr ""
+msgstr "在编辑器中打开"
 
 #: src/ui/dialogs.rs
 msgid "Open {n} files in {name}?"
-msgstr ""
+msgstr "要在 {name} 中打开 {n} 个文件吗？"
 
 #: src/ui/dialogs.rs
 msgid "Open {n} files in the editor?"
-msgstr ""
+msgstr "要在编辑器中打开 {n} 个文件吗？"
 
 #: src/ui/dialogs.rs
 msgid "Programs that take one file at a time open a window for each."
-msgstr ""
+msgstr "一次只接受一个文件的程序会为每个文件打开一个窗口。"
 
 #: src/ui/dialogs.rs src/ui/gallery.rs
 msgid "Open"
-msgstr ""
+msgstr "打开"
 
 #: src/ui/dialogs.rs
 msgid "Clear Favorites"
-msgstr ""
+msgstr "清空收藏夹"
 
 #: src/ui/dialogs.rs
 msgid "Remove all {n} images from the favorites? The files stay where they are."
-msgstr ""
+msgstr "要从收藏夹中移除全部 {n} 张图像吗？文件本身保持原位。"
 
 #: src/ui/dialogs.rs
 msgid "Unpin All"
-msgstr ""
+msgstr "全部取消固定"
 
 #: src/ui/dialogs.rs
 msgid "Unpin all {n} folders from Quick Access, with their keys? The folders stay where they are."
-msgstr ""
+msgstr "要从快速访问中取消固定全部 {n} 个文件夹（及其快捷键）吗？文件夹本身保持原位。"
 
 #: src/ui/dialogs.rs
 msgid "Unpin"
-msgstr ""
+msgstr "取消固定"
 
 #: src/ui/dialogs.rs
 msgctxt "window title"
 msgid "Rename"
-msgstr ""
+msgstr "重命名"
 
 #: src/ui/dialogs.rs
 msgid "New Folder"
-msgstr ""
+msgstr "新建文件夹"
 
 #: src/ui/dialogs.rs
 msgid "In {}"
-msgstr ""
+msgstr "位于 {}"
 
 #: src/ui/dialogs.rs
 msgid "Create"
-msgstr ""
+msgstr "创建"
 
 #: src/ui/dialogs.rs
 msgid "Move"
-msgstr ""
+msgstr "移动"
 
 #: src/ui/dialogs.rs
 msgid "Copy"
-msgstr ""
+msgstr "复制"
 
 #: src/ui/dialogs.rs
 msgid "Rename {n} Files"
-msgstr ""
+msgstr "重命名 {n} 个文件"
 
 #: src/ui/dialogs.rs
 msgid "Rename {n} Folders"
-msgstr ""
+msgstr "重命名 {n} 个文件夹"
 
 #: src/ui/dialogs.rs
 msgid "Rename {n} Folders and Files"
-msgstr ""
+msgstr "重命名 {n} 个文件夹和文件"
 
 #: src/ui/dialogs.rs
 msgid "Name:"
-msgstr ""
+msgstr "名称："
 
 #: src/ui/dialogs.rs
 msgid "Start at:"
-msgstr ""
+msgstr "起始编号："
 
 #: src/ui/dialogs.rs
 msgid "Add a number"
-msgstr ""
+msgstr "添加编号"
 
 #: src/ui/dialogs.rs
 msgid "Reading the dates…"
-msgstr ""
+msgstr "正在读取日期…"
 
 #: src/ui/dialogs.rs
 msgid "the number: 01, 02…"
-msgstr ""
+msgstr "编号：01、02…"
 
 #: src/ui/dialogs.rs
 msgid "the number with four digits: 0001"
-msgstr ""
+msgstr "四位编号：0001"
 
 #: src/ui/dialogs.rs
 msgid "the old name without its extension"
-msgstr ""
+msgstr "不含扩展名的原名称"
 
 #: src/ui/dialogs.rs
 msgid "the date taken: 2024-05-16 10-30-15"
-msgstr ""
+msgstr "拍摄日期：2024-05-16 10-30-15"
 
 #: src/ui/dialogs.rs
 msgid "the date modified"
-msgstr ""
+msgstr "修改日期"
 
 #: src/ui/dialogs.rs
 msgid "a date by a pattern of YYYY, MM, DD, HH, mm, ss"
-msgstr ""
+msgstr "按 YYYY、MM、DD、HH、mm、ss 组成的格式表示的日期"
 
 #: src/ui/dialogs.rs
 msgid "A file without a date taken gets its date modified."
-msgstr ""
+msgstr "没有拍摄日期的文件使用其修改日期。"
 
 #: src/ui/dialogs.rs
 msgid "Without {{n}} the number is added after _."
-msgstr ""
+msgstr "不含 {{n}} 时，编号添加在 _ 之后。"
 
 #: src/ui/dialogs.rs
 msgid "With \"Add a number\" off, equal names get (2), (3)…"
-msgstr ""
+msgstr "关闭“添加编号”时，相同的名称会加上 (2)、(3)…"
 
 #: src/ui/dialogs.rs src/ui/gallery.rs src/ui/settings.rs
 msgid "Close"
-msgstr ""
+msgstr "关闭"
 
 #: src/ui/gallery.rs
 msgid "This folder only"
-msgstr ""
+msgstr "仅此文件夹"
 
 #: src/ui/gallery.rs
 msgid "With sub-folders, one list"
-msgstr ""
+msgstr "包括子文件夹，合并列出"
 
 #: src/ui/gallery.rs
 msgid "With sub-folders, by folder"
-msgstr ""
+msgstr "包括子文件夹，按文件夹列出"
 
 #: src/ui/gallery.rs
 msgid "One list"
-msgstr ""
+msgstr "合并列出"
 
 #: src/ui/gallery.rs
 msgid "By folder"
-msgstr ""
+msgstr "按文件夹"
 
 #: src/ui/gallery.rs
 msgid "Looking for duplicates"
-msgstr ""
+msgstr "正在查找重复项"
 
 #: src/ui/gallery.rs
 msgid "{n} of {all} images"
-msgstr ""
+msgstr "{n} / {all} 张图像"
 
 #: src/ui/gallery.rs
 msgid "Duplicates"
-msgstr ""
+msgstr "重复项"
 
 #: src/ui/gallery.rs
 msgid "{groups} groups, {copies} copies"
-msgstr ""
+msgstr "{groups} 组，{copies} 个副本"
 
 #: src/ui/gallery.rs
 msgid "Stop"
-msgstr ""
+msgstr "停止"
 
 #: src/ui/gallery.rs
 msgid "All the images again (Esc)"
-msgstr ""
+msgstr "重新显示所有图像 (Esc)"
 
 #: src/ui/gallery.rs
 msgid "Choose every copy, marked \"Copy\", to delete them with Delete"
-msgstr ""
+msgstr "选择所有标为“副本”的图像，以便按 Delete 删除"
 
 #: src/ui/gallery.rs src/ui/menu.rs
 msgid "Select Copies"
-msgstr ""
+msgstr "选择副本"
 
 #: src/ui/gallery.rs
 msgid "{n} columns (+ and -, Ctrl+Wheel over the grid): the cells fill the width"
-msgstr ""
+msgstr "{n} 列（+ 和 -，在网格上按 Ctrl+滚轮）：单元格填满宽度"
 
 #: src/ui/gallery.rs
 msgid "Thumbnail size (+ and -); Ctrl+Wheel over the grid steps between the sizes at which the cells fill the width exactly"
-msgstr ""
+msgstr "缩略图大小（+ 和 -）；在网格上按 Ctrl+滚轮可在单元格恰好填满宽度的各尺寸间切换"
 
 #: src/ui/gallery.rs
 msgid "Whole columns: the slider chooses their number and the cells always fill the width; off, it sets the thumbnail size"
-msgstr ""
+msgstr "整列：滑块选择列数，单元格始终填满宽度；关闭时滑块设置缩略图大小"
 
 #: src/ui/gallery.rs
 msgid "Fill cells"
-msgstr ""
+msgstr "填满单元格"
 
 #: src/ui/gallery.rs
 msgid "Thumbnails fill their cells, the edges cropped"
-msgstr ""
+msgstr "缩略图填满单元格，裁去边缘"
 
 #: src/ui/gallery.rs
 msgid "Auto ({shown})"
-msgstr ""
+msgstr "自动（{shown}）"
 
 #: src/ui/gallery.rs
 msgid "Auto"
-msgstr ""
+msgstr "自动"
 
 #: src/ui/gallery.rs
 msgid "Proportions of the cells; Auto: those of most images of the folder"
-msgstr ""
+msgstr "单元格比例；自动：与文件夹中大多数图像相同"
 
 #: src/ui/gallery.rs
 msgid "The images in one order, or folder by folder under headers"
-msgstr ""
+msgstr "所有图像统一排序，或按文件夹分标题列出"
 
 #: src/ui/gallery.rs
 msgid "This folder's images, or those of all its sub-folders too: in one order, or folder by folder under headers"
-msgstr ""
+msgstr "此文件夹的图像，或同时包括所有子文件夹的图像：统一排序，或按文件夹分标题列出"
 
 #: src/ui/gallery.rs
 msgid "Path Follows the Scrolling"
-msgstr ""
+msgstr "路径跟随滚动"
 
 #: src/ui/gallery.rs
 msgid "The path above the grid goes on to the folder at the top of the grid"
-msgstr ""
+msgstr "网格上方的路径会延伸到网格顶部所在的文件夹"
 
 #: src/ui/gallery.rs
 msgid "Filter the images by name and properties ( / )"
-msgstr ""
+msgstr "按名称和属性筛选图像 ( / )"
 
 #: src/ui/gallery.rs
 msgid "Clear the filter"
-msgstr ""
+msgstr "清除筛选"
 
 #: src/ui/gallery.rs
 msgid "Filter"
-msgstr ""
+msgstr "筛选"
 
 #: src/ui/gallery.rs
 msgid "Words of the names, masks with * and ?, and properties: type:png, >5mb, taken:2024, portrait, rating:>=3; the whole syntax under the i on the right. Esc clears it"
-msgstr ""
+msgstr "名称中的词语、带 * 和 ? 的通配符，以及属性：type:png、>5mb、taken:2024、portrait、rating:>=3；完整语法见右侧的 i。按 Esc 清除"
 
 #: src/ui/gallery.rs
 msgid "<500 KB"
-msgstr ""
+msgstr "<500 KB"
 
 #: src/ui/gallery.rs
 msgid ">1 MB"
-msgstr ""
+msgstr ">1 MB"
 
 #: src/ui/gallery.rs
 msgid ">5 MB"
-msgstr ""
+msgstr ">5 MB"
 
 #: src/ui/gallery.rs
 msgid ">20 MB"
-msgstr ""
+msgstr ">20 MB"
 
 #: src/ui/gallery.rs
 msgid "Shape"
-msgstr ""
+msgstr "形状"
 
 #: src/ui/gallery.rs
 msgid "Portrait"
-msgstr ""
+msgstr "竖向"
 
 #: src/ui/gallery.rs
 msgid "Landscape"
-msgstr ""
+msgstr "横向"
 
 #: src/ui/gallery.rs
 msgid "Square"
-msgstr ""
+msgstr "方形"
 
 #: src/ui/gallery.rs
 msgid "Pixels"
-msgstr ""
+msgstr "像素"
 
 #: src/ui/gallery.rs
 msgid "<1 MP"
-msgstr ""
+msgstr "<1 百万像素"
 
 #: src/ui/gallery.rs
 msgid "≥2 MP"
-msgstr ""
+msgstr "≥2 百万像素"
 
 #: src/ui/gallery.rs
 msgid "≥12 MP"
-msgstr ""
+msgstr "≥12 百万像素"
 
 #: src/ui/gallery.rs
 msgid "≥24 MP"
-msgstr ""
+msgstr "≥24 百万像素"
 
 #: src/ui/gallery.rs
 msgid "this month"
-msgstr ""
+msgstr "本月"
 
 #: src/ui/gallery.rs
 msgid "this year"
-msgstr ""
+msgstr "今年"
 
 #: src/ui/gallery.rs
 msgid "last year"
-msgstr ""
+msgstr "去年"
 
 #: src/ui/gallery.rs
 msgid "Modified"
-msgstr ""
+msgstr "修改时间"
 
 #: src/ui/gallery.rs
 msgid "today"
-msgstr ""
+msgstr "今天"
 
 #: src/ui/gallery.rs
 msgid "7 days"
-msgstr ""
+msgstr "7 天内"
 
 #: src/ui/gallery.rs
 msgid "30 days"
-msgstr ""
+msgstr "30 天内"
 
 #: src/ui/gallery.rs src/ui/info.rs
 msgid "none"
-msgstr ""
+msgstr "无"
 
 #: src/ui/gallery.rs
 msgid "{label} or more: {term}"
-msgstr ""
+msgstr "{label} 及以上：{term}"
 
 #: src/ui/gallery.rs
 msgid "Folders"
-msgstr ""
+msgstr "文件夹"
 
 #: src/ui/gallery.rs
 msgid "Comic Books"
-msgstr ""
+msgstr "漫画"
 
 #: src/ui/gallery.rs
 msgid "Folders and Comic Books"
-msgstr ""
+msgstr "文件夹和漫画"
 
 #: src/ui/gallery.rs
 msgid "Looking through the sub-folders… {found} images"
-msgstr ""
+msgstr "正在查看子文件夹… 已找到 {found} 张图像"
 
 #: src/ui/gallery.rs
 msgid "Choose a folder on the left"
-msgstr ""
+msgstr "请在左侧选择文件夹"
 
 #: src/ui/gallery.rs
 msgid "Reading the images' properties for the filter… {done} of {total}"
-msgstr ""
+msgstr "正在读取图像属性以进行筛选… {done} / {total}"
 
 #: src/ui/gallery.rs
 msgid "No images match the filter"
-msgstr ""
+msgstr "没有符合筛选条件的图像"
 
 #: src/ui/gallery.rs
 msgid "No favorites yet: S marks the selected image"
-msgstr ""
+msgstr "还没有收藏：按 S 标记选中的图像"
 
 #: src/ui/gallery.rs
 msgid "No pinned folders yet: Pin to Quick Access is in the context menu of a folder"
-msgstr ""
+msgstr "还没有固定的文件夹：文件夹的上下文菜单中有“固定到快速访问”"
 
 #: src/ui/gallery.rs
 msgid "No images in this folder and its sub-folders"
-msgstr ""
+msgstr "此文件夹及其子文件夹中没有图像"
 
 #: src/ui/gallery.rs
 msgid "Show the folders"
-msgstr ""
+msgstr "显示文件夹"
 
 #: src/ui/gallery.rs
 msgid "Hide the folders"
-msgstr ""
+msgstr "隐藏文件夹"
 
 #: src/ui/gallery.rs
 msgid "Images"
-msgstr ""
+msgstr "图像"
 
 #: src/ui/gallery.rs
 msgid "Double click: open the folder"
-msgstr ""
+msgstr "双击：打开文件夹"
 
 #: src/ui/gallery.rs
 msgid "mod."
-msgstr ""
+msgstr "改"
 
 #: src/ui/gallery.rs
 msgid "cr."
-msgstr ""
+msgstr "创"
 
 #: src/ui/gallery.rs src/ui/menu.rs
 msgid "Sort"
-msgstr ""
+msgstr "排序"
 
 #: src/ui/gallery.rs src/ui/menu.rs
 msgid "New Folder…"
-msgstr ""
+msgstr "新建文件夹…"
 
 #: src/ui/gallery.rs
 msgctxt "duplicate"
 msgid "Original"
-msgstr ""
+msgstr "原件"
 
 #: src/ui/gallery.rs
 msgid "Not understood, left out:"
-msgstr ""
+msgstr "无法识别，已忽略："
 
 #: src/ui/gallery.rs
 msgid "Filter syntax"
-msgstr ""
+msgstr "筛选语法"
 
 #: src/ui/gallery.rs
 msgid "Every term must hold; - before one turns it round."
-msgstr ""
+msgstr "所有条件都必须满足；条件前加 - 表示取反。"
 
 #: src/ui/gallery.rs src/ui/info.rs
 msgid "Name"
-msgstr ""
+msgstr "名称"
 
 #: src/ui/gallery.rs
 msgid "else modified"
-msgstr ""
+msgstr "否则用修改日期"
 
 #: src/ui/gallery.rs
 msgid "Created"
-msgstr ""
+msgstr "创建时间"
 
 #: src/ui/gallery.rs
 msgid "0: none"
-msgstr ""
+msgstr "0：无评分"
 
 #: src/ui/gallery.rs
 msgid "Not"
-msgstr ""
+msgstr "排除"
 
 #: src/ui/gallery.rs
 msgid "Dates: 2024, 2024-05, 2024-05-17 or 17.05.2024; a year or a month means all its days."
-msgstr ""
+msgstr "日期：2024、2024-05、2024-05-17 或 17.05.2024；年份或月份表示其中的所有日子。"
 
 #: src/ui/gallery.rs
 msgid "Comparisons: > >= < <=, a range a..b, an end may be left out."
-msgstr ""
+msgstr "比较：> >= < <=，范围 a..b，可省略任一端。"
 
 #: src/ui/info.rs
 msgid "No image"
-msgstr ""
+msgstr "没有图像"
 
 #: src/ui/info.rs
 msgid "Reading…"
-msgstr ""
+msgstr "正在读取…"
 
 #: src/ui/info.rs
 msgid "Show on Map"
-msgstr ""
+msgstr "在地图上显示"
 
 #: src/ui/info.rs
 msgid "Folder"
-msgstr ""
+msgstr "文件夹"
 
 #: src/ui/info.rs
 msgctxt "file"
 msgid "Location"
-msgstr ""
+msgstr "位置"
 
 #: src/ui/info.rs
 msgid "Comic Book"
-msgstr ""
+msgstr "漫画"
 
 #: src/ui/info.rs
 msgid "File size"
-msgstr ""
+msgstr "文件大小"
 
 #: src/ui/info.rs
 msgid "Chosen"
-msgstr ""
+msgstr "已选择"
 
 #: src/ui/info.rs
 msgctxt "count"
 msgid "Images"
-msgstr ""
+msgstr "图像数"
 
 #: src/ui/info.rs
 msgid "Cannot read"
-msgstr ""
+msgstr "无法读取"
 
 #: src/ui/info.rs
 msgctxt "count"
 msgid "Pages"
-msgstr ""
+msgstr "页数"
 
 #: src/ui/info.rs
 msgid "Sub-folders"
-msgstr ""
+msgstr "子文件夹数"
 
 #: src/ui/info.rs
 msgid "In folders"
-msgstr ""
+msgstr "所在文件夹数"
 
 #: src/ui/info.rs
 msgid " ({} of {})"
-msgstr ""
+msgstr " ({} / {})"
 
 #: src/ui/info.rs
 msgctxt "several images"
 msgid "Modified"
-msgstr ""
+msgstr "修改时间"
 
 #: src/ui/info.rs
 msgid "File modified"
-msgstr ""
+msgstr "文件修改时间"
 
 #: src/ui/info.rs
 msgid "File created"
-msgstr ""
+msgstr "文件创建时间"
 
 #: src/ui/info.rs
 msgid "Folder modified"
-msgstr ""
+msgstr "文件夹修改时间"
 
 #: src/ui/info.rs
 msgid "Folder created"
-msgstr ""
+msgstr "文件夹创建时间"
 
 #: src/ui/info.rs src/ui/settings.rs
 msgid "Counting…"
-msgstr ""
+msgstr "正在计算…"
 
 #: src/ui/info.rs src/ui/menu.rs
 msgid "File"
-msgstr ""
+msgstr "文件"
 
 #: src/ui/info.rs
 msgctxt "file"
 msgid "Modified"
-msgstr ""
+msgstr "修改时间"
 
 #: src/ui/info.rs
 msgctxt "file"
 msgid "Created"
-msgstr ""
+msgstr "创建时间"
 
 #: src/ui/info.rs
 msgid "Dimensions"
-msgstr ""
+msgstr "尺寸"
 
 #: src/ui/info.rs
 msgid "Proportions"
-msgstr ""
+msgstr "比例"
 
 #: src/ui/info.rs
 msgid "Print at 300 dpi"
-msgstr ""
+msgstr "按 300 dpi 打印的尺寸"
 
 #: src/ui/info.rs
 msgid "Resolution"
-msgstr ""
+msgstr "分辨率"
 
 #: src/ui/info.rs src/ui/status.rs
 msgid ", animated"
-msgstr ""
+msgstr "，动画"
 
 #: src/ui/info.rs
 msgid "{}, vector"
-msgstr ""
+msgstr "{}，矢量"
 
 #: src/ui/info.rs
 msgid "{}, {}-bit{animated}"
-msgstr ""
+msgstr "{}，{} 位{animated}"
 
 #: src/ui/info.rs
 msgid "Page"
-msgstr ""
+msgstr "页"
 
 #: src/ui/info.rs
 msgid "Image in the file"
-msgstr ""
+msgstr "文件中的图像"
 
 #: src/ui/info.rs
 msgid "{i} of {n}"
-msgstr ""
+msgstr "{i} / {n}"
 
 #: src/ui/info.rs
 msgid "Alpha channel"
-msgstr ""
+msgstr "Alpha 通道"
 
 #: src/ui/info.rs
 msgid "yes"
-msgstr ""
+msgstr "有"
 
 #: src/ui/info.rs
 msgid "no"
-msgstr ""
+msgstr "无"
 
 #: src/ui/info.rs
 msgid "JPEG compression"
-msgstr ""
+msgstr "JPEG 压缩"
 
 #: src/ui/info.rs
 msgid "Frames"
-msgstr ""
+msgstr "帧数"
 
 #: src/ui/info.rs
 msgid "Duration"
-msgstr ""
+msgstr "时长"
 
 #: src/ui/info.rs
 msgid "endlessly"
-msgstr ""
+msgstr "无限循环"
 
 #: src/ui/info.rs
 msgid "Plays"
-msgstr ""
+msgstr "播放次数"
 
 #: src/ui/info.rs
 msgid "Drawn at"
-msgstr ""
+msgstr "绘制尺寸"
 
 #: src/ui/info.rs
 msgid "{tw} × {th}, the GPU's limit"
-msgstr ""
+msgstr "{tw} × {th}，GPU 的上限"
 
 #: src/ui/info.rs
 msgid "Shown at"
-msgstr ""
+msgstr "显示尺寸"
 
 #: src/ui/info.rs
 msgid "Orientation"
-msgstr ""
+msgstr "方向"
 
 #: src/ui/info.rs
 msgid "Shooting"
-msgstr ""
+msgstr "拍摄"
 
 #: src/ui/info.rs
 msgid "Camera"
-msgstr ""
+msgstr "相机"
 
 #: src/ui/info.rs
 msgid "Lens"
-msgstr ""
+msgstr "镜头"
 
 #: src/ui/info.rs
 msgid "Exposure"
-msgstr ""
+msgstr "曝光时间"
 
 #: src/ui/info.rs
 msgid "Aperture"
-msgstr ""
+msgstr "光圈"
 
 #: src/ui/info.rs
 msgid "Focal length"
-msgstr ""
+msgstr "焦距"
 
 #: src/ui/info.rs
 msgid "Exposure bias"
-msgstr ""
+msgstr "曝光补偿"
 
 #: src/ui/info.rs
 msgid "Fired"
-msgstr ""
+msgstr "已闪光"
 
 #: src/ui/info.rs
 msgid "Did not fire"
-msgstr ""
+msgstr "未闪光"
 
 #: src/ui/info.rs
 msgid "Flash"
-msgstr ""
+msgstr "闪光灯"
 
 #: src/ui/info.rs
 msgid "Exposure program"
-msgstr ""
+msgstr "曝光程序"
 
 #: src/ui/info.rs
 msgid "Metering"
-msgstr ""
+msgstr "测光模式"
 
 #: src/ui/info.rs
 msgctxt "white balance"
 msgid "Auto"
-msgstr ""
+msgstr "自动"
 
 #: src/ui/info.rs
 msgid "Manual"
-msgstr ""
+msgstr "手动"
 
 #: src/ui/info.rs
 msgid "White balance"
-msgstr ""
+msgstr "白平衡"
 
 #: src/ui/info.rs
 msgid "Subject distance"
-msgstr ""
+msgstr "对焦距离"
 
 #: src/ui/info.rs
 msgid "Digital zoom"
-msgstr ""
+msgstr "数码变焦"
 
 #: src/ui/info.rs
 msgid "Software"
-msgstr ""
+msgstr "软件"
 
 #: src/ui/info.rs
 msgid "Description"
-msgstr ""
+msgstr "描述"
 
 #: src/ui/info.rs
 msgid "Title"
-msgstr ""
+msgstr "标题"
 
 #: src/ui/info.rs
 msgid "Authors"
-msgstr ""
+msgstr "作者"
 
 #: src/ui/info.rs
 msgid "Comment"
-msgstr ""
+msgstr "注释"
 
 #: src/ui/info.rs
 msgid "Tags"
-msgstr ""
+msgstr "标记"
 
 #: src/ui/info.rs
 msgid "Copyright"
-msgstr ""
+msgstr "版权"
 
 #: src/ui/info.rs
 msgid "Coordinates"
-msgstr ""
+msgstr "坐标"
 
 #: src/ui/info.rs
 msgid "Altitude"
-msgstr ""
+msgstr "海拔"
 
 #: src/ui/info.rs
 msgid "Direction"
-msgstr ""
+msgstr "方向"
 
 #: src/ui/info.rs
 msgid "mirrored"
-msgstr ""
+msgstr "镜像"
 
 #: src/ui/info.rs
 msgid "turned 180°"
-msgstr ""
+msgstr "旋转 180°"
 
 #: src/ui/info.rs
 msgid "flipped upside down"
-msgstr ""
+msgstr "上下颠倒"
 
 #: src/ui/info.rs
 msgid "mirrored, turned 90° anticlockwise"
-msgstr ""
+msgstr "镜像，逆时针旋转 90°"
 
 #: src/ui/info.rs
 msgid "turned 90° clockwise"
-msgstr ""
+msgstr "顺时针旋转 90°"
 
 #: src/ui/info.rs
 msgid "mirrored, turned 90° clockwise"
-msgstr ""
+msgstr "镜像，顺时针旋转 90°"
 
 #: src/ui/info.rs
 msgid "turned 90° anticlockwise"
-msgstr ""
+msgstr "逆时针旋转 90°"
 
 #: src/ui/info.rs
 msgid "lossless"
-msgstr ""
+msgstr "无损"
 
 #: src/ui/info.rs
 msgid "progressive"
-msgstr ""
+msgstr "渐进式"
 
 #: src/ui/info.rs
 msgid "extended"
-msgstr ""
+msgstr "扩展"
 
 #: src/ui/info.rs
 msgid "baseline"
-msgstr ""
+msgstr "基线"
 
 #: src/ui/info.rs
 msgid "arithmetic coding"
-msgstr ""
+msgstr "算术编码"
 
 #: src/ui/info.rs
 msgid "greyscale"
-msgstr ""
+msgstr "灰度"
 
 #: src/ui/info.rs
 msgid "Program"
-msgstr ""
+msgstr "程序自动"
 
 #: src/ui/info.rs
 msgid "Aperture priority"
-msgstr ""
+msgstr "光圈优先"
 
 #: src/ui/info.rs
 msgid "Shutter priority"
-msgstr ""
+msgstr "快门优先"
 
 #: src/ui/info.rs
 msgid "Creative (depth of field)"
-msgstr ""
+msgstr "创意（景深）"
 
 #: src/ui/info.rs
 msgid "Action (fast shutter)"
-msgstr ""
+msgstr "运动（高速快门）"
 
 #: src/ui/info.rs
 msgctxt "scene"
 msgid "Portrait"
-msgstr ""
+msgstr "人像"
 
 #: src/ui/info.rs
 msgctxt "scene"
 msgid "Landscape"
-msgstr ""
+msgstr "风景"
 
 #: src/ui/info.rs
 msgid "Average"
-msgstr ""
+msgstr "平均"
 
 #: src/ui/info.rs
 msgid "Centre-weighted"
-msgstr ""
+msgstr "中央重点"
 
 #: src/ui/info.rs
 msgid "Spot"
-msgstr ""
+msgstr "点测光"
 
 #: src/ui/info.rs
 msgid "Multi-spot"
-msgstr ""
+msgstr "多点"
 
 #: src/ui/info.rs
 msgid "Pattern (matrix)"
-msgstr ""
+msgstr "评价（矩阵）"
 
 #: src/ui/info.rs
 msgid "Partial"
-msgstr ""
+msgstr "局部"
 
 #: src/ui/info.rs
 msgid "Colour"
-msgstr ""
+msgstr "颜色"
 
 #: src/ui/info.rs
 msgid "Not available"
-msgstr ""
+msgstr "不可用"
 
 #: src/ui/info.rs
 msgid "Point at the image"
-msgstr ""
+msgstr "将指针指向图像"
 
 #: src/ui/info.rs
 msgid "Alpha"
-msgstr ""
+msgstr "Alpha"
 
 #: src/ui/info.rs
 msgid "Position"
-msgstr ""
+msgstr "位置"
 
 #: src/ui/info.rs
 msgid "Histogram"
-msgstr ""
+msgstr "直方图"
 
 #: src/ui/info.rs
 msgctxt "histogram"
 msgid "Not available"
-msgstr ""
+msgstr "不可用"
 
 #: src/ui/info.rs
 msgid "Level {level}\n{rgb}\nLuma {}"
-msgstr ""
+msgstr "级别 {level}\n{rgb}\n亮度 {}"
 
 #: src/ui/info.rs
 msgid "Brightness"
-msgstr ""
+msgstr "亮度"
 
 #: src/ui/info.rs
 msgid "mean {mean}, median {median}"
-msgstr ""
+msgstr "平均值 {mean}，中位数 {median}"
 
 #: src/ui/info.rs
 msgid "Clipped shadows (0)"
-msgstr ""
+msgstr "暗部溢出 (0)"
 
 #: src/ui/info.rs
 msgid "Clipped highlights (255)"
-msgstr ""
+msgstr "高光溢出 (255)"
 
 #: src/ui/licenses.rs
 msgid "UnRAR: its own licence"
-msgstr ""
+msgstr "UnRAR：其自有许可证"
 
 #: src/ui/licenses.rs
 msgid "Libraries and fonts"
-msgstr ""
+msgstr "库和字体"
 
 #: src/ui/licenses.rs
 msgid "Licenses"
-msgstr ""
+msgstr "许可证"
 
 #: src/ui/licenses.rs
 msgid "qview is under the MIT License, without any warranty. The libraries it includes and the fonts of its interface keep their own licences, reproduced here."
-msgstr ""
+msgstr "qview 采用 MIT 许可证，不提供任何担保。其包含的库和界面字体保留各自的许可证，全文附于此处。"
 
 #: src/ui/licenses.rs
 msgid "Search"
-msgstr ""
+msgstr "搜索"
 
 #: src/ui/licenses.rs
 msgid "Clear the search"
-msgstr ""
+msgstr "清除搜索"
 
 #: src/ui/licenses.rs
 msgid "The previous match (Shift+Enter, Shift+F3)"
-msgstr ""
+msgstr "上一个匹配项 (Shift+Enter, Shift+F3)"
 
 #: src/ui/licenses.rs
 msgid "The next match (Enter, F3)"
-msgstr ""
+msgstr "下一个匹配项 (Enter, F3)"
 
 #: src/ui/licenses.rs
 msgid "Not found"
-msgstr ""
+msgstr "未找到"
 
 #: src/ui/menu.rs
 msgid "View"
-msgstr ""
+msgstr "查看"
 
 #: src/ui/menu.rs
 msgid "Help"
-msgstr ""
+msgstr "帮助"
 
 #: src/ui/menu.rs
 msgid "Open…"
-msgstr ""
+msgstr "打开…"
 
 #: src/ui/menu.rs
 msgid "Save With Options…"
-msgstr ""
+msgstr "按选项保存…"
 
 #: src/ui/menu.rs
 msgid "Paste"
-msgstr ""
+msgstr "粘贴"
 
 #: src/ui/menu.rs
 msgid "Undo Mark"
-msgstr ""
+msgstr "撤销标注"
 
 #: src/ui/menu.rs
 msgid "Settings…"
-msgstr ""
+msgstr "设置…"
 
 #: src/ui/menu.rs
 msgid "Exit"
-msgstr ""
+msgstr "退出"
 
 #: src/ui/menu.rs
 msgid "Thumbnail Badges"
-msgstr ""
+msgstr "缩略图标记"
 
 #: src/ui/menu.rs
 msgid "Hide All"
-msgstr ""
+msgstr "全部隐藏"
 
 #: src/ui/menu.rs
 msgid "Show All"
-msgstr ""
+msgstr "全部显示"
 
 #: src/ui/menu.rs
 msgid "Find Duplicates"
-msgstr ""
+msgstr "查找重复项"
 
 #: src/ui/menu.rs
 msgid "Go"
-msgstr ""
+msgstr "转到"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Previous"
-msgstr ""
+msgstr "上一张"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Next"
-msgstr ""
+msgstr "下一张"
 
 #: src/ui/menu.rs
 msgid "First"
-msgstr ""
+msgstr "第一张"
 
 #: src/ui/menu.rs
 msgid "Last"
-msgstr ""
+msgstr "最后一张"
 
 #: src/ui/menu.rs
 msgid "Larger Thumbnails"
-msgstr ""
+msgstr "更大的缩略图"
 
 #: src/ui/menu.rs
 msgid "Smaller Thumbnails"
-msgstr ""
+msgstr "更小的缩略图"
 
 #: src/ui/menu.rs
 msgid "Full Screen"
-msgstr ""
+msgstr "全屏"
 
 #: src/ui/menu.rs
 msgid "Panels"
-msgstr ""
+msgstr "面板"
 
 #: src/ui/menu.rs
 msgid "Menu Bar"
-msgstr ""
+msgstr "菜单栏"
 
 #: src/ui/menu.rs
 msgid "Status Bar"
-msgstr ""
+msgstr "状态栏"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Information"
-msgstr ""
+msgstr "信息"
 
 #: src/ui/menu.rs
 msgid "Background"
-msgstr ""
+msgstr "背景"
 
 #: src/ui/menu.rs
 msgid "Refresh"
-msgstr ""
+msgstr "刷新"
 
 #: src/ui/menu.rs
 msgid "Convert {n} Files To"
-msgstr ""
+msgstr "将 {n} 个文件转换为"
 
 #: src/ui/menu.rs
 msgid "Convert To"
-msgstr ""
+msgstr "转换为"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Zoom In"
-msgstr ""
+msgstr "放大"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Zoom Out"
-msgstr ""
+msgstr "缩小"
 
 #: src/ui/menu.rs
 msgid "Actual Size"
-msgstr ""
+msgstr "实际大小"
 
 #: src/ui/menu.rs
 msgid "Fit Image"
-msgstr ""
+msgstr "适应窗口"
 
 #: src/ui/menu.rs
 msgid "Fill Window"
-msgstr ""
+msgstr "填满窗口"
 
 #: src/ui/menu.rs
 msgid "Fill Entire Window"
-msgstr ""
+msgstr "填满整个窗口"
 
 #: src/ui/menu.rs
 msgid "Keep Zoom and Position"
-msgstr ""
+msgstr "保持缩放和位置"
 
 #: src/ui/menu.rs
 msgid "Navigator"
-msgstr ""
+msgstr "导航器"
 
 #: src/ui/menu.rs
 msgid "The navigator shows while the image is zoomed or moved and under the pointer, and fades out a moment later"
-msgstr ""
+msgstr "图像被放大或移动时以及指针悬停其上时显示导航器，随后片刻淡出"
 
 #: src/ui/menu.rs
 msgid "Navigator Position"
-msgstr ""
+msgstr "导航器位置"
 
 #: src/ui/menu.rs
 msgid "Hide Navigator When Idle"
-msgstr ""
+msgstr "空闲时隐藏导航器"
 
 #: src/ui/menu.rs
 msgid "Filtering"
-msgstr ""
+msgstr "过滤"
 
 #: src/ui/menu.rs
 msgid "Pages"
-msgstr ""
+msgstr "页面"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Next Page"
-msgstr ""
+msgstr "下一页"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Previous Page"
-msgstr ""
+msgstr "上一页"
 
 #: src/ui/menu.rs
 msgid "Images in the File"
-msgstr ""
+msgstr "文件中的图像"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Next in the File"
-msgstr ""
+msgstr "文件中的下一张"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Previous in the File"
-msgstr ""
+msgstr "文件中的上一张"
 
 #: src/ui/menu.rs
 msgid "Animation"
-msgstr ""
+msgstr "动画"
 
 #: src/ui/menu.rs
 msgid "Pause Animation"
-msgstr ""
+msgstr "暂停动画"
 
 #: src/ui/menu.rs
 msgid "Next Frame"
-msgstr ""
+msgstr "下一帧"
 
 #: src/ui/menu.rs
 msgid "Previous Frame"
-msgstr ""
+msgstr "上一帧"
 
 #: src/ui/menu.rs
 msgid "Stop Slideshow"
-msgstr ""
+msgstr "停止幻灯片放映"
 
 #: src/ui/menu.rs src/ui/settings.rs
 msgid "Slideshow"
-msgstr ""
+msgstr "幻灯片放映"
 
 #: src/ui/menu.rs
 msgid "Rotate and Flip"
-msgstr ""
+msgstr "旋转和翻转"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Rotate Left"
-msgstr ""
+msgstr "向左旋转"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Rotate Right"
-msgstr ""
+msgstr "向右旋转"
 
 #: src/ui/menu.rs
 msgid "Flip Horizontally"
-msgstr ""
+msgstr "水平翻转"
 
 #: src/ui/menu.rs
 msgid "Flip Vertically"
-msgstr ""
+msgstr "垂直翻转"
 
 #: src/ui/menu.rs
 msgid "Frames, ellipses, arrows, pixelated areas and text over the image, saved into it"
-msgstr ""
+msgstr "在图像上添加矩形框、椭圆、箭头、像素化区域和文字，并保存到图像中"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Mark Up"
-msgstr ""
+msgstr "标注"
 
 #: src/ui/menu.rs
 msgid "By Name"
-msgstr ""
+msgstr "按名称"
 
 #: src/ui/menu.rs
 msgid "By Date Modified"
-msgstr ""
+msgstr "按修改日期"
 
 #: src/ui/menu.rs
 msgid "By Date Taken"
-msgstr ""
+msgstr "按拍摄日期"
 
 #: src/ui/menu.rs
 msgid "By Size"
-msgstr ""
+msgstr "按大小"
 
 #: src/ui/menu.rs
 msgid "By Rating"
-msgstr ""
+msgstr "按评分"
 
 #: src/ui/menu.rs
 msgid "By Type"
-msgstr ""
+msgstr "按类型"
 
 #: src/ui/menu.rs
 msgid "By Date Added"
-msgstr ""
+msgstr "按添加日期"
 
 #: src/ui/menu.rs
 msgid "Descending"
-msgstr ""
+msgstr "降序"
 
 #: src/ui/menu.rs
 msgid "Checkerboard Behind Transparency"
-msgstr ""
+msgstr "透明区域显示棋盘格"
 
 #: src/ui/menu.rs
 msgid "Other colour:"
-msgstr ""
+msgstr "其他颜色："
 
 #: src/ui/menu.rs
 msgid "Show Favorites"
-msgstr ""
+msgstr "显示收藏夹"
 
 #: src/ui/menu.rs
 msgid "Show Quick Access"
-msgstr ""
+msgstr "显示快速访问"
 
 #: src/ui/menu.rs
 msgid "Pin This Folder"
-msgstr ""
+msgstr "固定此文件夹"
 
 #: src/ui/menu.rs
 msgid "Unpin All…"
-msgstr ""
+msgstr "全部取消固定…"
 
 #: src/ui/menu.rs
 msgid "Unpin This Folder"
-msgstr ""
+msgstr "取消固定此文件夹"
 
 #: src/ui/menu.rs
 msgid "Pinned folders are shown under Quick Access in the tree; given a key there, a folder takes the image with Alt+1…9"
-msgstr ""
+msgstr "固定的文件夹显示在树中的“快速访问”下；在那里为文件夹分配快捷键后，可按 Alt+1…9 将图像移入该文件夹"
 
 #: src/ui/menu.rs
 msgid "Move {n} Files to Folder"
-msgstr ""
+msgstr "将 {n} 个文件移动到文件夹"
 
 #: src/ui/menu.rs
 msgid "Move to Folder"
-msgstr ""
+msgstr "移动到文件夹"
 
 #: src/ui/menu.rs
 msgid "Copy {n} Files to Folder"
-msgstr ""
+msgstr "将 {n} 个文件复制到文件夹"
 
 #: src/ui/menu.rs
 msgid "Copy to Folder"
-msgstr ""
+msgstr "复制到文件夹"
 
 #: src/ui/menu.rs
 msgid "Other Folder…"
-msgstr ""
+msgstr "其他文件夹…"
 
 #: src/ui/menu.rs
 msgid "Clear Favorites…"
-msgstr ""
+msgstr "清空收藏夹…"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Remove from Favorites"
-msgstr ""
+msgstr "从收藏夹中移除"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Add to Favorites"
-msgstr ""
+msgstr "添加到收藏夹"
 
 #: src/ui/menu.rs
 msgid "No Rating"
-msgstr ""
+msgstr "无评分"
 
 #: src/ui/menu.rs
 msgid "Edit With"
-msgstr ""
+msgstr "编辑方式"
 
 #: src/ui/menu.rs
 msgid "Windows offers no programs"
-msgstr ""
+msgstr "Windows 未提供任何程序"
 
 #: src/ui/menu.rs
 msgid "Other Program…"
-msgstr ""
+msgstr "其他程序…"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Open in {}"
-msgstr ""
+msgstr "在 {} 中打开"
 
 #: src/ui/menu.rs src/ui/toolbar.rs
 msgid "Open in Editor"
-msgstr ""
+msgstr "在编辑器中打开"
 
 #: src/ui/menu.rs
 msgid "Copy {n} Files"
-msgstr ""
+msgstr "复制 {n} 个文件"
 
 #: src/ui/menu.rs
 msgid "Copy File"
-msgstr ""
+msgstr "复制文件"
 
 #: src/ui/menu.rs
 msgid "The file, to paste into Explorer, a messenger or an e-mail"
-msgstr ""
+msgstr "复制文件本身，可粘贴到资源管理器、即时通讯软件或电子邮件中"
 
 #: src/ui/menu.rs
 msgid "The picture as shown (rotated, cropped), to paste into an editor or a document"
-msgstr ""
+msgstr "按显示效果（旋转、裁剪后）复制图片，可粘贴到编辑器或文档中"
 
 #: src/ui/menu.rs
 msgid "One image at a time: the clipboard holds one picture. Copy Files copies them all"
-msgstr ""
+msgstr "一次只能复制一张图像：剪贴板只能容纳一张图片。“复制文件”可复制全部文件"
 
 #: src/ui/menu.rs
 msgid "Copy Image"
-msgstr ""
+msgstr "复制图像"
 
 #: src/ui/menu.rs
 msgid "Choose what to remove: the location, the date, the camera, the author…; into a copy or the file itself. A JPEG keeps its pixels as they are"
-msgstr ""
+msgstr "选择要移除的内容：位置、日期、相机、作者…；保存为副本或直接修改文件。JPEG 的像素保持不变"
 
 #: src/ui/menu.rs
 msgid "Remove Metadata from {n} Files…"
-msgstr ""
+msgstr "从 {n} 个文件中移除元数据…"
 
 #: src/ui/menu.rs
 msgid "Remove Metadata…"
-msgstr ""
+msgstr "移除元数据…"
 
 #: src/ui/menu.rs
 msgid "Set when it was taken or move the dates of a series by an amount (a camera's clock was wrong); set the files' dates created and modified to the date taken"
-msgstr ""
+msgstr "设置拍摄时间，或将一组照片的日期整体调整一段时间（相机时钟有误）；将文件的创建和修改日期设为拍摄日期"
 
 #: src/ui/menu.rs
 msgid "Change Date Taken of {n} Files…"
-msgstr ""
+msgstr "更改 {n} 个文件的拍摄日期…"
 
 #: src/ui/menu.rs
 msgid "Change Date Taken…"
-msgstr ""
+msgstr "更改拍摄日期…"
 
 #: src/ui/menu.rs
 msgid "Copies shrunk to a longer side or by a percent, in a format, a JPEG at a quality, with or without metadata, beside the files or into a folder"
-msgstr ""
+msgstr "按长边或百分比缩小后保存副本，可选格式、JPEG 质量、是否保留元数据，保存在文件旁边或指定文件夹"
 
 #: src/ui/menu.rs
 msgid "Save {n} Files With Options…"
-msgstr ""
+msgstr "按选项保存 {n} 个文件…"
 
 #: src/ui/menu.rs
 msgid "Stop Making PDF"
-msgstr ""
+msgstr "停止创建 PDF"
 
 #: src/ui/menu.rs
 msgid "Save as PDF…"
-msgstr ""
+msgstr "另存为 PDF…"
 
 #: src/ui/menu.rs
 msgid "Save {n} Images as PDF…"
-msgstr ""
+msgstr "将 {n} 张图像另存为 PDF…"
 
 #: src/ui/menu.rs
 msgid "One PDF, a page each: this image, or those chosen in the gallery. JPEG and PNG go in without recompression"
-msgstr ""
+msgstr "一个 PDF，每张图像一页：当前图像或图库中选中的图像。JPEG 和 PNG 不会重新压缩"
 
 #: src/ui/menu.rs
 msgid "One PDF, a page each: the images chosen in the gallery, else all those listed. JPEG and PNG go in without recompression"
-msgstr ""
+msgstr "一个 PDF，每张图像一页：图库中选中的图像，否则为列出的所有图像。JPEG 和 PNG 不会重新压缩"
 
 #: src/ui/menu.rs
 msgid "Print {n} Images…"
-msgstr ""
+msgstr "打印 {n} 张图像…"
 
 #: src/ui/menu.rs
 msgid "Print…"
-msgstr ""
+msgstr "打印…"
 
 #: src/ui/menu.rs
 msgid "Set as Desktop Background"
-msgstr ""
+msgstr "设置为桌面背景"
 
 #: src/ui/menu.rs
 msgid "Rename {n} Folders…"
-msgstr ""
+msgstr "重命名 {n} 个文件夹…"
 
 #: src/ui/menu.rs
 msgid "Rename {n} Folders and Files…"
-msgstr ""
+msgstr "重命名 {n} 个文件夹和文件…"
 
 #: src/ui/menu.rs
 msgid "Rename {n} Files…"
-msgstr ""
+msgstr "重命名 {n} 个文件…"
 
 #: src/ui/menu.rs
 msgid "Delete {n} Folders…"
-msgstr ""
+msgstr "删除 {n} 个文件夹…"
 
 #: src/ui/menu.rs
 msgid "Delete {n} Folders and Files…"
-msgstr ""
+msgstr "删除 {n} 个文件夹和文件…"
 
 #: src/ui/menu.rs
 msgid "Delete {n} Files{dots}"
-msgstr ""
+msgstr "删除 {n} 个文件{dots}"
 
 #: src/ui/menu.rs
 msgid "Delete{dots}"
-msgstr ""
+msgstr "删除{dots}"
 
 #: src/ui/menu.rs
 msgid "Go to Folder"
-msgstr ""
+msgstr "转到文件夹"
 
 #: src/ui/menu.rs
 msgid "Copy All"
-msgstr ""
+msgstr "全部复制"
 
 #: src/ui/menu.rs
 msgid "Copy All to Folder…"
-msgstr ""
+msgstr "全部复制到文件夹…"
 
 #: src/ui/menu.rs
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "键盘快捷键"
 
 #: src/ui/menu.rs src/ui/settings.rs src/ui/toolbar.rs
 msgid "Gallery"
-msgstr ""
+msgstr "图库"
 
 #: src/ui/menu.rs
 msgid "Copy Colour {hex}"
-msgstr ""
+msgstr "复制颜色 {hex}"
 
 #: src/ui/menu.rs
 msgid "Copy RGB {rgb}"
-msgstr ""
+msgstr "复制 RGB {rgb}"
 
 #: src/ui/menu.rs
 msgid "Show Menu Bar"
-msgstr ""
+msgstr "显示菜单栏"
 
 #: src/ui/menu.rs
 msgid "More"
-msgstr ""
+msgstr "更多"
 
 #: src/ui/mod.rs
 msgid "Cancel the download"
-msgstr ""
+msgstr "取消下载"
 
 #: src/ui/mod.rs
 msgid "Install version {version} now"
-msgstr ""
+msgstr "立即安装版本 {version}"
 
 #: src/ui/mod.rs
 msgid "Try installing version {version} again"
-msgstr ""
+msgstr "重试安装版本 {version}"
 
 #: src/ui/mod.rs
 msgid "Install version {version}"
-msgstr ""
+msgstr "安装版本 {version}"
 
 #: src/ui/mod.rs
 msgid "Downloads the installer, closes qview, installs the update and starts qview again"
-msgstr ""
+msgstr "下载安装程序，关闭 qview，安装更新并重新启动 qview"
 
 #: src/ui/mod.rs
 msgid "The download failed"
-msgstr ""
+msgstr "下载失败"
 
 #: src/ui/remove_metadata.rs
 msgid "Location only"
-msgstr ""
+msgstr "仅位置"
 
 #: src/ui/remove_metadata.rs
 msgid "Where it was taken; everything else stays"
-msgstr ""
+msgstr "拍摄地点；其他内容全部保留"
 
 #: src/ui/remove_metadata.rs
 msgid "All but the profile"
-msgstr ""
+msgstr "除配置文件外全部"
 
 #: src/ui/remove_metadata.rs
 msgid "For sharing: the colours stay as they are"
-msgstr ""
+msgstr "用于分享：颜色保持不变"
 
 #: src/ui/remove_metadata.rs
 msgid "Everything"
-msgstr ""
+msgstr "全部"
 
 #: src/ui/remove_metadata.rs
 msgid "The colour profile too"
-msgstr ""
+msgstr "包括颜色配置文件"
 
 #: src/ui/remove_metadata.rs
 msgid "present"
-msgstr ""
+msgstr "有"
 
 #: src/ui/remove_metadata.rs
 msgid "in {with} of {total}{more}"
-msgstr ""
+msgstr "{with} / {total} 个文件中有{more}"
 
 #: src/ui/remove_metadata.rs
 msgid "Remove Metadata"
-msgstr ""
+msgstr "移除元数据"
 
 #: src/ui/remove_metadata.rs
 msgid "⚠ Without the profile, the colours of a wide-gamut picture change"
-msgstr ""
+msgstr "⚠ 移除配置文件后，广色域照片的颜色会改变"
 
 #: src/ui/remove_metadata.rs
 msgid "The picture's orientation is always kept."
-msgstr ""
+msgstr "照片的方向始终保留。"
 
 #: src/ui/remove_metadata.rs
 msgid "Ctrl+Z puts the metadata back."
-msgstr ""
+msgstr "Ctrl+Z 可恢复元数据。"
 
 #: src/ui/remove_metadata.rs
 msgid " {n} in formats qview does not save over (HEIC, a lossy WebP…) get copies."
-msgstr ""
+msgstr " qview 不会覆盖其格式（HEIC、有损 WebP…）的文件将另存副本：{n} 个。"
 
 #: src/ui/remove_metadata.rs
 msgid "Beside the file: {name}"
-msgstr ""
+msgstr "文件旁边：{name}"
 
 #: src/ui/remove_metadata.rs
 msgid "Beside the files, with {suffix} in their names"
-msgstr ""
+msgstr "文件旁边，名称中加上 {suffix}"
 
 #: src/ui/remove_metadata.rs
 msgid "qview does not save over this format; a copy is made"
-msgstr ""
+msgstr "qview 不会覆盖此格式；将创建副本"
 
 #: src/ui/remove_metadata.rs
 msgid "Where"
-msgstr ""
+msgstr "保存位置"
 
 #: src/ui/remove_metadata.rs
 msgid "The file itself"
-msgstr ""
+msgstr "文件本身"
 
 #: src/ui/remove_metadata.rs
 msgid "The files themselves"
-msgstr ""
+msgstr "文件本身"
 
 #: src/ui/remove_metadata.rs
 msgid "A copy"
-msgstr ""
+msgstr "副本"
 
 #: src/ui/remove_metadata.rs
 msgid "Copies"
-msgstr ""
+msgstr "副本"
 
 #: src/ui/remove_metadata.rs
 msgid "Choose what to remove"
-msgstr ""
+msgstr "选择要移除的内容"
 
 #: src/ui/remove_metadata.rs
 msgid "Remove"
-msgstr ""
+msgstr "移除"
 
 #: src/ui/save_options.rs
 msgid "The image: {fw} × {fh} px"
-msgstr ""
+msgstr "图像：{fw} × {fh} 像素"
 
 #: src/ui/save_options.rs
 msgid "Width"
-msgstr ""
+msgstr "宽度"
 
 #: src/ui/save_options.rs
 msgid "Height"
-msgstr ""
+msgstr "高度"
 
 #: src/ui/save_options.rs
 msgid "Keep the proportions"
-msgstr ""
+msgstr "保持比例"
 
 #: src/ui/save_options.rs
 msgid "Without metadata: no location, date, camera, author, software or thumbnail; the colour profile is kept. Kind by kind: File → Remove Metadata…"
-msgstr ""
+msgstr "不含元数据：不含位置、日期、相机、作者、软件和缩略图；保留颜色配置文件。按类别移除：文件 → 移除元数据…"
 
 #: src/ui/save_options.rs
 msgid "The JPEG is encoded anew at this quality."
-msgstr ""
+msgstr "JPEG 将以此质量重新编码。"
 
 #: src/ui/settings.rs
 msgid "General"
-msgstr ""
+msgstr "常规"
 
 #: src/ui/settings.rs
 msgid "Viewing"
-msgstr ""
+msgstr "查看"
 
 #: src/ui/settings.rs
 msgid "Editing"
-msgstr ""
+msgstr "编辑"
 
 #: src/ui/settings.rs
 msgid "File types"
-msgstr ""
+msgstr "文件类型"
 
 #: src/ui/settings.rs
 msgid "Keyboard shortcuts"
-msgstr ""
+msgstr "键盘快捷键"
 
 #: src/ui/settings.rs
 msgid "Updates"
-msgstr ""
+msgstr "更新"
 
 #: src/ui/settings.rs
 msgid "The language, the theme, what Esc does and whether deleting asks first. The zoom, the filtering, the background and the panels are switched in the View menu."
-msgstr ""
+msgstr "语言、主题、Esc 的作用以及删除前是否询问。缩放、过滤、背景和面板在“查看”菜单中切换。"
 
 #: src/ui/settings.rs
 msgid "The colours of images with a profile, how reduced images are averaged; the slideshow."
-msgstr ""
+msgstr "带配置文件的图像的颜色、缩小图像的平均方式；幻灯片放映。"
 
 #: src/ui/settings.rs
 msgid "The thumbnails qview makes itself, kept on disk."
-msgstr ""
+msgstr "qview 自己生成并保存在磁盘上的缩略图。"
 
 #: src/ui/settings.rs
 msgid "The JPEG quality of saving and the program Open in Editor opens images in."
-msgstr ""
+msgstr "保存时的 JPEG 质量，以及“在编辑器中打开”所用的程序。"
 
 #: src/ui/settings.rs
 msgid "Registering qview with Windows for image files."
-msgstr ""
+msgstr "在 Windows 中为图像文件注册 qview。"
 
 #: src/ui/settings.rs
 msgid "The keys of qview and what they do."
-msgstr ""
+msgstr "qview 的快捷键及其作用。"
 
 #: src/ui/settings.rs
 msgid "Asking GitHub whether a newer version is out."
-msgstr ""
+msgstr "向 GitHub 查询是否有新版本。"
 
 #: src/ui/settings.rs
 msgid "Reset"
-msgstr ""
+msgstr "重置"
 
 #: src/ui/settings.rs
 msgid "Put the settings of this window back to their defaults; the file types' registration stays"
-msgstr ""
+msgstr "将此窗口中的设置恢复为默认值；文件类型的注册保持不变"
 
 #: src/ui/settings.rs
 msgid "Interface"
-msgstr ""
+msgstr "界面"
 
 #: src/ui/settings.rs
 msgid "Language"
-msgstr ""
+msgstr "语言"
 
 #: src/ui/settings.rs
 msgid "\"As in Windows\" follows the language of Windows."
-msgstr ""
+msgstr "“跟随 Windows”使用 Windows 的显示语言。"
 
 #: src/ui/settings.rs
 msgid "Theme"
-msgstr ""
+msgstr "主题"
 
 #: src/ui/settings.rs
 msgid "The tint of the bars, the panels, the gallery and the windows, and the accent colour of the switches and of chosen images. The image's background stays as chosen in the View menu."
-msgstr ""
+msgstr "工具栏、面板、图库和窗口的色调，以及开关和选中图像的强调色。图像背景仍为“查看”菜单中所选的颜色。"
 
 #: src/ui/settings.rs
 msgid "Behaviour"
-msgstr ""
+msgstr "行为"
 
 #: src/ui/settings.rs
 msgid "Esc closes qview"
-msgstr ""
+msgstr "Esc 关闭 qview"
 
 #: src/ui/settings.rs
 msgid "In the viewer, instead of opening the gallery. Esc still stops a slideshow, leaves full screen and cancels cropping first, and in the gallery always closes."
-msgstr ""
+msgstr "在查看器中按 Esc 关闭 qview，而不是打开图库。Esc 仍会先停止幻灯片放映、退出全屏和取消裁剪；在图库中始终关闭。"
 
 #: src/ui/settings.rs
 msgid "Confirm deletion"
-msgstr ""
+msgstr "删除前确认"
 
 #: src/ui/settings.rs
 msgid "Files go to the Recycle Bin after a question. Off, they go at once, with a notice naming them; folders are always asked about."
-msgstr ""
+msgstr "询问后将文件移到回收站。关闭时立即移除，并显示列出文件名的通知；删除文件夹时始终询问。"
 
 #: src/ui/settings.rs
 msgid "Off"
-msgstr ""
+msgstr "关"
 
 #: src/ui/settings.rs
 msgid "To sRGB"
-msgstr ""
+msgstr "转换为 sRGB"
 
 #: src/ui/settings.rs
 msgid "To the monitor's profile"
-msgstr ""
+msgstr "转换为显示器配置文件"
 
 #: src/ui/settings.rs
 msgid "Photos with a colour profile (a phone's Display P3, a camera's Adobe RGB) are shown in their colours, not oversaturated or faded. To sRGB converts only them; to the monitor's profile converts every image to the profile Windows gives the monitor, taking those without one as sRGB."
-msgstr ""
+msgstr "带颜色配置文件的照片（手机的 Display P3、相机的 Adobe RGB）按其本来的颜色显示，不会过饱和或发灰。“转换为 sRGB”只转换这些照片；“转换为显示器配置文件”将所有图像转换为 Windows 为显示器指定的配置文件，没有配置文件的图像按 sRGB 处理。"
 
 #: src/ui/settings.rs
 msgid "Colour management"
-msgstr ""
+msgstr "色彩管理"
 
 #: src/ui/settings.rs
 msgid "Every image is converted to it."
-msgstr ""
+msgstr "所有图像都会转换为此配置文件。"
 
 #: src/ui/settings.rs
 msgid "It is sRGB: only photos with another profile are converted."
-msgstr ""
+msgstr "这是 sRGB：只转换带有其他配置文件的照片。"
 
 #: src/ui/settings.rs
 msgid "Windows gives the monitor none, so it is taken as sRGB: only photos with another profile are converted."
-msgstr ""
+msgstr "Windows 未为显示器指定配置文件，因此按 sRGB 处理：只转换带有其他配置文件的照片。"
 
 #: src/ui/settings.rs
 msgid "Profile of the window's monitor"
-msgstr ""
+msgstr "窗口所在显示器的配置文件"
 
 #: src/ui/settings.rs
 msgid "Read again"
-msgstr ""
+msgstr "重新读取"
 
 #: src/ui/settings.rs
 msgid "After another profile was chosen for the monitor in Windows"
-msgstr ""
+msgstr "在 Windows 中为显示器选择了其他配置文件后"
 
 #: src/ui/settings.rs
 msgid "Reduce in linear light"
-msgstr ""
+msgstr "在线性光中缩小"
 
 #: src/ui/settings.rs
 msgid "Reduced images keep their light: fine bright detail, such as leaves against a dark crown, does not darken. Off, the stored values are averaged, as most viewers do. A change decodes the open images again."
-msgstr ""
+msgstr "缩小后的图像保持亮度：细小的明亮细节（如深色树冠前的树叶）不会变暗。关闭时直接对存储值求平均，与大多数查看器相同。更改后会重新解码已打开的图像。"
 
 #: src/ui/settings.rs
 msgid "Interval"
-msgstr ""
+msgstr "间隔"
 
 #: src/ui/settings.rs
 msgid "How long each image stays. A slow file is shown in full before its time starts."
-msgstr ""
+msgstr "每张图像显示的时长。加载较慢的文件会先完整显示，再开始计时。"
 
 #: src/ui/settings.rs
 msgid "Loop"
-msgstr ""
+msgstr "循环"
 
 #: src/ui/settings.rs
 msgid "After the last image the slideshow starts over; off, it stops and leaves full screen."
-msgstr ""
+msgstr "最后一张图像之后从头开始放映；关闭时停止并退出全屏。"
 
 #: src/ui/settings.rs
 msgid "View → Slideshow starts it in full screen; the keys are on the Keyboard shortcuts page."
-msgstr ""
+msgstr "“查看 → 幻灯片放映”以全屏开始放映；快捷键见“键盘快捷键”页面。"
 
 #: src/ui/settings.rs
 msgid "Thumbnail cache"
-msgstr ""
+msgstr "缩略图缓存"
 
 #: src/ui/settings.rs
 msgid "Keep the thumbnails qview makes"
-msgstr ""
+msgstr "保存 qview 生成的缩略图"
 
 #: src/ui/settings.rs
 msgid "For what Windows has no thumbnails of: images in archives, SVG, QOI, TGA, HEIC and AVIF without Windows' extensions. The next listing of the folder takes them from the disk."
-msgstr ""
+msgstr "用于 Windows 没有缩略图的图像：压缩包中的图像、SVG、QOI、TGA，以及未安装 Windows 扩展时的 HEIC 和 AVIF。下次列出该文件夹时从磁盘读取。"
 
 #: src/ui/settings.rs
 msgid "{} of {} MB"
-msgstr ""
+msgstr "{} / {} MB"
 
 #: src/ui/settings.rs
 msgid "Used"
-msgstr ""
+msgstr "已用"
 
 #: src/ui/settings.rs
 msgid "Limit"
-msgstr ""
+msgstr "上限"
 
 #: src/ui/settings.rs
 msgid "Past it, the thumbnails used least recently are removed."
-msgstr ""
+msgstr "超出上限时，移除最久未使用的缩略图。"
 
 #: src/ui/settings.rs
 msgid " MB"
-msgstr ""
+msgstr " MB"
 
 #: src/ui/settings.rs
 msgid "Windows keeps the thumbnails of the other images in its own cache. The cells' size, proportions and badges are chosen above the grid and in its context menu."
-msgstr ""
+msgstr "其他图像的缩略图由 Windows 保存在其自己的缓存中。单元格的大小、比例和标记可在网格上方及其上下文菜单中选择。"
 
 #: src/ui/settings.rs
 msgid "Saving"
-msgstr ""
+msgstr "保存"
 
 #: src/ui/settings.rs
 msgid "Of a JPEG saved anew: cropped, marked, converted, made smaller. One only turned or flipped keeps its pixels as they are. Save With Options… changes it too."
-msgstr ""
+msgstr "用于重新编码的 JPEG：裁剪、标注、转换或缩小后的图像。仅旋转或翻转的图像保持像素不变。“按选项保存…”也会更改此值。"
 
 #: src/ui/settings.rs
 msgid "Editor"
-msgstr ""
+msgstr "编辑器"
 
 #: src/ui/settings.rs
 msgid "Windows' Edit command"
-msgstr ""
+msgstr "Windows 的“编辑”命令"
 
 #: src/ui/settings.rs
 msgid "Open in editor"
-msgstr ""
+msgstr "在编辑器中打开"
 
 #: src/ui/settings.rs
 msgid "The programs Windows offers for JPEG images; Edit With in the File menu picks one for any type and keeps it."
-msgstr ""
+msgstr "Windows 为 JPEG 图像提供的程序；“文件”菜单中的“编辑方式”可为任何类型选择程序并记住它。"
 
 #: src/ui/settings.rs
 msgid "Other…"
-msgstr ""
+msgstr "其他…"
 
 #: src/ui/settings.rs
 msgid "Choose a program file"
-msgstr ""
+msgstr "选择程序文件"
 
 #: src/ui/settings.rs
 msgid "{} cannot be chosen: {reason}"
-msgstr ""
+msgstr "无法选择 {}：{reason}"
 
 #: src/ui/settings.rs
 msgid "Choosing keys"
-msgstr ""
+msgstr "选择快捷键"
 
 #: src/ui/settings.rs
 msgid "Default keys"
-msgstr ""
+msgstr "默认快捷键"
 
 #: src/ui/settings.rs
 msgid "A click on a key waits for another to take its place, + for one more; Esc gives up. A key another action of the same place had is taken from it."
-msgstr ""
+msgstr "单击某个快捷键后按下新键将其替换，单击 + 添加一个；按 Esc 放弃。同一场景中其他操作已使用的快捷键会从该操作移除。"
 
 #: src/ui/settings.rs
 msgid "Reset the keys"
-msgstr ""
+msgstr "重置快捷键"
 
 #: src/ui/settings.rs
 msgid "Find an action or a key"
-msgstr ""
+msgstr "查找操作或快捷键"
 
 #: src/ui/settings.rs
 msgid "Nothing found."
-msgstr ""
+msgstr "未找到任何内容。"
 
 #: src/ui/settings.rs
 msgid "The wheel browses, with Ctrl it zooms; a double click opens the gallery or the image, the middle button switches full screen, numpad * fits the image. Fixed: Ctrl+V and Shift+Insert paste; Alt+1…9 and Shift+Alt+1…9 move and copy into the pinned folders; 1–6 choose the marks' colours; Shift with the arrows, Page Up/Down, Home and End chooses images in the gallery."
-msgstr ""
+msgstr "滚轮用于浏览，按住 Ctrl 时用于缩放；双击打开图库或图像，鼠标中键切换全屏，数字键盘 * 使图像适应窗口。固定的快捷键：Ctrl+V 和 Shift+Insert 用于粘贴；Alt+1…9 和 Shift+Alt+1…9 将文件移动或复制到固定的文件夹；1–6 选择标注的颜色；在图库中，Shift 配合方向键、Page Up/Down、Home 和 End 选择图像。"
 
 #: src/ui/settings.rs
 msgid "Back to the default: no key"
-msgstr ""
+msgstr "恢复默认：无快捷键"
 
 #: src/ui/settings.rs
 msgid "Back to the default: {}"
-msgstr ""
+msgstr "恢复默认：{}"
 
 #: src/ui/settings.rs
 msgid "“{}” has its default keys again."
-msgstr ""
+msgstr "“{}”已恢复默认快捷键。"
 
 #: src/ui/settings.rs
 msgid "Add a key"
-msgstr ""
+msgstr "添加快捷键"
 
 #: src/ui/settings.rs
 msgid "Press a key…"
-msgstr ""
+msgstr "请按下按键…"
 
 #: src/ui/settings.rs
 msgid "{} no longer does “{}”."
-msgstr ""
+msgstr "{} 不再执行“{}”。"
 
 #: src/ui/settings.rs
 msgid "Esc or a click gives up"
-msgstr ""
+msgstr "按 Esc 或单击可放弃"
 
 #: src/ui/settings.rs
 msgid "Choose another key"
-msgstr ""
+msgstr "选择其他快捷键"
 
 #: src/ui/settings.rs
 msgid "Remove the key"
-msgstr ""
+msgstr "移除快捷键"
 
 #: src/ui/settings.rs
 msgid "Update check"
-msgstr ""
+msgstr "检查更新"
 
 #: src/ui/settings.rs
 msgid "Check at start-up"
-msgstr ""
+msgstr "启动时检查"
 
 #: src/ui/settings.rs
 msgid "Once a day."
-msgstr ""
+msgstr "每天一次。"
 
 #: src/ui/settings.rs
 msgid "Installed version: {}"
-msgstr ""
+msgstr "已安装版本：{}"
 
 #: src/ui/settings.rs
 msgid "Check now"
-msgstr ""
+msgstr "立即检查"
 
 #: src/ui/settings.rs
 msgid "Last checked: {date}"
-msgstr ""
+msgstr "上次检查：{date}"
 
 #: src/ui/settings.rs
 msgid "Privacy"
-msgstr ""
+msgstr "隐私"
 
 #: src/ui/settings.rs
 msgid "Only api.github.com is asked, with the program's version in the request; nothing is downloaded until an update is installed. A newer version shows a button at the toolbar's right end; its menu installs it or opens its release page."
-msgstr ""
+msgstr "仅向 api.github.com 发送请求，请求中只包含程序的版本；在安装更新之前不会下载任何内容。有新版本时，工具栏右端会显示一个按钮，通过其菜单可安装更新或打开发布页面。"
 
 #: src/ui/settings.rs
 msgid "Checking…"
-msgstr ""
+msgstr "正在检查…"
 
 #: src/ui/settings.rs
 msgid "This is the latest version"
-msgstr ""
+msgstr "已是最新版本"
 
 #: src/ui/settings.rs
 msgid "Version {version} is available"
-msgstr ""
+msgstr "版本 {version} 可用"
 
 #: src/ui/settings.rs
 msgid "Could not check for updates"
-msgstr ""
+msgstr "无法检查更新"
 
 #: src/ui/settings.rs
 msgid "(default)"
-msgstr ""
+msgstr "（默认）"
 
 #: src/ui/status.rs
 msgid "Folder: {name}, Enter opens it"
-msgstr ""
+msgstr "文件夹：{name}，按 Enter 打开"
 
 #: src/ui/status.rs
 msgid "Filter \"{f}\": {n} of {all}"
-msgstr ""
+msgstr "筛选“{f}”：{n} / {all}"
 
 #: src/ui/status.rs
 msgid "Reading properties: {done} of {total}"
-msgstr ""
+msgstr "正在读取属性：{done} / {total}"
 
 #: src/ui/status.rs
 msgid "Looking for duplicates: {n} of {all}"
-msgstr ""
+msgstr "正在查找重复项：{n} / {all}"
 
 #: src/ui/status.rs
 msgid "Duplicates: {groups} groups, {copies} copies"
-msgstr ""
+msgstr "重复项：{groups} 组，{copies} 个副本"
 
 #: src/ui/status.rs
 msgid "Selected: {chosen}"
-msgstr ""
+msgstr "已选择：{chosen}"
 
 #: src/ui/status.rs
 msgctxt "status bar"
 msgid "Slideshow paused"
-msgstr ""
+msgstr "幻灯片放映：已暂停"
 
 #: src/ui/status.rs
 msgid "Slideshow: {s} s"
-msgstr ""
+msgstr "幻灯片放映：{s} 秒"
 
 #: src/ui/status.rs
 msgid "★ Favorite"
-msgstr ""
+msgstr "★ 收藏"
 
 #: src/ui/status.rs
 msgid "Modified Date: {date}"
-msgstr ""
+msgstr "修改日期：{date}"
 
 #: src/ui/status.rs
 msgid ", paused on frame {frame} of {n}"
-msgstr ""
+msgstr "，暂停于第 {frame} 帧，共 {n} 帧"
 
 #: src/ui/status.rs
 msgid ", paused on frame {frame}"
-msgstr ""
+msgstr "，暂停于第 {frame} 帧"
 
 #: src/ui/status.rs
 msgid "Decoded in {ms} ms"
-msgstr ""
+msgstr "解码用时 {ms} 毫秒"
 
 #: src/ui/status.rs
 msgid "{zoom} (kept)"
-msgstr ""
+msgstr "{zoom}（保持）"
 
 #: src/ui/status.rs
 msgid "Loading…"
-msgstr ""
+msgstr "正在加载…"
 
 #: src/ui/status.rs
 msgid ", page {i} of {n}"
-msgstr ""
+msgstr "，第 {i} 页，共 {n} 页"
 
 #: src/ui/status.rs
 msgid ", image {i} of {n}"
-msgstr ""
+msgstr "，第 {i} 张图像，共 {n} 张"
 
 #: src/ui/status.rs
 msgid "Mirrored left to right"
-msgstr ""
+msgstr "已左右镜像"
 
 #: src/ui/status.rs
 msgid "Mirrored top to bottom"
-msgstr ""
+msgstr "已上下镜像"
 
 #: src/ui/status.rs
 msgid "Mirrored, turned {degrees}°"
-msgstr ""
+msgstr "已镜像，旋转 {degrees}°"
 
 #: src/ui/status.rs
 msgid "Turned {degrees}°"
-msgstr ""
+msgstr "已旋转 {degrees}°"
 
 #: src/ui/status.rs
 msgid "{state}, {key} saves"
-msgstr ""
+msgstr "{state}，按 {key} 保存"
 
 #: src/ui/theme.rs
 msgctxt "theme"
 msgid "Grey"
-msgstr ""
+msgstr "灰色"
 
 #: src/ui/theme.rs
 msgid "Graphite"
-msgstr ""
+msgstr "石墨"
 
 #: src/ui/theme.rs
 msgid "Midnight blue"
-msgstr ""
+msgstr "午夜蓝"
 
 #: src/ui/theme.rs
 msgid "Plum"
-msgstr ""
+msgstr "梅紫"
 
 #: src/ui/theme.rs
 msgid "Forest green"
-msgstr ""
+msgstr "森林绿"
 
 #: src/ui/theme.rs
 msgid "Espresso"
-msgstr ""
+msgstr "浓缩咖啡"
 
 #: src/ui/toolbar.rs
 msgid "Back"
-msgstr ""
+msgstr "后退"
 
 #: src/ui/toolbar.rs
 msgid "Forward"
-msgstr ""
+msgstr "前进"
 
 #: src/ui/toolbar.rs
 msgid "Up"
-msgstr ""
+msgstr "向上"
 
 #: src/ui/toolbar.rs
 msgid "Page {page} of {pages}"
-msgstr ""
+msgstr "第 {page} 页，共 {pages} 页"
 
 #: src/ui/toolbar.rs
 msgid "Image {page} of {pages}"
-msgstr ""
+msgstr "第 {page} 张图像，共 {pages} 张"
 
 #: src/ui/toolbar.rs
 msgid "Downloading version {version}"
-msgstr ""
+msgstr "正在下载版本 {version}"
 
 #: src/ui/toolbar.rs
 msgid "Version {version} is available: install it or open its release page"
-msgstr ""
+msgstr "版本 {version} 可用：安装或打开其发布页面"
 
 #: src/ui/toolbar.rs
 msgid "Version {version} is available: open its release page"
-msgstr ""
+msgstr "版本 {version} 可用：打开其发布页面"
 
 #: src/ui/toolbar.rs
 msgid "Open the release page"
-msgstr ""
+msgstr "打开发布页面"
 
 #: src/view.rs
 msgid "Bilinear"
-msgstr ""
+msgstr "双线性"
 
 #: src/view.rs
 msgid "Bicubic (sharper)"
-msgstr ""
+msgstr "双三次（更清晰）"
 
 #: src/view.rs
 msgid "Pixelated (When Enlarged)"
-msgstr ""
+msgstr "像素化（放大时）"
 
 #: src/view.rs
 msgid "Top Left"
-msgstr ""
+msgstr "左上"
 
 #: src/view.rs
 msgid "Top Right"
-msgstr ""
+msgstr "右上"
 
 #: src/view.rs
 msgid "Bottom Left"
-msgstr ""
+msgstr "左下"
 
 #: src/view.rs
 msgid "Bottom Right"
-msgstr ""
+msgstr "右下"
 
 #: src/wic.rs
 msgid "HEIC needs the HEIF Image Extensions and the HEVC Video Extensions from the Microsoft Store"
-msgstr ""
+msgstr "HEIC 需要 Microsoft Store 中的“HEIF 图像扩展”和“HEVC 视频扩展”"
 
 #: src/wic.rs
 msgid "AVIF needs the AV1 Video Extension from the Microsoft Store"
-msgstr ""
+msgstr "AVIF 需要 Microsoft Store 中的“AV1 视频扩展”"
 
 #: src/wic.rs
 msgid "Camera RAW files need the Raw Image Extension from the Microsoft Store"
-msgstr ""
+msgstr "相机 RAW 文件需要 Microsoft Store 中的“Raw 图像扩展”"
 
 #: src/win.rs
 msgid "error {code:#x}"
-msgstr ""
+msgstr "错误 {code:#x}"
 
 #: src/win.rs
 msgid "the server did not answer in time"
-msgstr ""
+msgstr "服务器未及时响应"
 
 #: src/win.rs
 msgid "the server name could not be resolved"
-msgstr ""
+msgstr "无法解析服务器名称"
 
 #: src/win.rs
 msgid "the connection to the server failed"
-msgstr ""
+msgstr "无法连接到服务器"
 
 #: src/win.rs
 msgid "the secure connection failed"
-msgstr ""
+msgstr "无法建立安全连接"
 
 #: src/win.rs
 msgid "WinHTTP error {code}"
-msgstr ""
+msgstr "WinHTTP 错误 {code}"
 

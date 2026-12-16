@@ -33,7 +33,7 @@ It is not related to [qView](https://github.com/jurplel/qView) by jurplel, a cro
 - **Accurate display**: 100% shows one image pixel per screen pixel at any display scaling, photos with a colour profile are shown in their colours, reduced images are smoothed, and the filtering (bilinear, bicubic or pixelated) and the background are chosen in the View menu (see [Viewing](#viewing)).
 - **Slideshow, clipboard, PDF, printing and desktop background**: a folder or the chosen images are saved as one PDF, JPEG and PNG without recompression (see [the section of that name](#slideshow-clipboard-pdf-printing-and-desktop-background)).
 - **Keyboard control**: the viewer and the gallery are controlled entirely from the keyboard, and every key can be assigned anew in the settings (see [Keyboard shortcuts](#keyboard-shortcuts) and [Settings](#settings)).
-- **Russian and English**: the interface follows the language of Windows; another one is chosen in the settings.
+- **English, Russian and Simplified Chinese**: the interface follows the language of Windows; another one is chosen in the settings. Names of files and folders in Chinese, Japanese and Korean are shown with the fonts of Windows (see [Translations](#building)).
 - **Privacy**: no network access beyond the optional update check (see [Update check and privacy](#update-check-and-privacy)).
 
 ## Comparison with other viewers
@@ -618,7 +618,17 @@ The C++ workload of the Build Tools ("Desktop development with C++", which inclu
 | `src/query.rs` | The gallery's filter: its terms and the properties it reads |
 | `src/rating.rs` | Windows' rating of a file, written through the shell's property system |
 | `src/ui/` | Menus, toolbar, status bar, gallery, dialogs, panels |
-| `tools/` | libheif build, release script, installer script, third-party notices |
+| `src/i18n.rs`, `macros/`, `lang/` | Interface languages: the `tr!` macro and the translations |
+| `tools/` | libheif build, release script, installer script, third-party notices, translation catalogs |
+
+</details>
+
+<details>
+<summary>Translations</summary>
+
+The program's code holds the texts of the interface in English, and the English text is also the key of its translations. The translations are kept in gettext catalogs, `lang/ru.po` and `lang/zh-Hans.po`, which Poedit, Weblate or any text editor opens; `lang/qview.pot` is their template. After a text of the code changes, `python tools/i18n.py` brings the template and the catalogs up to date: translations are kept, new texts are added untranslated, and texts no longer used are kept at the end as obsolete entries. A text without a translation is shown in English. The values in braces (`{n}`, `{name}`, `{}`) are kept in a translation, in any order. The catalogs are compiled into the executable, so nothing is read at start-up.
+
+A new language is started with `python tools/i18n.py --add <tag>` (`de`, `zh-Hant`), which creates `lang/<tag>.po`; the program then needs the language added to `src/i18n.rs` (its name, its catalog and how the Windows language selects it) and, where its numbers and units are written differently, to `src/format.rs`.
 
 </details>
 
