@@ -69,11 +69,11 @@ const KEEP_PAGES: std::time::Duration = std::time::Duration::from_secs(24 * 60 *
 /// [`pages_folder`] under their own names, so that a paste into Explorer or
 /// a message gives those; `progress` hears how many are unpacked. False,
 /// and nothing left behind, when something else was put on the clipboard
-/// meanwhile (a solid RAR's pages may take a while): that copy stays.
+/// meanwhile (a solid archive's pages may take a while): that copy stays.
 pub fn copy_pages(paths: &[PathBuf], mut progress: impl FnMut(usize)) -> Result<bool, String> {
     let sequence = crate::win::clipboard_sequence();
     let overtaken = || crate::win::clipboard_sequence() != sequence;
-    // A solid RAR stays open for the pass, though another folder is shown.
+    // A solid archive stays open for the pass, though another folder is shown.
     let _hold = crate::archive::hold(paths);
     let Some((dir, files)) = unpack(paths, &pages_folder(), &overtaken, &mut progress)? else {
         return Ok(false);

@@ -70,7 +70,7 @@ pub fn temp_path(dst: &Path) -> Option<PathBuf> {
 fn write_into(tmp: &Path, job: &Job, stop: &AtomicBool, progress: &dyn Fn(usize)) -> Result<u64, String> {
     let file = File::create(tmp).map_err(|e| e.to_string())?;
     let mut pdf = Pdf::new(BufWriter::with_capacity(1 << 20, file)).map_err(|e| e.to_string())?;
-    // A solid RAR's pages unpacked once for the pass.
+    // A solid archive's pages unpacked once for the pass.
     let _hold = crate::archive::hold(&job.pages);
     for (i, path) in job.pages.iter().enumerate() {
         if stop.load(Ordering::Relaxed) {

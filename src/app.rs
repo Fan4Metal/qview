@@ -628,7 +628,7 @@ pub struct App {
     /// The field is wanted in this frame (`/`, Ctrl+F, the magnifier), before
     /// it has the focus.
     pub filter_open: bool,
-    /// `dir` is a ZIP archive (`archive`), listed as a folder.
+    /// `dir` is an archive (`archive`), listed as a folder.
     pub archive: bool,
     /// The information panel (I) is shown, and its width in points.
     pub show_info: bool,
@@ -1477,7 +1477,7 @@ impl App {
         self.deep || self.in_favorites() || self.archive
     }
 
-    /// The images listed are those of a ZIP archive: read-only.
+    /// The images listed are those of an archive: read-only.
     pub fn in_archive(&self) -> bool {
         self.archive
     }
@@ -4503,7 +4503,7 @@ impl App {
     }
 
     /// Put the images of an archive to copy (`targets`) on the clipboard as
-    /// files, unpacked on a thread (a solid RAR's page may take a while),
+    /// files, unpacked on a thread (a solid archive's page may take a while),
     /// the count in the notice. Another copy meanwhile (Ctrl+C of a file,
     /// or in another program) stops it.
     fn copy_pages(&mut self, ctx: &egui::Context) {

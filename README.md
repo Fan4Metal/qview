@@ -27,7 +27,7 @@ It is not related to [qView](https://github.com/jurplel/qView) by jurplel, a cro
 - **Many formats**: JPEG, PNG, GIF, WebP, TIFF, HEIC, AVIF, JPEG XL, SVG, PSD and others are read by the program itself, camera RAW and other formats through the codecs installed in Windows; animated GIF, WebP and JPEG XL are played (see [Supported formats](#supported-formats)).
 - **Gallery**: the folder tree and the images of a folder as thumbnails, with sub-folders and comic books as cells, sorting, a filter by name and properties and the choice of several images at once (see [Gallery](#gallery)).
 - **Sorting photos into folders**: favorites gathered from any folders, Windows' rating in stars written with `Ctrl+1`–`Ctrl+5`, folders pinned to Quick Access with the keys `Alt+1`–`Alt+9`, moving and copying into a new or any other folder (see [Favorites](#favorites), [Rating](#rating) and [Quick Access](#quick-access)).
-- **Comic books**: CBZ and CBR, as well as ZIP and RAR archives in general, are viewed without unpacking (see [Comic books and archives](#comic-books-and-archives)).
+- **Comic books**: CBZ, CBR and CB7, as well as ZIP, RAR and 7z archives in general, are viewed without unpacking (see [Comic books and archives](#comic-books-and-archives)).
 - **Information panel**: the details of the file and the image, the EXIF data with the location on a map, a histogram and the colour under the pointer (see [Information panel](#information-panel)).
 - **Editing**: rotating, flipping and cropping, saved over the file or as another file, without recompression for a JPEG that is only rotated or flipped; marks over the image (frames, ellipses, lines, arrows, freehand drawing, pixelation and text); conversion to other formats (see [Rotating, cropping and marks](#rotating-cropping-and-marks)).
 - **Accurate display**: 100% shows one image pixel per screen pixel at any display scaling, photos with a colour profile are shown in their colours, reduced images are smoothed, and the filtering (bilinear, bicubic or pixelated) and the background are chosen in the View menu (see [Viewing](#viewing)).
@@ -108,7 +108,7 @@ The folder shown is watched: an image added to it by another program (a camera's
 | HEIC, HEIF, AVIF | the [libheif](https://github.com/strukturag/libheif), [libde265](https://github.com/strukturag/libde265) and [dav1d](https://code.videolan.org/videolan/dav1d) libraries supplied with the program | nothing: no extension from the Microsoft Store |
 | Camera RAW: CR2, CR3, NEF, ARW, DNG and others | the Windows codec | the Raw Image Extension, included in Windows 11 |
 | JPEG XR, DDS, the formats of other installed codecs | the Windows codecs (Windows Imaging Component) | the codec |
-| CBZ, CBR, ZIP, RAR | the program itself (pages in the formats of the first row) | nothing (see [Comic books and archives](#comic-books-and-archives)) |
+| CBZ, CBR, CB7, ZIP, RAR, 7z | the program itself (pages in the formats of the first row) | nothing (see [Comic books and archives](#comic-books-and-archives)) |
 
 Animated GIF, WebP and JPEG XL images are played in the viewer, in a loop or as many times as the file specifies; the gallery shows their first frame, and the status bar marks them as animated. A 24 MP JPEG XL photo is decoded in about 100 ms, about as fast as a JPEG of that size; one compressed without loss takes about 300 ms.
 
@@ -274,7 +274,7 @@ The sub-folders of the folder shown come first in the grid, as in Explorer, in a
 
 Folders are renamed and moved to the Recycle Bin, after a confirmation, with Rename… (`F2` on a folder's cell) and Delete… (`Delete` on its cell) in the context menus of their cells and of the folders in the tree (not of the drives, the Pictures and Desktop folders); the images, favorites, pinned folders and history in a renamed folder follow it, `Ctrl+Z` gives the old name back, and when the folder shown is deleted the folder above it is shown. New Folder… in those context menus and in that of the grid's background (`Ctrl+Shift+N`, as in Explorer) makes a folder in the folder shown, named in a dialog ("New folder", numbered past one there), and puts the cursor on its cell. A click on the "Folders" header folds the section to the header alone, and another unfolds it; the state is kept between runs. There is no such section with the sub-folders' images or in an archive; in Quick Access it holds the pinned folders (see [Quick Access](#quick-access)).
 
-CBZ and CBR comic books in the folder are shown in the same section after the sub-folders (the header then reads "Comic Books" or "Folders and Comic Books"): each with its cover, the first page, whole, its type in the corner in the colours of its file icon, and its name with the number of pages under it; `Enter` or a double click opens it like a folder (see [Comic books and archives](#comic-books-and-archives)), and it is renamed, deleted and chosen like a folder's cell, while the information panel shows its pages, their size and dates and the size of the file. Other ZIP and RAR archives are not shown in the grid.
+CBZ, CBR and CB7 comic books in the folder are shown in the same section after the sub-folders (the header then reads "Comic Books" or "Folders and Comic Books"): each with its cover, the first page, whole, its type in the corner in the colours of its file icon, and its name with the number of pages under it; `Enter` or a double click opens it like a folder (see [Comic books and archives](#comic-books-and-archives)), and it is renamed, deleted and chosen like a folder's cell, while the information panel shows its pages, their size and dates and the size of the file. Other ZIP and RAR archives are not shown in the grid.
 
 </details>
 
@@ -384,7 +384,7 @@ Below the pinned folders, the Move to Folder and Copy to Folder menus list the f
 
 ### Comic books and archives
 
-A CBZ or CBR comic book or any other ZIP or RAR archive opened in qview (with `Ctrl+O`, from the command line, by dragging it onto the window, by pasting it with `Ctrl+V` or, once the CBZ and CBR types are registered, by a double click in Explorer) is shown like a folder of its images, without being unpacked: its first page appears at once, and the pages are browsed, zoomed and shown in the gallery (`G`) as usual. In the gallery, CBZ and CBR files are shown among the sub-folders' cells.
+A CBZ, CBR or CB7 comic book or any other ZIP, RAR or 7z archive opened in qview (with `Ctrl+O`, from the command line, by dragging it onto the window, by pasting it with `Ctrl+V` or, once the CBZ, CBR and CB7 types are registered, by a double click in Explorer) is shown like a folder of its images, without being unpacked: its first page appears at once, and the pages are browsed, zoomed and shown in the gallery (`G`) as usual. In the gallery, CBZ, CBR and CB7 files are shown among the sub-folders' cells.
 
 <details>
 <summary>Pages, and what can be done with them</summary>
@@ -396,9 +396,9 @@ The images of an archive cannot be changed: deletion, renaming, saving over, con
 </details>
 
 <details>
-<summary>RAR archives</summary>
+<summary>RAR and 7z archives</summary>
 
-The format is recognised by the contents of the file rather than its extension, so a CBR comic book that is in fact a ZIP archive opens as well. RAR archives of all versions are read with RARLab's UnRAR code built into the program. In a solid RAR archive a page can only be unpacked after all the pages before it, so qview continues from the page read last and keeps the pages unpacked on the way (up to 256 MB), which lets such a book be browsed and shown in the gallery at about the cost of unpacking it once; this is released when another folder is shown. Encrypted entries and multi-volume RAR archives are not shown, and 7-Zip (CB7) archives are not supported.
+The format is recognised by the contents of the file rather than its extension, so a CBR comic book that is in fact a ZIP archive opens as well. RAR archives of all versions are read with RARLab's UnRAR code built into the program; 7z archives are read when packed with LZMA, LZMA2 (7-Zip's default) or without compression. In a solid archive, which 7-Zip makes by default, a page can only be unpacked after all the pages before it, so qview continues from the page read last and keeps the pages unpacked on the way (up to 256 MB), which lets such a book be browsed and shown in the gallery at about the cost of unpacking it once; this is released when another folder is shown. LZMA is slow to unpack: going straight to a distant page of a large solid 7z archive may take several seconds, while the pages read in order appear without a wait. Encrypted entries and multi-volume archives are not shown.
 
 </details>
 
@@ -445,10 +445,10 @@ File → Set as Desktop Background makes the current image, as it is shown (rota
 
 ### File associations
 
-The File types page of the settings registers qview with Windows for the current user (no administrator rights are needed): each supported format gets its own file type with an icon (HEIC/HEIF, AVIF, JPEG XL, PSD, camera RAW, JPEG XR, SVG and CBZ and CBR comic books included; RAR and ZIP archives in general are opened but not registered), and qview appears in "Open with" and in Settings → Default apps. Each icon is a page with a band in the format's colour showing the extension:
+The File types page of the settings registers qview with Windows for the current user (no administrator rights are needed): each supported format gets its own file type with an icon (HEIC/HEIF, AVIF, JPEG XL, PSD, camera RAW, JPEG XR, SVG and CBZ, CBR and CB7 comic books included; RAR, ZIP and 7z archives in general are opened but not registered), and qview appears in "Open with" and in Settings → Default apps. Each icon is a page with a band in the format's colour showing the extension:
 
 <p align="center">
-  <img src="images/file_types.png" width="520" alt="The file type icons: JPG, PNG, GIF, BMP, TIF, WEBP, ICO, TGA, QOI, PNM, HEIC, AVIF, RAW, JXR, CBZ, CBR, SVG and JXL">
+  <img src="images/file_types.png" width="520" alt="The file type icons: JPG, PNG, GIF, BMP, TIF, WEBP, ICO, TGA, QOI, PNM, HEIC, AVIF, RAW, JXR, CBZ, CBR, SVG, JXL, PSD and CB7">
 </p>
 
 <details>
@@ -668,6 +668,7 @@ qview is built on the following open-source projects:
 - [jxl-rs](https://github.com/libjxl/jxl-rs): decoding of JPEG XL;
 - [libheif](https://github.com/strukturag/libheif), [libde265](https://github.com/strukturag/libde265) and [dav1d](https://code.videolan.org/videolan/dav1d): decoding of HEIC/HEIF and AVIF;
 - [UnRAR](https://www.rarlab.com/rar_add.htm) by Alexander Roshal, through [unrar-ng-sys](https://github.com/ttys3/unrar.rs): reading of RAR archives;
+- [sevenz-rust2](https://github.com/hasenbanck/sevenz-rust2): reading of 7z archives;
 - [Inno Setup](https://jrsoftware.org/isinfo.php): the installer.
 
 ## License

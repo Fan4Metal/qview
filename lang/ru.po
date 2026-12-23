@@ -880,6 +880,10 @@ msgstr "Изображение JPEG XL"
 msgid "Photoshop Document"
 msgstr "Документ Photoshop"
 
+#: src/filetypes.rs
+msgid "Comic Book Archive (7z)"
+msgstr "Архив комикса (7z)"
+
 #: src/folder.rs
 msgid "Enter a name"
 msgstr "Введите имя"

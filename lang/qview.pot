@@ -883,6 +883,10 @@ msgstr ""
 msgid "Photoshop Document"
 msgstr ""
 
+#: src/filetypes.rs
+msgid "Comic Book Archive (7z)"
+msgstr ""
+
 #: src/folder.rs
 msgid "Enter a name"
 msgstr ""

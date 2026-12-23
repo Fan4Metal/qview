@@ -155,6 +155,20 @@ Measured with `archive_timings` on a real comic book (RAR 1.5-4, stored, 68 page
 - In a solid archive every page before the one wanted is unpacked, so without help the last page cost ~570 ms and the gallery's thumbnails about half a minute. The archive read last keeps an UnRAR cursor after the page read last and the pages unpacked on the way (up to 256 MB): reading on costs only the pages between, the thumbnails of the whole book about one unpacking, and threads wait for the one that unpacks instead of each starting over. The archive stays open only while it is the one shown: UnRAR opens it without sharing deletion, so a cover read for its cell in the parent folder used to leave it locked, and renaming or deleting it failed. Showing another folder lets go of it without waiting for a thread in the middle of a pass (which could take seconds and froze the UI thread); that thread lets go when done.
 - UnRAR adds ~290 KB to the exe (with the static C runtime it needs no `MSVCP140.dll`), the CBR file type's icon ~50 KB more (306 KB before the icons' 256 px layers were stored as PNG, see [Start-up](#start-up)). The `unrar-ng` wrapper was tried first: it depends on `regex` with its default features, which put `regex`'s Unicode tables into the exe (~360 KB), so UnRAR's C API is called directly through `unrar-ng-sys`.
 
+### 7z archives
+
+Measured with `archive_timings` on 120 pages of 2.1 MB (JPEG) packed by py7zr: LZMA2 with a 32 MB dictionary, a block for each file and solid (all in one block, 7-Zip's default), and stored in one block.
+
+| Archive | List | Page 1 | Middle page | Last page | All in order | All, 3 threads |
+|---|---|---|---|---|---|---|
+| LZMA2, a block for each file | 0.4 ms | 4.1 ms | 4.2 ms | 3.9 ms | 462 ms | 199 ms |
+| LZMA2, solid | 0.3 ms | 6.3 ms | 3613 ms | 3624 ms (after the middle one) | 54 ms (all kept) | 7183 ms |
+| Stored, one block | 0.3 ms | 1.8 ms | 43 ms | 41 ms (after the middle one) | 53 ms (all kept) | 104 ms |
+
+- In the solid LZMA2 archive a page costs ~60 ms to unpack (~35 MB/s), about ten times RAR's. The pages passed are kept and the pass goes on from its place, as in a solid RAR (one code, `archive::solid`), so the book is unpacked once, but a jump to its end waits for all of it. The pass runs on a thread of its own, up to two pages ahead of those asked for, so the next page is ready when browsing in order.
+- LZMA2 is unpacked on one thread. The library's reader on several threads only helps with archives packed in independent runs, and gives nothing until a whole run (tens of megabytes) is unpacked, which would delay the first page.
+- `sevenz-rust2` and the CB7 type's icon add ~290 KB to the exe. Only LZMA, LZMA2 and stored data are compiled in: the crate's `deflate` feature would switch `flate2` to `zlib-rs` for the whole program.
+
 ### SVG
 
 Measured with `svg_file` on a 2560x1440 screen: the classic tiger (513x525, 99 KB) and a 48x48 icon of 40 KB with gradients.
@@ -426,7 +440,7 @@ Counting the pages costs nothing measurable: a TIFF's IFD chain is walked in the
 | Header reading of a folder, qview's against the `image` crate's | `$env:QVIEW_THUMB_DIR="<folder>"; cargo test --release header_timings -- --ignored --nocapture` |
 | The mip levels of a 14.7 MP image, in linear light and of the stored values | `cargo test --release mip_timings -- --ignored --nocapture` |
 | A file's histogram levels, largest counts and scale | `$env:QVIEW_BENCH_FILE="<file>"; cargo test --release print_levels -- --ignored --nocapture` |
-| A comic book archive: listing, first, middle and last page, all in order, on 3 threads | `$env:QVIEW_ARCHIVE_FILE="<cbr or cbz>"; cargo test --release archive_timings -- --ignored --nocapture` |
+| A comic book archive: listing, first, middle and last page, all in order, on 3 threads | `$env:QVIEW_ARCHIVE_FILE="<cbr, cbz or cb7>"; cargo test --release archive_timings -- --ignored --nocapture` |
 | The information panel's statistics of a folder | `$env:QVIEW_THUMB_DIR="<folder>"; cargo test --release stats_timings -- --ignored --nocapture` |
 | The frames and delays of an animation | `$env:QVIEW_ANIM_FILE="<gif or webp>"; cargo test --release file_frames -- --ignored --nocapture` |
 | The information panel's reading of one file | `$env:QVIEW_INFO_FILE="<file>"; cargo test --release info_file -- --ignored --nocapture` |

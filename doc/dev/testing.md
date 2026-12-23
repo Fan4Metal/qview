@@ -13,7 +13,7 @@ $env:QVIEW_BENCH_FILE="<file>"; cargo test --release histogram_timings -- --igno
 $env:QVIEW_ANIM_FILE="<gif, webp or jxl>"; cargo test --release file_frames -- --ignored --nocapture   # frames and delays of an animation
 $env:QVIEW_THUMB_DIR="<folder>"; cargo test --release thumbnail_timings -- --ignored --nocapture   # gallery thumbnails of a folder or an archive, twice: the second pass from qview's own cache
 $env:QVIEW_HEIF_FILE="<heic>"; cargo test --release heif_file -- --ignored --nocapture   # libheif against WIC: header, decode times, pixel difference
-$env:QVIEW_ARCHIVE_FILE="<cbr or cbz>"; cargo test --release archive_timings -- --ignored --nocapture   # listing, first/middle/last page, all in order, on 3 threads
+$env:QVIEW_ARCHIVE_FILE="<cbr, cbz or cb7>"; cargo test --release archive_timings -- --ignored --nocapture   # listing, first/middle/last page, all in order, on 3 threads
 $env:QVIEW_SVG_FILE="<svg>"; cargo test --release svg_file -- --ignored --nocapture   # parsing and drawing one SVG, the system fonts' loading
 $env:QVIEW_BENCH_FILE="<jxl>"; cargo test --release jxl_timings -- --ignored --nocapture   # a JPEG XL: decoding alone, header, metadata, the loader's whole work
 $env:QVIEW_PSD_FILE="<psd>"; $env:QVIEW_PSD_OUT="<png>"; cargo test --release psd_file -- --ignored --nocapture   # a Photoshop document: header, resources, the composite's decoding time (psd_timings: a 24 MP one made by the test)

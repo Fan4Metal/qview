@@ -888,14 +888,14 @@ mod tests {
     fn lists_comic_books_apart() {
         let dir = std::env::temp_dir().join(format!("qview_comics_{}", std::process::id()));
         std::fs::create_dir_all(dir.join("Sub")).unwrap();
-        for name in ["p.png", "A10.cbz", "A9.cbz", "b.CBR", "backup.zip", "other.rar"] {
+        for name in ["p.png", "A10.cbz", "A9.cbz", "b.CBR", "c.cb7", "backup.zip", "other.rar", "more.7z"] {
             std::fs::write(dir.join(name), b"x").unwrap();
         }
         let (files, folders, comics) = list_with_folders(&dir, None, Order::default(), true).unwrap();
         assert_eq!(files, [dir.join("p.png")]);
         assert_eq!(folders, [dir.join("Sub")]);
         // Comic books only, in Explorer's order; other archives are not shown.
-        assert_eq!(comics, [dir.join("A9.cbz"), dir.join("A10.cbz"), dir.join("b.CBR")]);
+        assert_eq!(comics, [dir.join("A9.cbz"), dir.join("A10.cbz"), dir.join("b.CBR"), dir.join("c.cb7")]);
         assert!(list_with_folders(&dir, None, Order::default(), false).unwrap().2.is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
     }

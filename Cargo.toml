@@ -33,6 +33,9 @@ png = "0.18"
 # API directly (src/archive.rs): the unrar-ng wrapper pulls in regex with
 # its Unicode tables, ~360 KB more.
 unrar-ng-sys = { version = "0.7.7", default-features = false, features = ["std"] }
+# 7z and CB7 (src/archive.rs): LZMA, LZMA2 and stored data only; the
+# deflate feature would turn flate2 to zlib-rs for everything.
+sevenz-rust2 = { version = "0.30", default-features = false }
 resvg = "0.48.1"
 # SVGZ unpacked within a limit (src/svg.rs); the backend usvg already uses.
 flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }

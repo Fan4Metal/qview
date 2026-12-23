@@ -1,5 +1,5 @@
-//! Images inside ZIP and RAR archives (comic books, `.cbz` and `.cbr`),
-//! read without unpacking.
+//! Images inside ZIP, RAR and 7z archives (comic books, `.cbz`, `.cbr` and
+//! `.cb7`), read without unpacking.
 //!
 //! An image in an archive has a path made of the archive's and its own
 //! within it, `D:\Comics\book.cbz\012.jpg` or `...\book.cbz\ch1\001.png`;
@@ -11,29 +11,32 @@
 //! read from a file). The archive is opened anew for each read: its central
 //! directory is read in about a millisecond for a few hundred pages.
 //!
-//! Which of the two an archive is comes from its first bytes, not its
+//! Which of the three an archive is comes from its first bytes, not its
 //! extension: many `.cbr` files are ZIPs renamed. RAR is read by RARLab's
 //! UnRAR (`unrar-ng-sys`), which opens the file by name and goes through
-//! its entries in order (see [`rar`]).
+//! its entries in order (see [`rar`]); 7z by `sevenz-rust2` (see
+//! [`sevenz`]).
 
 use std::fs::File;
 use std::io::{BufReader, Read};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use zip::ZipArchive;
 
 /// Extensions of the archives opened as folders, lowercase.
-pub const EXTENSIONS: &[&str] = &["cbz", "zip", "cbr", "rar"];
+pub const EXTENSIONS: &[&str] = &["cbz", "zip", "cbr", "rar", "cb7", "7z"];
 
 /// What an archive holds its files in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Format {
     Zip,
     Rar,
+    SevenZ,
 }
 
 /// The format of `archive` from its signature: RAR 1.5-4 and RAR 5 start
-/// with `Rar!\x1a\x07`; anything else is left to the ZIP reader.
+/// with `Rar!\x1a\x07`, 7z with `7z\xbc\xaf\x27\x1c`; anything else is left
+/// to the ZIP reader.
 fn format(archive: &Path) -> std::io::Result<Format> {
     let mut head = [0u8; 6];
     let mut file = File::open(archive)?;
@@ -44,12 +47,16 @@ fn format(archive: &Path) -> std::io::Result<Format> {
             k => n += k,
         }
     }
-    Ok(if head[..n] == *b"Rar!\x1a\x07" { Format::Rar } else { Format::Zip })
+    Ok(match &head[..n] {
+        b"Rar!\x1a\x07" => Format::Rar,
+        b"7z\xbc\xaf\x27\x1c" => Format::SevenZ,
+        _ => Format::Zip,
+    })
 }
 
 /// Extensions of comic book archives, lowercase: shown in the gallery
-/// among the sub-folders (`folder::read`), other ZIP and RAR files are not.
-pub const COMICS: &[&str] = &["cbz", "cbr"];
+/// among the sub-folders (`folder::read`), other archives are not.
+pub const COMICS: &[&str] = &["cbz", "cbr", "cb7"];
 
 /// Whether `path` has a comic book archive's extension.
 pub fn is_comic(path: &Path) -> bool {
@@ -77,20 +84,20 @@ pub fn split(path: &Path) -> Option<(PathBuf, String)> {
 }
 
 /// Another folder or archive than `dir` is shown: what is kept of a solid
-/// RAR archive read before is let go (see `rar::solid`).
+/// archive read before is let go (see `solid`).
 pub fn release_unless(dir: &Path) {
-    rar::release_unless(dir);
+    solid::release_unless(dir);
 }
 
-/// Keeps the solid RAR archives of `paths` open while it lives (see
-/// `rar::solid`), so that a pass over their pages unpacks each once.
+/// Keeps the solid archives of `paths` open while it lives (see
+/// `solid`), so that a pass over their pages unpacks each once.
 pub struct Hold {
-    _archives: rar::Hold,
+    _archives: solid::Hold,
 }
 
 /// A [`Hold`] of the archives of `paths` (images in archives).
 pub fn hold(paths: &[PathBuf]) -> Hold {
-    Hold { _archives: rar::hold(paths.iter().filter_map(|p| split(p).map(|(archive, _)| archive)).collect()) }
+    Hold { _archives: solid::hold(paths.iter().filter_map(|p| split(p).map(|(archive, _)| archive)).collect()) }
 }
 
 /// Whether `path` is an image in an archive.
@@ -125,8 +132,10 @@ pub fn is_file(path: &Path) -> bool {
 /// The contents of `path`, a file or an image in an archive.
 pub fn read(path: &Path) -> std::io::Result<Vec<u8>> {
     let Some((archive, inner)) = split(path) else { return std::fs::read(path) };
-    if format(&archive)? == Format::Rar {
-        return rar::read(&archive, &inner);
+    match format(&archive)? {
+        Format::Rar => return rar::read(&archive, &inner),
+        Format::SevenZ => return sevenz::read(&archive, &inner),
+        Format::Zip => {}
     }
     let mut zip = open(&archive)?;
     let i = find(&zip, &inner).ok_or(std::io::ErrorKind::NotFound)?;
@@ -144,8 +153,10 @@ pub fn metadata(path: &Path) -> Option<(u64, u64)> {
         let m = std::fs::metadata(path).ok()?;
         return Some((m.len(), m.last_write_time()));
     };
-    if format(&archive).ok()? == Format::Rar {
-        return rar::metadata(&archive, &inner);
+    match format(&archive).ok()? {
+        Format::Rar => return rar::metadata(&archive, &inner),
+        Format::SevenZ => return sevenz::metadata(&archive, &inner),
+        Format::Zip => {}
     }
     let mut zip = open(&archive).ok()?;
     let i = find(&zip, &inner)?;
@@ -166,8 +177,10 @@ pub struct Item {
 /// files are left out, and names that would leave the archive (`..`, a
 /// drive) too.
 pub fn list(archive: &Path) -> std::io::Result<Vec<Item>> {
-    if format(archive)? == Format::Rar {
-        return rar::list(archive);
+    match format(archive)? {
+        Format::Rar => return rar::list(archive),
+        Format::SevenZ => return sevenz::list(archive),
+        Format::Zip => {}
     }
     let mut zip = open(archive)?;
     let mut items = Vec::new();
@@ -197,6 +210,28 @@ fn shown(name: &Path) -> bool {
     !hidden && own_format(name)
 }
 
+/// An entry's name as `split` gives it: `/` between folders,
+/// lowercase, to be compared ignoring case.
+fn key(name: &Path) -> String {
+    name.to_string_lossy().replace('\\', "/").to_lowercase()
+}
+
+/// An entry's name within the archive with `\` between folders, unless
+/// it would leave the archive (`..`, a drive, a root).
+fn enclosed(name: &Path) -> Option<PathBuf> {
+    let parts: Vec<Component> = name.components().collect();
+    (!parts.is_empty() && parts.iter().all(|c| matches!(c, Component::Normal(_)))).then(|| parts.iter().collect())
+}
+
+/// An entry's time `modified` (FILETIME), or the archive's when it keeps none.
+fn time(modified: u64, archive: &Path) -> u64 {
+    use std::os::windows::fs::MetadataExt;
+    if modified != 0 {
+        return modified;
+    }
+    std::fs::metadata(archive).map_or(0, |m| m.last_write_time())
+}
+
 /// Entries of RAR archives, read through RARLab's UnRAR (its C API, from
 /// `unrar-ng-sys`; the `unrar-ng` wrapper brought `regex` with its Unicode
 /// tables, ~360 KB). UnRAR goes through the entries in the order stored: an
@@ -206,9 +241,11 @@ fn shown(name: &Path) -> bool {
 mod rar {
     use std::io::{Error, ErrorKind};
     use std::os::windows::ffi::OsStrExt;
-    use std::path::{Component, Path, PathBuf};
+    use std::path::{Path, PathBuf};
 
     use unrar_ng_sys as ffi;
+
+    use super::{enclosed, key, shown, solid, time};
 
     /// An archive opened by UnRAR, closed when dropped, with its place
     /// among the entries.
@@ -374,28 +411,6 @@ mod rar {
         crate::win::local_filetime(1980 + (date >> 9), month, day, hour, minute, second)
     }
 
-    /// An entry's name as `split` gives it: `/` between folders,
-    /// lowercase, to be compared ignoring case.
-    fn key(name: &Path) -> String {
-        name.to_string_lossy().replace('\\', "/").to_lowercase()
-    }
-
-    /// An entry's name within the archive with `\` between folders, unless
-    /// it would leave the archive (`..`, a drive, a root).
-    fn enclosed(name: &Path) -> Option<PathBuf> {
-        let parts: Vec<Component> = name.components().collect();
-        (!parts.is_empty() && parts.iter().all(|c| matches!(c, Component::Normal(_)))).then(|| parts.iter().collect())
-    }
-
-    /// An entry's time, or the archive's when it keeps none.
-    fn time(entry: &Entry, archive: &Path) -> u64 {
-        use std::os::windows::fs::MetadataExt;
-        if entry.modified != 0 {
-            return entry.modified;
-        }
-        std::fs::metadata(archive).map_or(0, |m| m.last_write_time())
-    }
-
     /// The contents of the entry `inner` (`/` between folders, any case).
     pub fn read(archive: &Path, inner: &str) -> std::io::Result<Vec<u8>> {
         let wanted = inner.to_lowercase();
@@ -404,7 +419,7 @@ mod rar {
         }
         let mut open = Open::new(archive, true)?;
         if open.solid {
-            return solid::read(archive, &wanted, open);
+            return solid::read(archive, &wanted, Box::new(open));
         }
         while let Some(entry) = open.next()? {
             if entry.is_file() && key(&entry.name) == wanted {
@@ -421,7 +436,7 @@ mod rar {
         let mut open = Open::new(archive, false).ok()?;
         while let Some(entry) = open.next().ok()? {
             if entry.is_file() && key(&entry.name) == wanted {
-                return Some((entry.size, time(&entry, archive)));
+                return Some((entry.size, time(entry.modified, archive)));
             }
             open.skip().ok()?;
         }
@@ -438,222 +453,458 @@ mod rar {
             if entry.is_file()
                 && !entry.unreadable()
                 && let Some(name) = enclosed(&entry.name)
-                && super::shown(&name)
+                && shown(&name)
             {
-                items.push(super::Item { path: archive.join(name), size: entry.size, modified: time(&entry, archive) });
+                items.push(super::Item { path: archive.join(name), size: entry.size, modified: time(entry.modified, archive) });
             }
             open.skip()?;
         }
         Ok(items)
     }
 
-    /// Reading a solid archive, whose entries are unpacked one after
-    /// another: an entry costs unpacking all those before it (the last of
-    /// 120 pages of 2.9 MB: ~570 ms, the first ~9 ms). So the archive read
-    /// last stays open after the entry read last, to go on from there, and
-    /// the images passed on the way are kept, up to `BUDGET` bytes, the
-    /// ones used longest ago leaving first: browsing on and the gallery's
-    /// thumbnails, which ask for the pages nearly in order from several
-    /// threads, unpack the archive about once. One thread at a time reads
-    /// it; the others wait, then find their pages kept.
-    ///
-    /// UnRAR holds the file open without sharing deletion, so the archive
-    /// stays open only while it is the one shown (`release_unless` names
-    /// it): a cover read for the archive's cell in another folder leaves
-    /// it closed, and it can be renamed, deleted or replaced.
-    mod solid {
-        use std::collections::HashMap;
-        use std::path::{Path, PathBuf};
-        use std::sync::{Arc, Mutex, TryLockError};
-
-        use super::{Open, key};
-
-        /// The bytes of unpacked images kept.
-        const BUDGET: usize = 256 << 20;
-
-        struct State {
-            archive: PathBuf,
-            /// Its size and time, so that an archive changed is read anew.
-            stamp: (u64, u64),
-            /// Open after the entry read last.
-            cursor: Option<Open>,
-            /// Images unpacked, by `key`, with when each was last used.
-            kept: HashMap<String, (Arc<Vec<u8>>, u64)>,
-            bytes: usize,
-            clock: u64,
-        }
-
-        static STATE: Mutex<Option<State>> = Mutex::new(None);
-
-        /// The folder or archive shown (`release_unless`): only this
-        /// archive is kept open after a read. Apart from `STATE`, which a
-        /// reading thread holds for a whole pass.
-        static SHOWN: Mutex<Option<PathBuf>> = Mutex::new(None);
-
-        /// Archives a pass over many of their pages holds (`hold`): kept as
-        /// if shown until it is done.
-        static HELD: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
-
-        fn is_held(archive: &Path) -> bool {
-            HELD.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|a| a == archive)
-        }
-
-        fn is_shown(archive: &Path) -> bool {
-            SHOWN.lock().unwrap_or_else(|e| e.into_inner()).as_deref() == Some(archive) || is_held(archive)
-        }
-
-        /// Keeps `archives` open after a read while it lives.
-        pub struct Hold(Vec<PathBuf>);
-
-        /// Keep `archives` open and their pages until the `Hold` is
-        /// dropped, though another folder is shown: Copy of a book's pages
-        /// went on after the user left it, and each page was unpacked from
-        /// the start of the archive.
-        pub fn hold(mut archives: Vec<PathBuf>) -> Hold {
-            archives.sort();
-            archives.dedup();
-            HELD.lock().unwrap_or_else(|e| e.into_inner()).extend(archives.iter().cloned());
-            Hold(archives)
-        }
-
-        impl Drop for Hold {
-            fn drop(&mut self) {
-                {
-                    let mut held = HELD.lock().unwrap_or_else(|e| e.into_inner());
-                    for archive in &self.0 {
-                        if let Some(i) = held.iter().position(|a| a == archive) {
-                            held.remove(i);
-                        }
-                    }
-                }
-                // Let go of one no longer shown, as `release_unless` would
-                // have (on the thread that held it, which may wait).
-                let mut slot = STATE.lock().unwrap_or_else(|e| e.into_inner());
-                if slot.as_ref().is_some_and(|s| !is_shown(&s.archive)) {
-                    *slot = None;
-                }
-            }
-        }
-
-        fn stamp(archive: &Path) -> Option<(u64, u64)> {
-            use std::os::windows::fs::MetadataExt;
-            std::fs::metadata(archive).ok().map(|m| (m.len(), m.last_write_time()))
-        }
-
-        impl State {
-            fn take(&mut self, wanted: &str) -> Option<Vec<u8>> {
-                self.clock += 1;
-                let (bytes, used) = self.kept.get_mut(wanted)?;
-                *used = self.clock;
-                Some(bytes.as_ref().clone())
-            }
-
-            fn keep(&mut self, name: String, bytes: Vec<u8>) {
-                if bytes.len() > BUDGET / 4 || self.kept.contains_key(&name) {
-                    return;
-                }
-                self.clock += 1;
-                self.bytes += bytes.len();
-                self.kept.insert(name, (Arc::new(bytes), self.clock));
-                while self.bytes > BUDGET {
-                    let Some(oldest) = self.kept.iter().min_by_key(|(_, (_, used))| *used).map(|(k, _)| k.clone()) else { break };
-                    if let Some((b, _)) = self.kept.remove(&oldest) {
-                        self.bytes -= b.len();
-                    }
-                }
-            }
-        }
-
-        /// The state of `archive` as it is now on disk, made anew for
-        /// another archive or one changed.
-        fn state<'a>(slot: &'a mut Option<State>, archive: &Path) -> Option<&'a mut State> {
-            let stamp = stamp(archive)?;
-            if !slot.as_ref().is_some_and(|s| s.archive == archive && s.stamp == stamp) {
-                *slot = Some(State { archive: archive.to_path_buf(), stamp, cursor: None, kept: HashMap::new(), bytes: 0, clock: 0 });
-            }
-            slot.as_mut()
-        }
-
-        /// The entry `wanted` (`key`) if it is kept.
-        pub fn cached(archive: &Path, wanted: &str) -> Option<Vec<u8>> {
-            let mut slot = STATE.lock().unwrap_or_else(|e| e.into_inner());
-            if !slot.as_ref().is_some_and(|s| s.archive == archive) {
-                return None;
-            }
-            state(&mut slot, archive)?.take(wanted)
-        }
-
-        /// Read the entry `wanted` (`key`) of the solid `archive`, `fresh`
-        /// just opened: from the place kept, or from the start. The
-        /// archive stays open afterwards only if it is the one shown.
-        pub fn read(archive: &Path, wanted: &str, fresh: Open) -> std::io::Result<Vec<u8>> {
-            let mut slot = STATE.lock().unwrap_or_else(|e| e.into_inner());
-            let result = read_on(&mut slot, archive, wanted, fresh);
-            // Another folder is shown (or came to be shown during the
-            // read, `release_unless` not waiting): closed, nothing kept.
-            if !is_shown(archive) {
-                *slot = None;
-            }
-            result
-        }
-
-        fn read_on(slot: &mut Option<State>, archive: &Path, wanted: &str, fresh: Open) -> std::io::Result<Vec<u8>> {
-            let state = state(slot, archive).ok_or(std::io::ErrorKind::NotFound)?;
-            // Another thread may have passed it meanwhile.
-            if let Some(bytes) = state.take(wanted) {
-                return Ok(bytes);
-            }
-            // On from the place kept; from the start if it was not after it.
-            let mut fresh = Some(fresh);
-            let mut open = match state.cursor.take() {
-                Some(open) => open,
-                None => fresh.take().ok_or(std::io::ErrorKind::NotFound)?,
+    impl solid::Pass for Open {
+        fn advance(&mut self, wanted: &str) -> std::io::Result<Option<solid::Passed>> {
+            let Some(entry) = self.next()? else { return Ok(None) };
+            let name = key(&entry.name);
+            let unpack = entry.is_file() && (name == wanted || !entry.unreadable() && shown(&entry.name));
+            let bytes = if unpack {
+                Some(self.read(entry.size)?)
+            } else {
+                self.skip()?;
+                None
             };
+            Ok(Some(solid::Passed { name, bytes }))
+        }
+    }
+}
+
+/// Entries of 7z archives, read through `sevenz-rust2` (LZMA, LZMA2 and
+/// stored data, with their filters; its other methods are left out). The
+/// entries' data is in blocks, each unpacked from its start: one file's in
+/// an archive packed without "solid", many files' (often all) by default,
+/// and those are read as `solid` says.
+mod sevenz {
+    use std::fs::File;
+    use std::io::{BufReader, Error, ErrorKind, Read};
+    use std::path::{Path, PathBuf};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
+    use std::sync::Arc;
+
+    use sevenz_rust2::{Archive, ArchiveEntry, BlockDecoder, Password};
+
+    use super::{enclosed, key, shown, solid, time};
+
+    /// The most memory a dictionary may take, in KB: a damaged or malicious
+    /// archive may ask for any (7-Zip's own levels take up to 256 MB). With
+    /// a limit LZMA2 is unpacked on one thread, which is wanted as well:
+    /// several take whole runs of tens of megabytes before giving anything.
+    const MEMORY_KB: usize = 1 << 20;
+
+    /// How many images a pass unpacks ahead of those asked for, besides the
+    /// one it waits with.
+    const AHEAD: usize = 1;
+
+    type Source = BufReader<File>;
+
+    fn error(e: sevenz_rust2::Error) -> Error {
+        use sevenz_rust2::Error as E;
+        match e {
+            E::Io(e, _) => e,
+            E::PasswordRequired | E::MaybeBadPassword(_) => Error::other("the archive is encrypted"),
+            E::UnsupportedCompressionMethod(m) if m.contains("AES") => Error::other("the archive is encrypted"),
+            E::UnsupportedCompressionMethod(m) => Error::other(format!("unsupported 7z compression method {m}")),
+            E::MaxMemLimited { .. } => Error::other("the archive's dictionary is too large"),
+            E::ChecksumVerificationFailed | E::NextHeaderCrcMismatch => Error::other("the archive is damaged (CRC error)"),
+            e => Error::other(format!("7z error: {e}")),
+        }
+    }
+
+    /// The archive's file and its listing, read whole.
+    fn open(path: &Path) -> std::io::Result<(Source, Archive)> {
+        let mut source = BufReader::with_capacity(1 << 16, File::open(path)?);
+        let archive = Archive::read_with_memory_limit(&mut source, &Password::empty(), MEMORY_KB).map_err(error)?;
+        Ok((source, archive))
+    }
+
+    fn is_file(entry: &ArchiveEntry) -> bool {
+        entry.has_stream && !entry.is_directory && !entry.is_anti_item
+    }
+
+    /// The index of the file `wanted` (`key`).
+    fn find(archive: &Archive, wanted: &str) -> Option<usize> {
+        archive.files.iter().position(|f| is_file(f) && key(Path::new(&f.name)) == wanted)
+    }
+
+    fn modified(entry: &ArchiveEntry) -> u64 {
+        if entry.has_last_modified_date { entry.last_modified_date.into() } else { 0 }
+    }
+
+    /// The contents of the entry `inner` (`/` between folders, any case).
+    pub fn read(path: &Path, inner: &str) -> std::io::Result<Vec<u8>> {
+        let wanted = inner.to_lowercase();
+        if let Some(bytes) = solid::cached(path, &wanted) {
+            return Ok(bytes);
+        }
+        let (source, archive) = open(path)?;
+        let i = find(&archive, &wanted).ok_or(ErrorKind::NotFound)?;
+        let blocks = &archive.stream_map.file_block_index;
+        let block = blocks[i].ok_or(ErrorKind::NotFound)?;
+        let shared = archive.files.iter().zip(blocks).filter(|(f, b)| f.has_stream && **b == Some(block)).count() > 1;
+        // A pass unpacks only images.
+        if shared && shown(Path::new(&archive.files[i].name)) {
+            return solid::read(path, &wanted, Box::new(Pass::new(source, archive, block)));
+        }
+        let mut found = None;
+        unpack(source, &archive, block, &AtomicBool::new(false), |k| k == i, |_, bytes| {
+            found = Some(bytes);
+            false
+        })?;
+        found.ok_or_else(|| ErrorKind::NotFound.into())
+    }
+
+    /// The size and time of the entry `inner`.
+    pub fn metadata(path: &Path, inner: &str) -> Option<(u64, u64)> {
+        let (_, archive) = open(path).ok()?;
+        let entry = &archive.files[find(&archive, &inner.to_lowercase())?];
+        Some((entry.size, time(modified(entry), path)))
+    }
+
+    /// The images of the archive, as `super::list` gives a ZIP's. Encrypted
+    /// entries are left out (no password is asked for).
+    pub fn list(path: &Path) -> std::io::Result<Vec<super::Item>> {
+        let (_, archive) = open(path)?;
+        let mut items = Vec::new();
+        for (i, entry) in archive.files.iter().enumerate() {
+            if is_file(entry)
+                && !archive.is_file_encrypted(i)
+                && let Some(name) = enclosed(&PathBuf::from(&entry.name))
+                && shown(&name)
+            {
+                items.push(super::Item { path: path.join(name), size: entry.size, modified: time(modified(entry), path) });
+            }
+        }
+        Ok(items)
+    }
+
+    /// Goes through the entries of `block` in order and hands the contents
+    /// of those `wants` names (by index) to `give`, until it returns false
+    /// or `stop` is set.
+    fn unpack(
+        mut source: Source,
+        archive: &Archive,
+        block: usize,
+        stop: &AtomicBool,
+        wants: impl Fn(usize) -> bool,
+        mut give: impl FnMut(usize, Vec<u8>) -> bool,
+    ) -> std::io::Result<()> {
+        let password = Password::empty();
+        let decoder = BlockDecoder::new_with_memory_limit(1, MEMORY_KB, block, archive, &password, &mut source);
+        let mut next = archive.stream_map.block_first_file_index[block];
+        let mut each = |entry: &ArchiveEntry, reader: &mut dyn Read| {
+            let i = next;
+            next += 1;
+            let wanted = is_file(entry) && wants(i);
+            let mut bytes = Vec::new();
+            if wanted {
+                // Room for the size the header claims, which may be
+                // overstated: when it cannot be had, it grows with the data.
+                let _ = bytes.try_reserve(entry.size.min(256 << 20) as usize);
+            }
+            // In parts, to stop soon when nobody waits for it any more.
             loop {
-                let Some(entry) = open.next()? else {
-                    match fresh.take() {
-                        Some(start) => {
-                            open = start;
-                            continue;
-                        }
-                        None => return Err(std::io::ErrorKind::NotFound.into()),
-                    }
-                };
-                let name = key(&entry.name);
-                if entry.is_file() && name == wanted {
-                    let bytes = open.read(entry.size)?;
-                    state.keep(name, bytes.clone());
-                    state.cursor = Some(open);
-                    return Ok(bytes);
+                if stop.load(Ordering::Relaxed) {
+                    return Ok(false);
                 }
-                // Unpacked anyway in a solid archive: kept.
-                if entry.is_file() && !entry.unreadable() && super::super::shown(&entry.name) {
-                    let bytes = open.read(entry.size)?;
-                    state.keep(name, bytes);
-                } else {
-                    open.skip()?;
+                let mut part = reader.take(1 << 18);
+                let n = if wanted { part.read_to_end(&mut bytes)? as u64 } else { std::io::copy(&mut part, &mut std::io::sink())? };
+                if n == 0 {
+                    break;
                 }
             }
+            Ok(!wanted || give(i, bytes))
+        };
+        decoder.for_each_entries(&mut each).map(|_| ()).map_err(error)
+    }
+
+    /// An image unpacked, by the index of its entry.
+    type Image = (usize, Vec<u8>);
+
+    /// A pass over a block of several files. The library hands the entries
+    /// to a callback and cannot pause between them, so it runs on a thread
+    /// that waits while `AHEAD` images are not taken; thus the next pages
+    /// are unpacked while the one before is looked at. Dropping the pass
+    /// ends the thread, which closes the file (opened with deletion shared,
+    /// so that it is in nobody's way meanwhile).
+    struct Pass {
+        archive: Arc<Archive>,
+        block: usize,
+        /// The entries before it have been passed.
+        next: usize,
+        /// Until the thread starts, with the first image asked for.
+        source: Option<Source>,
+        images: Option<Receiver<std::io::Result<Image>>>,
+        stop: Arc<AtomicBool>,
+    }
+
+    impl Pass {
+        fn new(source: Source, archive: Archive, block: usize) -> Pass {
+            Pass { archive: Arc::new(archive), block, next: 0, source: Some(source), images: None, stop: Arc::default() }
         }
 
-        /// `dir` (a folder or an archive) is shown now: let go of the
-        /// archive kept unless it is `dir`, its pages, UnRAR's dictionary
-        /// and the file. Without waiting (the UI thread calls it): a thread
-        /// reading it now lets go when its read is done (`read`).
-        pub fn release_unless(dir: &Path) {
-            *SHOWN.lock().unwrap_or_else(|e| e.into_inner()) = Some(dir.to_path_buf());
-            let mut slot = match STATE.try_lock() {
-                Ok(slot) => slot,
-                Err(TryLockError::Poisoned(e)) => e.into_inner(),
-                Err(TryLockError::WouldBlock) => return,
-            };
-            if slot.as_ref().is_some_and(|s| s.archive != dir && !is_held(&s.archive)) {
+        fn start(&mut self, source: Source) -> std::io::Result<()> {
+            let (send, receive) = sync_channel(AHEAD);
+            let (archive, block, stop) = (self.archive.clone(), self.block, self.stop.clone());
+            std::thread::Builder::new().name("7z".into()).spawn(move || run(source, &archive, block, &stop, &send))?;
+            self.images = Some(receive);
+            Ok(())
+        }
+    }
+
+    fn run(source: Source, archive: &Archive, block: usize, stop: &AtomicBool, send: &SyncSender<std::io::Result<Image>>) {
+        let wants = |i: usize| shown(Path::new(&archive.files[i].name));
+        if let Err(e) = unpack(source, archive, block, stop, wants, |i, bytes| send.send(Ok((i, bytes))).is_ok()) {
+            let _ = send.send(Err(e));
+        }
+    }
+
+    impl Drop for Pass {
+        fn drop(&mut self) {
+            self.stop.store(true, Ordering::Relaxed);
+        }
+    }
+
+    impl solid::Pass for Pass {
+        fn may_come(&self, wanted: &str) -> bool {
+            find(&self.archive, wanted)
+                .is_some_and(|i| i >= self.next && self.archive.stream_map.file_block_index[i] == Some(self.block))
+        }
+
+        fn advance(&mut self, _wanted: &str) -> std::io::Result<Option<solid::Passed>> {
+            if let Some(source) = self.source.take() {
+                self.start(source)?;
+            }
+            // The thread is done when nothing more comes.
+            let Some(Ok(image)) = self.images.as_ref().map(Receiver::recv) else { return Ok(None) };
+            let (i, bytes) = image?;
+            self.next = i + 1;
+            Ok(Some(solid::Passed { name: key(Path::new(&self.archive.files[i].name)), bytes: Some(bytes) }))
+        }
+    }
+}
+
+/// Reading a solid archive, whose entries are unpacked one after
+/// another: an entry costs unpacking all those before it (the last of
+/// 120 pages of 2.9 MB: ~570 ms, the first ~9 ms). So the archive read
+/// last stays open after the entry read last, to go on from there, and
+/// the images passed on the way are kept, up to `BUDGET` bytes, the
+/// ones used longest ago leaving first: browsing on and the gallery's
+/// thumbnails, which ask for the pages nearly in order from several
+/// threads, unpack the archive about once. One thread at a time reads
+/// it; the others wait, then find their pages kept.
+///
+/// The archive stays open only while it is the one shown (`release_unless`
+/// names it), since UnRAR holds the file open without sharing deletion: a
+/// cover read for the archive's cell in another folder leaves it closed,
+/// and it can be renamed, deleted or replaced.
+mod solid {
+    use std::collections::HashMap;
+    use std::path::{Path, PathBuf};
+    use std::sync::{Arc, Mutex, TryLockError};
+
+    /// A pass over the entries of a solid archive, in the order stored.
+    pub trait Pass: Send {
+        /// Whether the entry `wanted` (`key`) may still come; when not, the
+        /// archive is begun anew without going to its end.
+        fn may_come(&self, _wanted: &str) -> bool {
+            true
+        }
+
+        /// The next entry, None after the last: unpacked if it is `wanted`
+        /// or an image, which costs nothing more in a solid archive.
+        fn advance(&mut self, wanted: &str) -> std::io::Result<Option<Passed>>;
+    }
+
+    /// An entry a [`Pass`] went past.
+    pub struct Passed {
+        /// Its `key`.
+        pub name: String,
+        /// Its contents, if it was unpacked.
+        pub bytes: Option<Vec<u8>>,
+    }
+
+    /// The bytes of unpacked images kept.
+    const BUDGET: usize = 256 << 20;
+
+    struct State {
+        archive: PathBuf,
+        /// Its size and time, so that an archive changed is read anew.
+        stamp: (u64, u64),
+        /// Open after the entry read last.
+        cursor: Option<Box<dyn Pass>>,
+        /// Images unpacked, by `key`, with when each was last used.
+        kept: HashMap<String, (Arc<Vec<u8>>, u64)>,
+        bytes: usize,
+        clock: u64,
+    }
+
+    static STATE: Mutex<Option<State>> = Mutex::new(None);
+
+    /// The folder or archive shown (`release_unless`): only this
+    /// archive is kept open after a read. Apart from `STATE`, which a
+    /// reading thread holds for a whole pass.
+    static SHOWN: Mutex<Option<PathBuf>> = Mutex::new(None);
+
+    /// Archives a pass over many of their pages holds (`hold`): kept as
+    /// if shown until it is done.
+    static HELD: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+
+    fn is_held(archive: &Path) -> bool {
+        HELD.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|a| a == archive)
+    }
+
+    fn is_shown(archive: &Path) -> bool {
+        SHOWN.lock().unwrap_or_else(|e| e.into_inner()).as_deref() == Some(archive) || is_held(archive)
+    }
+
+    /// Keeps `archives` open after a read while it lives.
+    pub struct Hold(Vec<PathBuf>);
+
+    /// Keep `archives` open and their pages until the `Hold` is
+    /// dropped, though another folder is shown: Copy of a book's pages
+    /// went on after the user left it, and each page was unpacked from
+    /// the start of the archive.
+    pub fn hold(mut archives: Vec<PathBuf>) -> Hold {
+        archives.sort();
+        archives.dedup();
+        HELD.lock().unwrap_or_else(|e| e.into_inner()).extend(archives.iter().cloned());
+        Hold(archives)
+    }
+
+    impl Drop for Hold {
+        fn drop(&mut self) {
+            {
+                let mut held = HELD.lock().unwrap_or_else(|e| e.into_inner());
+                for archive in &self.0 {
+                    if let Some(i) = held.iter().position(|a| a == archive) {
+                        held.remove(i);
+                    }
+                }
+            }
+            // Let go of one no longer shown, as `release_unless` would
+            // have (on the thread that held it, which may wait).
+            let mut slot = STATE.lock().unwrap_or_else(|e| e.into_inner());
+            if slot.as_ref().is_some_and(|s| !is_shown(&s.archive)) {
                 *slot = None;
             }
         }
     }
 
-    pub use solid::{Hold, hold, release_unless};
+    fn stamp(archive: &Path) -> Option<(u64, u64)> {
+        use std::os::windows::fs::MetadataExt;
+        std::fs::metadata(archive).ok().map(|m| (m.len(), m.last_write_time()))
+    }
+
+    impl State {
+        fn take(&mut self, wanted: &str) -> Option<Vec<u8>> {
+            self.clock += 1;
+            let (bytes, used) = self.kept.get_mut(wanted)?;
+            *used = self.clock;
+            Some(bytes.as_ref().clone())
+        }
+
+        fn keep(&mut self, name: String, bytes: Vec<u8>) {
+            if bytes.len() > BUDGET / 4 || self.kept.contains_key(&name) {
+                return;
+            }
+            self.clock += 1;
+            self.bytes += bytes.len();
+            self.kept.insert(name, (Arc::new(bytes), self.clock));
+            while self.bytes > BUDGET {
+                let Some(oldest) = self.kept.iter().min_by_key(|(_, (_, used))| *used).map(|(k, _)| k.clone()) else { break };
+                if let Some((b, _)) = self.kept.remove(&oldest) {
+                    self.bytes -= b.len();
+                }
+            }
+        }
+    }
+
+    /// The state of `archive` as it is now on disk, made anew for
+    /// another archive or one changed.
+    fn state<'a>(slot: &'a mut Option<State>, archive: &Path) -> Option<&'a mut State> {
+        let stamp = stamp(archive)?;
+        if !slot.as_ref().is_some_and(|s| s.archive == archive && s.stamp == stamp) {
+            *slot = Some(State { archive: archive.to_path_buf(), stamp, cursor: None, kept: HashMap::new(), bytes: 0, clock: 0 });
+        }
+        slot.as_mut()
+    }
+
+    /// The entry `wanted` (`key`) if it is kept.
+    pub fn cached(archive: &Path, wanted: &str) -> Option<Vec<u8>> {
+        let mut slot = STATE.lock().unwrap_or_else(|e| e.into_inner());
+        if !slot.as_ref().is_some_and(|s| s.archive == archive) {
+            return None;
+        }
+        state(&mut slot, archive)?.take(wanted)
+    }
+
+    /// Read the entry `wanted` (`key`) of the solid `archive`, `fresh` a
+    /// pass not begun: from the place kept, or from the start. The
+    /// archive stays open afterwards only if it is the one shown.
+    pub fn read(archive: &Path, wanted: &str, fresh: Box<dyn Pass>) -> std::io::Result<Vec<u8>> {
+        let mut slot = STATE.lock().unwrap_or_else(|e| e.into_inner());
+        let result = read_on(&mut slot, archive, wanted, fresh);
+        // Another folder is shown (or came to be shown during the
+        // read, `release_unless` not waiting): closed, nothing kept.
+        if !is_shown(archive) {
+            *slot = None;
+        }
+        result
+    }
+
+    fn read_on(slot: &mut Option<State>, archive: &Path, wanted: &str, fresh: Box<dyn Pass>) -> std::io::Result<Vec<u8>> {
+        let state = state(slot, archive).ok_or(std::io::ErrorKind::NotFound)?;
+        // Another thread may have passed it meanwhile.
+        if let Some(bytes) = state.take(wanted) {
+            return Ok(bytes);
+        }
+        // On from the place kept; from the start if it was not after it.
+        let mut fresh = Some(fresh);
+        let mut pass = match state.cursor.take().filter(|p| p.may_come(wanted)) {
+            Some(pass) => pass,
+            None => fresh.take().ok_or(std::io::ErrorKind::NotFound)?,
+        };
+        loop {
+            let Some(Passed { name, bytes }) = pass.advance(wanted)? else {
+                pass = fresh.take().ok_or(std::io::ErrorKind::NotFound)?;
+                continue;
+            };
+            // Images passed on the way are unpacked anyway: kept.
+            let Some(bytes) = bytes else { continue };
+            if name == wanted {
+                state.keep(name, bytes.clone());
+                state.cursor = Some(pass);
+                return Ok(bytes);
+            }
+            state.keep(name, bytes);
+        }
+    }
+
+    /// `dir` (a folder or an archive) is shown now: let go of the
+    /// archive kept unless it is `dir`, its pages, the dictionary and
+    /// the file. Without waiting (the UI thread calls it): a thread
+    /// reading it now lets go when its read is done (`read`).
+    pub fn release_unless(dir: &Path) {
+        *SHOWN.lock().unwrap_or_else(|e| e.into_inner()) = Some(dir.to_path_buf());
+        let mut slot = match STATE.try_lock() {
+            Ok(slot) => slot,
+            Err(TryLockError::Poisoned(e)) => e.into_inner(),
+            Err(TryLockError::WouldBlock) => return,
+        };
+        if slot.as_ref().is_some_and(|s| s.archive != dir && !is_held(&s.archive)) {
+            *slot = None;
+        }
+    }
 }
 
 /// One of the formats the `image` crate reads (`folder::EXTENSIONS`): the
@@ -748,11 +999,16 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// What is kept of a solid archive is one for the program: the tests
+    /// that look at it take turns.
+    static TURN: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     /// RAR archives (made by WinRAR, `testdata`): `a.png` (4x3), `ch1\b.png`
     /// (8x2), the folder `ch1` and `notes.txt`, ordinary and solid; and a
     /// `.cbr` that is a ZIP inside.
     #[test]
     fn reads_rar_archives() {
+        let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
         let dir = std::env::temp_dir().join(format!("qview_rar_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let samples: [(&str, &[u8]); 2] =
@@ -807,8 +1063,93 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// 7z archives of the same files as the RAR ones (made by py7zr): a
+    /// block for each file, and solid, all in one.
+    #[test]
+    fn reads_7z_archives() {
+        let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("qview_7z_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let samples: [(&str, &[u8]); 2] =
+            [("Book.cb7", include_bytes!("../testdata/sample.7z")), ("Solid.CB7", include_bytes!("../testdata/sample_solid.7z"))];
+        let size = |bytes: Vec<u8>| {
+            let img = image::load_from_memory(&bytes).unwrap();
+            (img.width(), img.height())
+        };
+        for (name, bytes) in samples {
+            let cb7 = dir.join(name);
+            std::fs::write(&cb7, bytes).unwrap();
+            assert_eq!(format(&cb7).unwrap(), Format::SevenZ);
+            assert!(is_comic(&cb7));
+            let items = list(&cb7).unwrap();
+            let paths: Vec<&Path> = items.iter().map(|i| i.path.as_path()).collect();
+            assert_eq!(paths, [cb7.join("a.png"), cb7.join("ch1").join("b.png")], "{name}");
+            assert!(items.iter().all(|i| i.size > 0 && i.modified > 0));
+            release_unless(&cb7);
+            assert_eq!(size(read(&items[1].path).unwrap()), (8, 2));
+            assert_eq!(size(read(&cb7.join("A.PNG")).unwrap()), (4, 3));
+            assert_eq!(size(read(&items[1].path).unwrap()), (8, 2));
+            assert_eq!(metadata(&items[1].path).map(|m| m.0), Some(items[1].size));
+            assert!(read(&cb7.join("missing.png")).is_err());
+            assert_eq!(read(&cb7.join("notes.txt")).unwrap(), b"text");
+            // Shown, and so held open when solid: renamed all the same.
+            let moved = dir.join(format!("moved_{name}"));
+            std::fs::rename(&cb7, &moved).unwrap();
+            // Not the one shown: nothing is kept.
+            assert_eq!(size(read(&moved.join("a.png")).unwrap()), (4, 3));
+            assert!(solid::cached(&moved, "a.png").is_none());
+            std::fs::remove_file(&moved).unwrap();
+        }
+        // Encrypted files are left out of the listing.
+        let locked = dir.join("locked.cb7");
+        std::fs::write(&locked, include_bytes!("../testdata/sample_encrypted.7z")).unwrap();
+        assert!(list(&locked).unwrap().is_empty());
+        assert_eq!(read(&locked.join("a.png")).unwrap_err().to_string(), "the archive is encrypted");
+        release_unless(Path::new(""));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Damaged 7z archives give errors: a panic would close the program,
+    /// a pass that never ends would hang a thread.
+    #[test]
+    fn damaged_7z_archives_are_refused() {
+        let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("qview_7z_bad_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let cb7 = dir.join("bad.cb7");
+        for good in [&include_bytes!("../testdata/sample.7z")[..], include_bytes!("../testdata/sample_solid.7z")] {
+            let whole = read_all(&cb7, good);
+            assert!(whole.iter().all(|r| r.is_some()) && whole.len() == 2);
+            for i in 0..good.len() {
+                let mut bad = good.to_vec();
+                bad[i] ^= 0x55;
+                // What is read in spite of the damage is right (CRC).
+                for (page, right) in read_all(&cb7, &bad).iter().zip(&whole) {
+                    assert!(page.is_none() || page == right, "byte {i}");
+                }
+                read_all(&cb7, &good[..i]);
+            }
+        }
+        release_unless(Path::new(""));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The pages of the sample `bytes` written to `path`, None for one that
+    /// is not readable; none at all when the listing fails.
+    fn read_all(path: &Path, bytes: &[u8]) -> Vec<Option<Vec<u8>>> {
+        std::fs::write(path, bytes).unwrap();
+        if format(path).unwrap() != Format::SevenZ {
+            return Vec::new();
+        }
+        // Not kept from the archive written before.
+        release_unless(Path::new(""));
+        release_unless(path);
+        let listed = list(path).is_ok();
+        ["a.png", r"ch1\b.png"].iter().filter(|_| listed).map(|n| read(&path.join(n)).ok()).collect()
+    }
+
     /// Times listing an archive and reading its first, middle and last
-    /// images: `$env:QVIEW_ARCHIVE_FILE="<cbr or cbz>"; cargo test --release
+    /// images: `$env:QVIEW_ARCHIVE_FILE="<cbr, cbz or cb7>"; cargo test --release
     /// archive_timings -- --ignored --nocapture`.
     #[test]
     #[ignore]

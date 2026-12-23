@@ -245,6 +245,17 @@ pub const FILE_TYPES: &[FileType] = &[
         ink: [0x00, 0x1e, 0x36],
         kind: Kind::Image,
     },
+    // After PSD for the same reason.
+    FileType {
+        id: "cb7",
+        label: "CB7",
+        extensions: &["cb7"],
+        name: tr_noop!("Comic Book Archive (7z)"),
+        // brown, apart from QOI's orange
+        band: [0x7a, 0x48, 0x20],
+        ink: [0xff, 0xff, 0xff],
+        kind: Kind::Archive,
+    },
 ];
 
 /// Resource ID of the icon of `FILE_TYPES[i]` in the executable (the app

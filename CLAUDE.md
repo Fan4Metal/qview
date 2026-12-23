@@ -11,7 +11,7 @@ Plans and notes (`local/ROADMAP.md` and the like) stay out of the repository.
 ## Where the details are
 
 - `doc/dev/architecture.md`: the core: start-up and the single window (`main`, `instance`), decoding ahead and the texture cache (`loader`, `app`), the view, textures and filtering, animations and the slideshow, the folder watcher, the update check, `win`, the app icon.
-- `doc/dev/formats.md`: what is read and how: colour management, WIC, libheif, SVG, JPEG XL, PSD, multi-page files, ZIP/RAR archives, the file associations and type icons. A new format is described here.
+- `doc/dev/formats.md`: what is read and how: colour management, WIC, libheif, SVG, JPEG XL, PSD, multi-page files, ZIP/RAR/7z archives, the file associations and type icons. A new format is described here.
 - `doc/dev/editing.md`: rotating, cropping and saving, metadata by kind, Save With Options for one image and several, Change Date Taken, marks, Copy Image and Paste, printing and the wallpaper, PDF, external editors, ratings.
 - `doc/dev/gallery.md`: the grid, thumbnails and qview's own thumbnail cache, badges, the sub-folders' and comic books' cells, choosing several, listing and sorting, history, duplicates, the filter, favourites and Quick Access, moving and copying.
 - `doc/dev/interface.md`: the menus, toolbar and context menus, the settings window, the keys (`keymap`, `input`), the information panel, the start screen and About, the dark caption, the image area's background.

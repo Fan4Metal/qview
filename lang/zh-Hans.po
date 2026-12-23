@@ -883,6 +883,10 @@ msgstr "JPEG XL 图像"
 msgid "Photoshop Document"
 msgstr "Photoshop 文档"
 
+#: src/filetypes.rs
+msgid "Comic Book Archive (7z)"
+msgstr "漫画压缩包 (7z)"
+
 #: src/folder.rs
 msgid "Enter a name"
 msgstr "请输入名称"
