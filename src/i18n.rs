@@ -259,7 +259,9 @@ mod tests {
         walk(&root.join("src"), &mut files);
         let mut texts = Texts::new();
         for file in files {
-            let src = std::fs::read_to_string(&file).unwrap();
+            // As the compiler reads them: Git may check the sources out with
+            // CRLF, which would get into a literal that spans lines.
+            let src = std::fs::read_to_string(&file).unwrap().replace("\r\n", "\n");
             let name = file.strip_prefix(root).unwrap().to_string_lossy().replace('\\', "/");
             for (ctx, text) in scan(&src) {
                 texts.entry((ctx, text)).or_default().insert(name.clone());

@@ -6440,9 +6440,7 @@ impl eframe::App for App {
             && let Err(e) = self.updates.launch_installer()
         {
             log::warn!("{e}");
-            win::error_box("qview", &tr!("The update could not be installed.
-
-{e}"));
+            win::error_box("qview", &tr!("The update could not be installed.\n\n{e}"));
         }
     }
 
